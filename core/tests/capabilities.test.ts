@@ -40,5 +40,5 @@ test('the README capability table is generated from the registry', async () => {
     readme.indexOf(TABLE_START) + TABLE_START.length,
     readme.indexOf(TABLE_END),
   );
-  assert.equal(table.trim(), capabilityTable(), 'run npm run generate');
+  assert.equal(table.trim(), capabilityTable(), 'run pnpm run generate');
 });

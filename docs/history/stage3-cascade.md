@@ -33,7 +33,7 @@ Do not report this benchmark complete until all gates have executed successfully
 `examples/cascaded_mzi_1550.json` runs through the same compile/design API and MCP interfaces as the single MZI. The two stages have 10/20 µm imbalances and two 100 µm connecting waveguides; the compiled network contains 10 primitives, 12 internal connections and four external ports. Supported series assemblies contain 2–4 stages.
 
 ```sh
-npm run acceptance -- --specification examples/cascaded_mzi_1550.json --output runs/cascade-acceptance
+pnpm run acceptance --specification examples/cascaded_mzi_1550.json --output runs/cascade-acceptance
 ```
 
 - Full HTTP and MCP runs generated connected GDS and identical hashes for eight engineering artifacts, including the logical hierarchy, source paths and physical plan.

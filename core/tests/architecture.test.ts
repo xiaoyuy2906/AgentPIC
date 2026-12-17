@@ -51,7 +51,7 @@ test('checked-in design files equal their generators and compile without engine 
   assert.deepEqual(files.map((f) => f.slice(0, -5)).sort(), Object.keys(designs).sort());
   for (const [name, design] of Object.entries(designs)) {
     const text = await readFile(path.join(projectRoot, 'designs', `${name}.json`), 'utf8');
-    assert.equal(text, JSON.stringify(design, null, 2) + '\n', `${name}: run npm run generate`);
+    assert.equal(text, JSON.stringify(design, null, 2) + '\n', `${name}: run pnpm run generate`);
     assert.equal(compile(design).specification.name, name);
   }
 });

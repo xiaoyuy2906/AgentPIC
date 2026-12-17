@@ -65,13 +65,13 @@ condition-number or convergence guarantee; `generic_spectral_resolution` is `not
 
 ```sh
 uv sync --locked
-npm ci
-npm run generate
-npm run typecheck
-npm test
+pnpm install --frozen-lockfile
+pnpm run generate
+pnpm run typecheck
+pnpm test
 uv run pytest -q
-npm run acceptance -- --specification examples/generic_chain_1550.json --output runs/generic-chain-acceptance
-npm run acceptance -- --specification examples/generic_coupler_1550.json --output runs/generic-coupler-acceptance
+pnpm run acceptance --specification examples/generic_chain_1550.json --output runs/generic-chain-acceptance
+pnpm run acceptance --specification examples/generic_coupler_1550.json --output runs/generic-coupler-acceptance
 ```
 
 Each acceptance directory includes `acceptance.json`, `independent-reference.json`,

@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "capability_id": "optical.mode.planar_te",
   "criteria_source": "core/src/capabilities/planar-te.ts",
-  "execution": "npm run benchmark:physics -- --output runs/physics-benchmarks",
+  "execution": "pnpm run benchmark:physics --output runs/physics-benchmarks",
   "benchmarks": [
     {"id": "valid_straight_waveguide", "expected_status": "accepted", "checks": ["guiding_bounds", "propagation_units", "eigen_residual", "sampling", "grid_convergence", "domain_convergence", "reference_agreement", "reproducibility"]},
     {"id": "wrong_wavelength_units", "expected_status": "invalid", "expected_diagnostic": "wavelength_unit_or_range"},

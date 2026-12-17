@@ -1,7 +1,7 @@
 /**
  * Design generators. Device knowledge lives here and in tests, never in the engine:
  * core/src and src/agentpic only see the generic circuit, layout plan and measurements
- * these functions emit. `npm run generate:designs` writes the JSON files in this folder.
+ * these functions emit. `pnpm run generate:designs` writes the JSON files in this folder.
  */
 import { readFileSync } from 'node:fs';
 import type { z } from 'zod';

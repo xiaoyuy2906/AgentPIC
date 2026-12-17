@@ -20,7 +20,7 @@ The product is a minimum complete agent-native PIC EDA. A 1550 nm SiN Mach–Zeh
 
 Submit `designs/mzi.json` through `POST /v1/designs` or MCP `design_pic` (under `specification`). It is a generic design file: a four-instance netlist, a layout plan and an arm-imbalance constraint.
 
-Run `npm run acceptance -- --output runs/acceptance` to exercise both transports. Required outcomes:
+Run `pnpm run acceptance --output runs/acceptance` to exercise both transports. Required outcomes:
 
 1. The specification compiles into valid typed circuit IR and the circuit-only path invokes SAX successfully.
 2. The complete workflow creates actual GDS, extracts layout connectivity and backannotates routed lengths before final simulation.

@@ -69,7 +69,7 @@ export async function provenance(backend: ScientificBackend, ir?: EngineeringIR)
     python_packages: await backend.versions(),
     source_sha256: await sourceHash(),
     uv_lock_sha256: sha256(await readFile(path.join(projectRoot, 'uv.lock'))),
-    npm_lock_sha256: sha256(await readFile(path.join(projectRoot, 'package-lock.json'))),
+    pnpm_lock_sha256: sha256(await readFile(path.join(projectRoot, 'pnpm-lock.yaml'))),
     schema_sha256: sha256(await readFile(path.join(projectRoot, 'schemas/contracts.schema.json'))),
     ...(ir ? { pdk: ir.technology.name, pdk_sha256: sha256(canonical(ir.technology)) } : {}),
     git_commit,

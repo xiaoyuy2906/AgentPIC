@@ -18,32 +18,33 @@ jobs:
       TMPDIR: /tmp
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
+          cache: pnpm
       - uses: astral-sh/setup-uv@v6
         with:
           version: '0.9.26'
           python-version: ${{ matrix.python }}
           enable-cache: true
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
       # The em group adds FDTDX so the slab validation of the characterization method runs in CI.
       - run: uv sync --locked --group em
-      - run: npm run generate
+      - run: pnpm run generate
       - run: git diff --exit-code -- schemas src/agentpic/ir.py designs README.md
-      - run: npm run typecheck
-      - run: npm run format:check
+      - run: pnpm run typecheck
+      - run: pnpm run format:check
       - run: uv run ruff check src tests
       - run: uv run ruff format --check src tests
       - run: uv run pytest -q
-      - run: npm test
+      - run: pnpm test
       - name: Acceptance for every design
         run: |
           for design in designs/*.json; do
-            npm run acceptance -- --specification "$design" --output "runs/acceptance/$(basename "$design" .json)"
+            pnpm run acceptance --specification "$design" --output "runs/acceptance/$(basename "$design" .json)"
           done
-      - run: npm run benchmark:physics -- --output runs/physics-benchmarks
+      - run: pnpm run benchmark:physics --output runs/physics-benchmarks
       - uses: actions/upload-artifact@v4
         if: always()
         with:

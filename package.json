@@ -8,7 +8,7 @@
     "test": "tsx --test core/tests/*.test.ts",
     "generate:schemas": "tsx scripts/generate-contracts.ts",
     "generate:python": "uv run datamodel-codegen --input schemas/contracts.schema.json --input-file-type jsonschema --output src/agentpic/ir.py --output-model-type pydantic_v2.BaseModel --target-python-version 3.12 --use-standard-collections --use-union-operator --use-annotated --field-constraints --enum-field-as-literal all --disable-timestamp --use-title-as-name --use-default --formatters ruff-check ruff-format --collapse-root-models --strict-nullable --use-type-alias --base-class agentpic.model_base.ContractModel",
-    "generate": "npm run generate:designs && npm run generate:schemas && npm run generate:python && npm run generate:capabilities",
+    "generate": "pnpm run generate:designs && pnpm run generate:schemas && pnpm run generate:python && pnpm run generate:capabilities",
     "acceptance": "tsx scripts/acceptance.ts",
     "format": "prettier --write core designs scripts/*.ts",
     "format:check": "prettier --check core designs scripts/*.ts",
@@ -37,6 +37,7 @@
     "typescript": "5.9.3"
   },
   "private": true,
+  "packageManager": "pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3",
   "type": "module",
   "engines": {
     "node": ">=22"

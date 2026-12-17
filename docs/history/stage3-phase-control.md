@@ -31,7 +31,7 @@ Typed control/model contracts → compiler and domain semantics → SAX optical 
 `examples/tunable_mzi_1550.json` requests a balanced MZI with π phase and a 100 µm metal actuator. `examples/tunable_cascade_1550.json` requests two balanced stages with π/2 and π phases and 100/150 µm metal actuators.
 
 ```sh
-npm run acceptance -- --specification examples/tunable_cascade_1550.json --output runs/phase-acceptance
+pnpm run acceptance --specification examples/tunable_cascade_1550.json --output runs/phase-acceptance
 ```
 
 - Balanced single-MZI tests at phases 0, π/2, π, 2π and −π/2 satisfy the independent sin² power law across the wavelength sweep. The optical S-matrix remains 4×4 while IR/layout expose the extra electrical ports.
