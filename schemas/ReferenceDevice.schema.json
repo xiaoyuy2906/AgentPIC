@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/ReferenceDevice",
+  "$defs": {
+    "ReferenceDevice": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "normalizer"
+          ]
+        },
+        "role_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "spectrum": {
+          "type": "string",
+          "pattern": "^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$"
+        },
+        "paths": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReferencePath"
+          }
+        },
+        "normalizer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "design": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input_port": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output_port": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "role_reason",
+        "spectrum",
+        "paths",
+        "normalizer",
+        "design",
+        "input_port",
+        "output_port"
+      ],
+      "additionalProperties": false
+    },
+    "ReferencePath": {
+      "type": "object",
+      "properties": {
+        "layout": {
+          "type": "string",
+          "pattern": "^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$"
+        },
+        "cell": {
+          "type": "string",
+          "minLength": 1
+        },
+        "length_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bends": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "radius_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "full_bends": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "layout",
+        "cell",
+        "length_um",
+        "bends",
+        "radius_um",
+        "full_bends"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

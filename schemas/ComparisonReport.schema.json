@@ -1,0 +1,483 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/ComparisonReport",
+  "$defs": {
+    "ComparisonReport": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "dataset": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "upstream_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "registration_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pdk": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "cross_section": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          }
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "group_index": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "standard_uncertainty": {
+              "type": "number",
+              "minimum": 0
+            },
+            "relative_expanded_uncertainty": {
+              "type": "number",
+              "minimum": 0
+            },
+            "budget": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "quantity": {
+                    "type": "string"
+                  },
+                  "contribution": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "quantity",
+                  "contribution"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "sensitivity": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "group_index",
+            "standard_uncertainty",
+            "relative_expanded_uncertainty",
+            "budget",
+            "sensitivity"
+          ],
+          "additionalProperties": false
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DeviceComparison"
+          }
+        },
+        "overall": {
+          "type": "object",
+          "properties": {
+            "devices": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "measured_group_index": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "standard_uncertainty": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "birge_ratio": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "difference": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "expanded_uncertainty": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "inconclusive",
+                "not_compared"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "devices",
+            "measured_group_index",
+            "standard_uncertainty",
+            "birge_ratio",
+            "difference",
+            "expanded_uncertainty",
+            "verdict",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "length_scaling": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "devices": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "group_index": {
+                  "type": "number"
+                },
+                "group_index_standard_uncertainty": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "intercept_ps": {
+                  "type": "number"
+                },
+                "intercept_standard_uncertainty_ps": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "intercept_consistent_with_zero": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "devices",
+                "group_index",
+                "group_index_standard_uncertainty",
+                "intercept_ps",
+                "intercept_standard_uncertainty_ps",
+                "intercept_consistent_with_zero"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "not_compared": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "quantity": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "quantity",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "dataset",
+        "upstream_commit",
+        "registration_sha256",
+        "pdk",
+        "cross_section",
+        "checks",
+        "model",
+        "devices",
+        "overall",
+        "length_scaling",
+        "not_compared",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    "CheckResult": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "not_run"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        },
+        "evidence": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "DeviceComparison": {
+      "type": "object",
+      "properties": {
+        "device": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary"
+          ]
+        },
+        "path_difference_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "normalizer": {
+          "type": "string"
+        },
+        "channel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "normalizer_channel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GroupDelayFit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "simulated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GroupDelayFit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "predicted_group_index": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "measured_standard_uncertainty": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "difference": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "expanded_uncertainty": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive",
+            "not_compared"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "device",
+        "role",
+        "path_difference_um",
+        "normalizer",
+        "channel",
+        "normalizer_channel",
+        "measured",
+        "simulated",
+        "predicted_group_index",
+        "measured_standard_uncertainty",
+        "difference",
+        "expanded_uncertainty",
+        "verdict",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "GroupDelayFit": {
+      "type": "object",
+      "properties": {
+        "group_delay_ps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "standard_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "covariance_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bootstrap_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "correlation_inflation": {
+          "type": "number",
+          "minimum": 1
+        },
+        "group_index": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "group_index_standard_uncertainty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "dispersion_ps_per_thz": {
+          "type": "number"
+        },
+        "fringes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "relative_residual": {
+          "type": "number",
+          "minimum": 0
+        },
+        "converged": {
+          "type": "boolean"
+        },
+        "window_nm": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "group_delay_ps",
+        "standard_uncertainty_ps",
+        "covariance_uncertainty_ps",
+        "bootstrap_uncertainty_ps",
+        "correlation_inflation",
+        "group_index",
+        "group_index_standard_uncertainty",
+        "dispersion_ps_per_thz",
+        "fringes",
+        "relative_residual",
+        "converged",
+        "window_nm"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

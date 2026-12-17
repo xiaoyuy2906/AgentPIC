@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/ElectroOptic",
+  "$defs": {
+    "ElectroOptic": {
+      "type": "object",
+      "properties": {
+        "r13_pm_per_v": {
+          "type": "number"
+        },
+        "r22_pm_per_v": {
+          "type": "number"
+        },
+        "r33_pm_per_v": {
+          "type": "number"
+        },
+        "r51_pm_per_v": {
+          "type": "number"
+        },
+        "condition": {
+          "type": "string",
+          "enum": [
+            "clamped",
+            "unclamped"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "r13_pm_per_v",
+        "r22_pm_per_v",
+        "r33_pm_per_v",
+        "r51_pm_per_v",
+        "condition",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "Source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "assumption",
+            "literature",
+            "characterization",
+            "measurement",
+            "foundry"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibrated": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "reference",
+        "calibrated"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/DeviceComparison",
+  "$defs": {
+    "DeviceComparison": {
+      "type": "object",
+      "properties": {
+        "device": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary"
+          ]
+        },
+        "path_difference_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "normalizer": {
+          "type": "string"
+        },
+        "channel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "normalizer_channel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GroupDelayFit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "simulated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GroupDelayFit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "predicted_group_index": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "measured_standard_uncertainty": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "difference": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "expanded_uncertainty": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive",
+            "not_compared"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "device",
+        "role",
+        "path_difference_um",
+        "normalizer",
+        "channel",
+        "normalizer_channel",
+        "measured",
+        "simulated",
+        "predicted_group_index",
+        "measured_standard_uncertainty",
+        "difference",
+        "expanded_uncertainty",
+        "verdict",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "GroupDelayFit": {
+      "type": "object",
+      "properties": {
+        "group_delay_ps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "standard_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "covariance_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bootstrap_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "correlation_inflation": {
+          "type": "number",
+          "minimum": 1
+        },
+        "group_index": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "group_index_standard_uncertainty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "dispersion_ps_per_thz": {
+          "type": "number"
+        },
+        "fringes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "relative_residual": {
+          "type": "number",
+          "minimum": 0
+        },
+        "converged": {
+          "type": "boolean"
+        },
+        "window_nm": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "group_delay_ps",
+        "standard_uncertainty_ps",
+        "covariance_uncertainty_ps",
+        "bootstrap_uncertainty_ps",
+        "correlation_inflation",
+        "group_index",
+        "group_index_standard_uncertainty",
+        "dispersion_ps_per_thz",
+        "fringes",
+        "relative_residual",
+        "converged",
+        "window_nm"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

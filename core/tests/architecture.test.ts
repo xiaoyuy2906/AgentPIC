@@ -55,9 +55,32 @@ test('checked-in design files equal their generators and compile without engine 
     assert.equal(compile(design).specification.name, name);
   }
 });
-test('engine code reaches FDTDX only through time stepping, never tidy3d or its mode solver', async () => {
+test('engine code reaches FDTDX only through time stepping, never its tidy3d-backed mode features', async () => {
   const forbidden =
-    /^\s*(import\s+tidy3d|from\s+tidy3d)|\btidy3d\.|fdtdx\.(ModePlaneSource|\w*ModeOverlapDetector|compute_mode)\b|from\s+fdtdx[\w.]*\s+import\s+[^\n]*\b(ModePlaneSource|\w*ModeOverlapDetector|compute_mode)\b/m;
+    /fdtdx\.(ModePlaneSource|\w*ModeOverlapDetector|compute_mode)\b|from\s+fdtdx[\w.]*\s+import\s+[^\n]*\b(ModePlaneSource|\w*ModeOverlapDetector|compute_mode)\b/m;
   for (const file of await engineFiles())
     assert.doesNotMatch(await readFile(path.join(projectRoot, file), 'utf8'), forbidden, file);
+});
+// ADR-011: tidy3d is reached only through meow's local FDE mode solver, so never its web API.
+const tidy3dRoute =
+  /^\s*(import\s+tidy3d|from\s+tidy3d)|\btidy3d\.|\bcompute_modes_(lumerical|meep|eigenlight)\b|\bmeow\.fde\.(lumerical|meep|eigenlight)\b/m;
+test('the tidy3d route rule rejects direct, cloud and other-backend use and allows meow FDE', () => {
+  for (const line of [
+    'import tidy3d as td',
+    'from tidy3d import web',
+    'job = tidy3d.web.Job(simulation=sim)',
+    'modes = mw.compute_modes_lumerical(cs)',
+    'from meow.fde.meep import compute_modes_meep',
+  ])
+    assert.match(line, tidy3dRoute, line);
+  for (const line of [
+    'import meow as mw',
+    'modes = mw.compute_modes(cs, num_modes=4)',
+    'from meow.fde import compute_modes_tidy3d',
+  ])
+    assert.doesNotMatch(line, tidy3dRoute, line);
+});
+test('engine code reaches tidy3d only through meow FDE, never directly, the cloud or another backend', async () => {
+  for (const file of await engineFiles())
+    assert.doesNotMatch(await readFile(path.join(projectRoot, file), 'utf8'), tidy3dRoute, file);
 });

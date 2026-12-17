@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import ConfigDict, Field, constr
+from pydantic import AnyUrl, ConfigDict, Field, constr
 from typing_extensions import TypeAliasType
 
 from agentpic.model_base import ContractModel
@@ -566,6 +566,18 @@ class Source(ContractModel):
     evidence: str | None = None
 
 
+class ElectroOptic(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    r13_pm_per_v: float
+    r22_pm_per_v: float
+    r33_pm_per_v: float
+    r51_pm_per_v: float
+    condition: Literal["clamped", "unclamped"]
+    source: Source
+
+
 class Term(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -574,13 +586,61 @@ class Term(ContractModel):
     c_um: Annotated[float, Field(ge=0.0)]
 
 
-class Material(ContractModel):
+class StaticPermittivity(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    value: Annotated[float, Field(gt=0.0)]
+    source: Source
+
+
+class Material1(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
     )
     model: Literal["sellmeier"]
     terms: Annotated[list[Term], Field(max_length=6, min_length=1)]
     validity_wavelength_um: tuple[float, float]
+    static_permittivity: StaticPermittivity | None = None
+    source: Source
+
+
+class OrdinaryTerm(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    b: float
+    c_um: Annotated[float, Field(ge=0.0)]
+
+
+class ExtraordinaryTerm(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    b: float
+    c_um: Annotated[float, Field(ge=0.0)]
+
+
+class StaticPermittivity1(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    ordinary: Annotated[float, Field(gt=0.0)]
+    extraordinary: Annotated[float, Field(gt=0.0)]
+    condition: Literal["clamped", "unclamped"]
+    source: Source
+
+
+class Material2(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    model: Literal["uniaxial_sellmeier"]
+    ordinary_terms: Annotated[list[OrdinaryTerm], Field(max_length=6, min_length=1)]
+    extraordinary_terms: Annotated[list[ExtraordinaryTerm], Field(max_length=6, min_length=1)]
+    validity_wavelength_um: tuple[float, float]
+    static_permittivity: StaticPermittivity1 | None = None
+    electro_optic: ElectroOptic | None = None
     source: Source
 
 
@@ -595,7 +655,38 @@ class ModeModel(ContractModel):
     source: Source
 
 
+class Variation(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    standard_deviation: Annotated[float, Field(gt=0.0)]
+    source: Source
+
+
+class CoreMaterialAlternative(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    material: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    source: Source
+
+
+class CrossSectionVariation(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    width_um: Variation | None = None
+    thickness_um: Variation | None = None
+    slab_thickness_um: Variation | None = None
+    sidewall_angle_deg: Variation | None = None
+    cladding_index: Variation | None = None
+    core_material_alternative: CoreMaterialAlternative | None = None
+
+
 type ThicknessUm = Annotated[float, Field(gt=0.0)]
+
+
+type SlabThicknessUm = Annotated[float, Field(gt=0.0)]
 
 
 type CoreMaterial = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
@@ -610,10 +701,16 @@ class CrossSection(ContractModel):
     )
     layer: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
     width_um: Annotated[float, Field(gt=0.0)]
+    drawn_width_at: Literal["mid_height", "top", "bottom"] = "mid_height"
     thickness_um: ThicknessUm | None = None
+    slab_thickness_um: SlabThicknessUm | None = None
+    sidewall_angle_deg: Annotated[float, Field(gt=0.0, lt=180.0)] = 90
     core_material: CoreMaterial | None = None
     cladding_material: CladdingMaterial | None = None
+    optic_axis: Literal["transverse", "vertical", "propagation"] | None = None
     mode: ModeModel | None = None
+    geometry_source: Source | None = None
+    variation: CrossSectionVariation | None = None
 
 
 type PositionUm = Annotated[tuple[float, float], Field(max_length=2, min_length=2)]
@@ -700,7 +797,7 @@ class PDK(ContractModel):
     database_unit_um: Annotated[float, Field(gt=0.0)]
     layers: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), LayersAdditionalProperty]
     rules: Rules
-    materials: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), Material]
+    materials: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), Material1 | Material2]
     cross_sections: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), CrossSection]
     components: dict[Literal["ideal_coupler", "waveguide", "phase_shifter"], PDKComponent]
 
@@ -841,6 +938,288 @@ class ElectromagneticResult(ContractModel):
     backend: str
     model_artifact: str
     verification_artifact: str
+
+
+class ReferenceFile(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        regex_engine="python-re",
+    )
+    path: Annotated[str, Field(pattern="^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$")]
+    sha256: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+    bytes: Annotated[int, Field(gt=0, le=9007199254740991)]
+    upstream_path: Annotated[str, Field(min_length=1)]
+    upstream_git_blob: Annotated[str, Field(pattern="^[0-9a-f]{40}$")]
+
+
+class ReferencePath(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        regex_engine="python-re",
+    )
+    layout: Annotated[str, Field(pattern="^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$")]
+    cell: Annotated[str, Field(min_length=1)]
+    length_um: Annotated[float, Field(gt=0.0)]
+    bends: Annotated[int, Field(ge=0, le=9007199254740991)]
+    radius_um: Annotated[float, Field(gt=0.0)]
+    full_bends: bool
+
+
+type Design = Annotated[
+    str, Field(pattern="^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$")
+]
+
+
+type InputPort = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+
+
+type OutputPort = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+
+
+class ReferenceDevice(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        regex_engine="python-re",
+    )
+    id: Annotated[str, Field(min_length=1)]
+    role: Literal["primary", "secondary", "normalizer"]
+    role_reason: Annotated[str, Field(min_length=1)]
+    spectrum: Annotated[
+        str, Field(pattern="^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$")
+    ]
+    paths: Annotated[list[ReferencePath], Field(min_length=1)]
+    normalizer: str | None
+    design: Design | None
+    input_port: InputPort | None
+    output_port: OutputPort | None
+
+
+class Window(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kernel: Literal["boxcar_on_dbm_valid_mode"]
+    smoothing_nm: Annotated[float, Field(gt=0.0)]
+    within_db: Annotated[float, Field(gt=0.0)]
+    validity_nm: tuple[float, float]
+
+
+class Uncertainty(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    covariance: Literal["jacobian_residual_variance_integrated_autocorrelation"]
+    bootstrap: Literal["residual_blocks_twice_integrated_autocorrelation"]
+    resamples: Annotated[int, Field(ge=2, le=9007199254740991)]
+    seed: Annotated[int, Field(ge=0, le=9007199254740991)]
+    combine: Literal["larger"]
+    consistency: Literal["birge_ratio_over_primaries_when_above_one"]
+
+
+FilesAdditionalProperty = TypeAliasType(
+    "FilesAdditionalProperty", Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+)
+
+
+class Model2(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    group_index: Annotated[float, Field(gt=0.0)]
+    standard_uncertainty: Annotated[float, Field(gt=0.0)]
+    files: dict[constr(min_length=1), FilesAdditionalProperty]
+
+
+type Check = Annotated[str, Field(min_length=1)]
+
+
+class Preregistration(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    registered_on: Annotated[str, Field(pattern="^\\d{4}-\\d{2}-\\d{2}$")]
+    method: Literal["path_difference_group_delay"]
+    quantity: Literal["group_index"]
+    reference_wavelength_nm: Annotated[float, Field(gt=0.0)]
+    pdk: Annotated[str, Field(pattern="^[a-z][a-z0-9_]*$")]
+    cross_section: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    spectrum_format: Literal["row_wise_sweep_csv"]
+    channel_rule: Literal["highest_median_power_same_for_normalizer"]
+    window: Window
+    normalization: Literal["divide_linear_power_by_smoothed_normalizer"]
+    fit: Literal["offset_quadratic_modulation_quadratic_phase_quadratic_uniform_weights"]
+    uncertainty: Uncertainty
+    model: Model2
+    minimum_fringes: Annotated[float, Field(gt=0.0)]
+    simulated_tolerance: Annotated[float, Field(gt=0.0)]
+    useful_relative_uncertainty: Annotated[float, Field(gt=0.0)]
+    coverage_factor: Annotated[float, Field(gt=0.0)]
+    checks: Annotated[list[Check], Field(min_length=1)]
+    length_scaling: Literal["weighted_fit_of_delay_on_path_difference"]
+    verdict_rule: Annotated[str, Field(min_length=1)]
+    material_choice: Annotated[str, Field(min_length=1)]
+    blinding: Annotated[str, Field(min_length=1)]
+
+
+class Upstream(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        regex_engine="python-re",
+    )
+    repository: AnyUrl
+    commit: Annotated[str, Field(pattern="^[0-9a-f]{40}$")]
+    license: Annotated[str, Field(min_length=1)]
+    copyright: Annotated[str, Field(min_length=1)]
+    license_file: Annotated[
+        str, Field(pattern="^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$")
+    ]
+
+
+type LayerItem2 = Annotated[int, Field(ge=0, le=9007199254740991)]
+
+
+class LayoutAnnotation(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    layer: tuple[LayerItem2, LayerItem2]
+    format: Literal["siepic_spice_param"]
+
+
+class ReferenceDataset(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    schema_version: Literal["1.0"]
+    name: Annotated[str, Field(pattern="^[a-z][a-z0-9_]*$")]
+    description: Annotated[str, Field(min_length=1)]
+    upstream: Upstream
+    layout_annotation: LayoutAnnotation
+    files: Annotated[list[ReferenceFile], Field(min_length=1)]
+    devices: Annotated[list[ReferenceDevice], Field(min_length=1)]
+    preregistration: Preregistration
+
+
+class GroupDelayFit(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    group_delay_ps: Annotated[float, Field(gt=0.0)]
+    standard_uncertainty_ps: Annotated[float, Field(ge=0.0)]
+    covariance_uncertainty_ps: Annotated[float, Field(ge=0.0)]
+    bootstrap_uncertainty_ps: Annotated[float, Field(ge=0.0)]
+    correlation_inflation: Annotated[float, Field(ge=1.0)]
+    group_index: Annotated[float, Field(gt=0.0)]
+    group_index_standard_uncertainty: Annotated[float, Field(ge=0.0)]
+    dispersion_ps_per_thz: float
+    fringes: Annotated[float, Field(ge=0.0)]
+    relative_residual: Annotated[float, Field(ge=0.0)]
+    converged: bool
+    window_nm: tuple[float, float]
+
+
+type MeasuredStandardUncertainty = Annotated[float, Field(ge=0.0)]
+
+
+type ExpandedUncertainty = Annotated[float, Field(ge=0.0)]
+
+
+class DeviceComparison(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    device: Annotated[str, Field(min_length=1)]
+    role: Literal["primary", "secondary"]
+    path_difference_um: Annotated[float, Field(gt=0.0)]
+    normalizer: str
+    channel: str | None
+    normalizer_channel: str | None
+    measured: GroupDelayFit | None
+    simulated: GroupDelayFit | None
+    predicted_group_index: Annotated[float, Field(gt=0.0)]
+    measured_standard_uncertainty: MeasuredStandardUncertainty | None
+    difference: float | None
+    expanded_uncertainty: ExpandedUncertainty | None
+    verdict: Literal["pass", "fail", "inconclusive", "not_compared"]
+    reason: Annotated[str, Field(min_length=1)]
+
+
+class BudgetItem(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    quantity: str
+    contribution: float
+
+
+class Model3(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    group_index: Annotated[float, Field(gt=0.0)]
+    standard_uncertainty: Annotated[float, Field(ge=0.0)]
+    relative_expanded_uncertainty: Annotated[float, Field(ge=0.0)]
+    budget: list[BudgetItem]
+    sensitivity: str
+
+
+type StandardUncertainty = Annotated[float, Field(ge=0.0)]
+
+
+type BirgeRatio = Annotated[float, Field(ge=0.0)]
+
+
+class Overall(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    devices: Annotated[int, Field(ge=0, le=9007199254740991)]
+    measured_group_index: float | None
+    standard_uncertainty: StandardUncertainty | None
+    birge_ratio: BirgeRatio | None
+    difference: float | None
+    expanded_uncertainty: ExpandedUncertainty | None
+    verdict: Literal["pass", "fail", "inconclusive", "not_compared"]
+    reason: Annotated[str, Field(min_length=1)]
+
+
+class LengthScaling(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    devices: Annotated[int, Field(ge=0, le=9007199254740991)]
+    group_index: float
+    group_index_standard_uncertainty: Annotated[float, Field(ge=0.0)]
+    intercept_ps: float
+    intercept_standard_uncertainty_ps: Annotated[float, Field(ge=0.0)]
+    intercept_consistent_with_zero: bool
+
+
+class NotComparedItem(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    quantity: str
+    reason: str
+
+
+class ComparisonReport(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    schema_version: Literal["1.0"]
+    dataset: Annotated[str, Field(pattern="^[a-z][a-z0-9_]*$")]
+    upstream_commit: Annotated[str, Field(pattern="^[0-9a-f]{40}$")]
+    registration_sha256: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+    pdk: Annotated[str, Field(pattern="^[a-z][a-z0-9_]*$")]
+    cross_section: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    checks: list[CheckResult]
+    model: Model3
+    devices: list[DeviceComparison]
+    overall: Overall
+    length_scaling: LengthScaling | None
+    not_compared: list[NotComparedItem]
+    limitations: list[str]
 
 
 class Capability(ContractModel):
@@ -1058,8 +1437,11 @@ class Contracts(ContractModel):
     CircuitHierarchy_1: Annotated[CircuitHierarchy, Field(alias="CircuitHierarchy")]
     FlattenedCircuit_1: Annotated[FlattenedCircuit, Field(alias="FlattenedCircuit")]
     Source_1: Annotated[Source, Field(alias="Source")]
-    Material_1: Annotated[Material, Field(alias="Material")]
+    ElectroOptic_1: Annotated[ElectroOptic, Field(alias="ElectroOptic")]
+    Material: Material1 | Material2
     ModeModel_1: Annotated[ModeModel, Field(alias="ModeModel")]
+    Variation_1: Annotated[Variation, Field(alias="Variation")]
+    CrossSectionVariation_1: Annotated[CrossSectionVariation, Field(alias="CrossSectionVariation")]
     CrossSection_1: Annotated[CrossSection, Field(alias="CrossSection")]
     PDKComponent_1: Annotated[PDKComponent, Field(alias="PDKComponent")]
     PDK_1: Annotated[PDK, Field(alias="PDK")]
@@ -1077,6 +1459,14 @@ class Contracts(ContractModel):
         ElectromagneticRequest, Field(alias="ElectromagneticRequest")
     ]
     ElectromagneticResult_1: Annotated[ElectromagneticResult, Field(alias="ElectromagneticResult")]
+    ReferenceFile_1: Annotated[ReferenceFile, Field(alias="ReferenceFile")]
+    ReferencePath_1: Annotated[ReferencePath, Field(alias="ReferencePath")]
+    ReferenceDevice_1: Annotated[ReferenceDevice, Field(alias="ReferenceDevice")]
+    Preregistration_1: Annotated[Preregistration, Field(alias="Preregistration")]
+    ReferenceDataset_1: Annotated[ReferenceDataset, Field(alias="ReferenceDataset")]
+    GroupDelayFit_1: Annotated[GroupDelayFit, Field(alias="GroupDelayFit")]
+    DeviceComparison_1: Annotated[DeviceComparison, Field(alias="DeviceComparison")]
+    ComparisonReport_1: Annotated[ComparisonReport, Field(alias="ComparisonReport")]
 
 
 type Model = Contracts

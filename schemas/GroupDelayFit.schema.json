@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/GroupDelayFit",
+  "$defs": {
+    "GroupDelayFit": {
+      "type": "object",
+      "properties": {
+        "group_delay_ps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "standard_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "covariance_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bootstrap_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "correlation_inflation": {
+          "type": "number",
+          "minimum": 1
+        },
+        "group_index": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "group_index_standard_uncertainty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "dispersion_ps_per_thz": {
+          "type": "number"
+        },
+        "fringes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "relative_residual": {
+          "type": "number",
+          "minimum": 0
+        },
+        "converged": {
+          "type": "boolean"
+        },
+        "window_nm": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "group_delay_ps",
+        "standard_uncertainty_ps",
+        "covariance_uncertainty_ps",
+        "bootstrap_uncertainty_ps",
+        "correlation_inflation",
+        "group_index",
+        "group_index_standard_uncertainty",
+        "dispersion_ps_per_thz",
+        "fringes",
+        "relative_residual",
+        "converged",
+        "window_nm"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

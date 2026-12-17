@@ -66,8 +66,30 @@ export const CAPABILITIES: Capability[] = [
       'the PDK is loaded from data, binds the design identity and rejects unknown names',
       'tests/test_pdk.py::test_a_cell_that_disagrees_with_its_declared_ports_is_a_pdk_error',
       'tests/test_pdk.py::test_simulation_uses_the_pdk_mode_model',
+      'a second PDK binds a design from data and names the source of its process variation',
+      'tests/test_pdk.py::test_the_applied_nanotools_pdk_states_a_source_for_every_variation',
     ],
-    limitation: 'One demonstration SiN PDK; components cover three primitive kinds.',
+    limitation:
+      'A demonstration SiN PDK and Applied Nanotools 400 nm SiN assembled from published sources, with sourced process variation; no foundry-issued PDK; three primitive kinds.',
+  },
+  {
+    domain: 'pdk',
+    name: 'anisotropic_electro_optic_materials',
+    status: 'partial',
+    evidence: [
+      'a uniaxial core states its optic axis, its Pockels data and a rib thinner than its core',
+      'tests/test_pdk.py::test_the_lithium_niobate_pdk_states_principal_indices_and_refuses_isotropic_use',
+    ],
+    limitation:
+      'Uniaxial Sellmeier indices, static permittivity, Pockels coefficients, rib cross-sections and optic-axis orientation are sourced PDK data (Luxtelligence lnoi400 thin-film LN); no solver uses them yet, so that PDK has no mode model or component.',
+  },
+  {
+    domain: 'physics',
+    name: 'electro_optic_actuation',
+    status: 'missing',
+    evidence: [],
+    limitation:
+      'No electrostatic field solution, Pockels index perturbation or VπL; a phase shifter is commanded in optical phase.',
   },
   {
     domain: 'pdk',
@@ -130,10 +152,12 @@ export const CAPABILITIES: Capability[] = [
       'tests/test_characterization.py::test_fdtdx_reproduces_the_analytic_slab_within_the_validation_criterion',
       'tests/test_characterization.py::test_strip_mode_model_is_the_accepted_characterization_evidence',
       'tests/test_characterization.py::test_verification_accepts_matching_evidence_and_rejects_tampering',
-      'engine code reaches FDTDX only through time stepping, never tidy3d or its mode solver',
+      'tests/test_characterization.py::test_core_fill_fractions_are_exact_for_a_sloped_off_grid_core',
+      'tests/test_characterization.py::test_a_sloped_core_lies_between_rectangles_of_its_top_and_bottom_widths',
+      'engine code reaches FDTDX only through time stepping, never its tidy3d-backed mode features',
     ],
     limitation:
-      'FDTDX on the nominal geometry; slab method error 8.3e-4; no sidewall angle, roughness or process variation.',
+      'FDTDX with sub-pixel smoothing and sloped sidewalls on the nominal geometry; slab index within 2.1e-4 and group index within 5e-5; faces and steep walls inside cells are first-order, and only faces are checked (through the slab); ng moved by up to 3.4e-3 across 10, 14 and 20 µm domains; no roughness or process variation.',
   },
   {
     domain: 'physics',
@@ -246,16 +270,34 @@ export const CAPABILITIES: Capability[] = [
   {
     domain: 'verification',
     name: 'variability_and_yield',
-    status: 'missing',
-    evidence: [],
-    limitation: 'No process corners, Monte Carlo or yield analysis.',
+    status: 'partial',
+    evidence: [
+      'tests/test_characterization.py::test_the_sensitivity_budget_covers_every_declared_variation_and_adds_in_quadrature',
+    ],
+    limitation:
+      'One-standard-deviation sensitivity of a cross-section mode to its declared process variation, at one grid; no corners, Monte Carlo or yield.',
+  },
+  {
+    domain: 'verification',
+    name: 'measured_reference_comparison',
+    status: 'partial',
+    evidence: [
+      'tests/test_reference.py::test_the_vendored_data_passes_every_data_check',
+      'tests/test_reference.py::test_the_registration_is_the_one_committed_with_the_dataset',
+      'tests/test_comparison.py::test_the_verdict_rule_is_applied_exactly',
+      'tests/test_comparison.py::test_the_committed_report_is_reproduced',
+      'HTTP, MCP and the CLI return the same comparison report',
+    ],
+    limitation:
+      'Group index of two-path devices against one pre-registered dataset (SiEPIC openEBL 2024-10, 400 nm SiN); the model uncertainty (2.65 %) makes its verdict inconclusive.',
   },
   {
     domain: 'verification',
     name: 'measurement_validation_and_signoff',
     status: 'missing',
     evidence: [],
-    limitation: 'No fabricated-device measurements or foundry signoff.',
+    limitation:
+      'Designs are not validated against measurements of themselves, and there is no foundry signoff.',
   },
   {
     domain: 'integration',

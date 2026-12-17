@@ -30,10 +30,22 @@ export const componentMode = (pdk: PDK, kind: Kind) => {
 /** Every PDK source that is not calibrated, as "where: reference". */
 export function uncalibratedSources(pdk: PDK) {
   return [
-    ...Object.entries(pdk.materials).map(([n, m]) => [`material ${n}`, m.source] as const),
-    ...Object.entries(pdk.cross_sections).flatMap(([n, x]) =>
-      x.mode ? [[`cross-section ${n} mode`, x.mode.source] as const] : [],
-    ),
+    ...Object.entries(pdk.materials).flatMap(([n, m]) => [
+      [`material ${n}`, m.source] as const,
+      ...(m.static_permittivity
+        ? [[`material ${n} static permittivity`, m.static_permittivity.source] as const]
+        : []),
+      ...('electro_optic' in m && m.electro_optic
+        ? [[`material ${n} electro-optic coefficients`, m.electro_optic.source] as const]
+        : []),
+    ]),
+    ...Object.entries(pdk.cross_sections).flatMap(([n, x]) => [
+      ...(x.mode ? [[`cross-section ${n} mode`, x.mode.source] as const] : []),
+      ...(x.geometry_source ? [[`cross-section ${n} geometry`, x.geometry_source] as const] : []),
+      ...Object.entries(x.variation ?? {}).flatMap(([q, v]) =>
+        v ? [[`cross-section ${n} ${q} variation`, v.source] as const] : [],
+      ),
+    ]),
     ...Object.entries(pdk.components).map(([n, c]) => [`component ${n}`, c!.source] as const),
   ]
     .filter(([, source]) => !source.calibrated)
@@ -41,6 +53,30 @@ export function uncalibratedSources(pdk: PDK) {
 }
 
 const inside = (value: number, [low, high]: [number, number]) => value >= low && value <= high;
+
+/** Each cross-section's layer, materials, rib and crystal orientation must be consistent. */
+export function crossSectionProblems(pdk: PDK): string[] {
+  const problems: string[] = [];
+  for (const [name, x] of Object.entries(pdk.cross_sections)) {
+    if (!pdk.layers[x.layer]) problems.push(`cross-section ${name} uses unknown layer ${x.layer}`);
+    if (x.width_um < pdk.rules.minimum_width_um)
+      problems.push(`cross-section ${name} is narrower than the minimum width`);
+    const alternative = x.variation?.core_material_alternative?.material;
+    for (const material of [x.core_material, x.cladding_material, alternative])
+      if (material && !pdk.materials[material])
+        problems.push(`cross-section ${name} uses unknown material ${material}`);
+    const uniaxial = x.core_material
+      ? pdk.materials[x.core_material]?.model === 'uniaxial_sellmeier'
+      : false;
+    if (uniaxial !== (x.optic_axis !== null))
+      problems.push(
+        `cross-section ${name} must state an optic axis exactly when its core is uniaxial`,
+      );
+    if (x.slab_thickness_um !== null && !(x.slab_thickness_um < (x.thickness_um ?? 0)))
+      problems.push(`cross-section ${name} slab must be thinner than its core`);
+  }
+  return problems;
+}
 
 /** Instances, geometry and sweep must agree with the PDK declarations and validity ranges. */
 export function pdkChecks(ir: EngineeringIR): CheckResult[] {
@@ -93,14 +129,7 @@ export function pdkChecks(ir: EngineeringIR): CheckResult[] {
   for (const v of spec.tuning?.variables ?? [])
     if (phase && !(inside(v.min_phase_rad, phase) && inside(v.max_phase_rad, phase)))
       validity.push(`tuning bounds of ${v.instance_path.join('/')} exceed the phase validity`);
-  for (const [name, x] of Object.entries(pdk.cross_sections)) {
-    if (!pdk.layers[x.layer]) geometry.push(`cross-section ${name} uses unknown layer ${x.layer}`);
-    if (x.width_um < pdk.rules.minimum_width_um)
-      geometry.push(`cross-section ${name} is narrower than the minimum width`);
-    for (const material of [x.core_material, x.cladding_material])
-      if (material && !pdk.materials[material])
-        geometry.push(`cross-section ${name} uses unknown material ${material}`);
-  }
+  geometry.push(...crossSectionProblems(pdk));
   for (const [kind, component] of Object.entries(pdk.components)) {
     const optical = pdk.cross_sections[component!.cell.cross_section];
     if (!optical)

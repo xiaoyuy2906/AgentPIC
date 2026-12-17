@@ -224,17 +224,57 @@ export const SourceSchema = z
     evidence: z.string().nullable().default(null),
   })
   .meta({ id: 'Source' });
-export const MaterialSchema = z
+// n² = 1 + Σ b λ² / (λ² − c²), with λ and c in µm.
+const sellmeierTerms = z
+  .array(z.strictObject({ b: z.number(), c_um: z.number().nonnegative() }))
+  .min(1)
+  .max(6);
+// Piezoelectric crystals differ below their acoustic resonances (unclamped, constant stress)
+// and above them (clamped, constant strain); a value states which one it is.
+const elasticCondition = z.enum(['clamped', 'unclamped']);
+export const ElectroOpticSchema = z
   .strictObject({
-    // n² = 1 + Σ b λ² / (λ² − c²), with λ and c in µm.
-    model: z.literal('sellmeier'),
-    terms: z
-      .array(z.strictObject({ b: z.number(), c_um: z.number().nonnegative() }))
-      .min(1)
-      .max(6),
-    validity_wavelength_um: range(),
+    // Pockels coefficients of a 3m crystal in its own axes (z the optic axis), in pm/V.
+    r13_pm_per_v: z.number(),
+    r22_pm_per_v: z.number(),
+    r33_pm_per_v: z.number(),
+    r51_pm_per_v: z.number(),
+    condition: elasticCondition,
     source: SourceSchema,
   })
+  .meta({ id: 'ElectroOptic' });
+export const MaterialSchema = z
+  .discriminatedUnion('model', [
+    z.strictObject({
+      model: z.literal('sellmeier'),
+      terms: sellmeierTerms,
+      validity_wavelength_um: range(),
+      // Relative permittivity well below optical frequencies, for electrostatics.
+      static_permittivity: z
+        .strictObject({ value: positive(), source: SourceSchema })
+        .nullable()
+        .default(null),
+      source: SourceSchema,
+    }),
+    z.strictObject({
+      // A uniaxial crystal: ordinary index along its x and y axes, extraordinary along z.
+      model: z.literal('uniaxial_sellmeier'),
+      ordinary_terms: sellmeierTerms,
+      extraordinary_terms: sellmeierTerms,
+      validity_wavelength_um: range(),
+      static_permittivity: z
+        .strictObject({
+          ordinary: positive(),
+          extraordinary: positive(),
+          condition: elasticCondition,
+          source: SourceSchema,
+        })
+        .nullable()
+        .default(null),
+      electro_optic: ElectroOpticSchema.nullable().default(null),
+      source: SourceSchema,
+    }),
+  ])
   .meta({ id: 'Material' });
 export const ModeModelSchema = z
   .strictObject({
@@ -245,14 +285,52 @@ export const ModeModelSchema = z
     source: SourceSchema,
   })
   .meta({ id: 'ModeModel' });
+export const VariationSchema = z
+  .strictObject({
+    // One standard deviation of the quantity across fabricated devices.
+    standard_deviation: positive(),
+    source: SourceSchema,
+  })
+  .meta({ id: 'Variation' });
+export const CrossSectionVariationSchema = z
+  .strictObject({
+    width_um: VariationSchema.nullable().default(null),
+    thickness_um: VariationSchema.nullable().default(null),
+    slab_thickness_um: VariationSchema.nullable().default(null),
+    sidewall_angle_deg: VariationSchema.nullable().default(null),
+    // An offset of the cladding index from its Sellmeier value at every wavelength.
+    cladding_index: VariationSchema.nullable().default(null),
+    // Another published model of the core material; half the difference it makes is taken as
+    // one standard deviation.
+    core_material_alternative: z
+      .strictObject({ material: name, source: SourceSchema })
+      .nullable()
+      .default(null),
+  })
+  .meta({ id: 'CrossSectionVariation' });
 export const CrossSectionSchema = z
   .strictObject({
     layer: name,
+    // The core's drawn layout width, which is its width at the height drawn_width_at names.
     width_um: positive(),
+    // Where on the etched sidewall the drawn width lies; the etched sidewall runs from the slab
+    // top (or the core bottom without a slab) to the core top.
+    drawn_width_at: z.enum(['mid_height', 'top', 'bottom']).default('mid_height'),
+    // Full core height; for a rib, the unetched film beside it is slab_thickness_um thick.
     thickness_um: positive().nullable().default(null),
+    slab_thickness_um: positive().nullable().default(null),
+    // Angle between sidewall and substrate; below 90 the core narrows upward.
+    sidewall_angle_deg: z.number().gt(0).lt(180).default(90),
     core_material: name.nullable().default(null),
     cladding_material: name.nullable().default(null),
+    // For a uniaxial core, the crystal optic axis in the cross-section's frame: in plane and
+    // across the guide (x-cut, guide along crystal y), vertical (z-cut), or along the guide.
+    optic_axis: z.enum(['transverse', 'vertical', 'propagation']).nullable().default(null),
     mode: ModeModelSchema.nullable().default(null),
+    // Where the nominal width, thickness and sidewall angle come from.
+    geometry_source: SourceSchema.nullable().default(null),
+    // How the process varies around the nominal cross-section, for uncertainty budgets.
+    variation: CrossSectionVariationSchema.nullable().default(null),
   })
   .meta({ id: 'CrossSection' });
 export const PDKComponentSchema = z
@@ -429,6 +507,200 @@ export const CircuitSimulationSchema = z
     verification: VerificationReportSchema,
   })
   .meta({ id: 'CircuitSimulation' });
+// Measured reference datasets and comparisons with a model.
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
+const gitObject = z.string().regex(/^[0-9a-f]{40}$/);
+// A path inside a dataset directory: relative, without '..'.
+const datasetPath = z
+  .string()
+  .regex(/^(?!\/)(?!.*(^|\/)\.\.(\/|$))[A-Za-z0-9_.\-/ ]+$/, 'a relative path inside the dataset');
+export const ReferenceFileSchema = z
+  .strictObject({
+    path: datasetPath,
+    sha256,
+    bytes: z.number().int().positive(),
+    upstream_path: z.string().min(1),
+    upstream_git_blob: gitObject,
+  })
+  .meta({ id: 'ReferenceFile' });
+export const ReferencePathSchema = z
+  .strictObject({
+    layout: datasetPath,
+    // Cell path of the waveguide's annotation in the layout.
+    cell: z.string().min(1),
+    length_um: positive(),
+    bends: z.number().int().nonnegative(),
+    radius_um: positive(),
+    // Every bend has room for its full radius, so all bends of a radius are identical.
+    full_bends: z.boolean(),
+  })
+  .meta({ id: 'ReferencePath' });
+export const ReferenceDeviceSchema = z
+  .strictObject({
+    // The device ID, as the spectrum file's header states it.
+    id: z.string().min(1),
+    // primary devices decide the verdict; secondary ones are reported only; a normalizer's
+    // spectrum divides the others'.
+    role: z.enum(['primary', 'secondary', 'normalizer']),
+    role_reason: z.string().min(1),
+    spectrum: datasetPath,
+    paths: z.array(ReferencePathSchema).min(1),
+    normalizer: z.string().nullable(),
+    // Design file (inside the dataset) whose simulated spectrum is fitted the same way.
+    design: datasetPath.nullable(),
+    input_port: name.nullable(),
+    output_port: name.nullable(),
+  })
+  .meta({ id: 'ReferenceDevice' });
+export const PreregistrationSchema = z
+  .strictObject({
+    registered_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    // Each value below names exactly one procedure; an engine that does not implement it
+    // refuses the dataset instead of choosing.
+    method: z.literal('path_difference_group_delay'),
+    quantity: z.literal('group_index'),
+    reference_wavelength_nm: positive(),
+    pdk: pdkName,
+    cross_section: name,
+    spectrum_format: z.literal('row_wise_sweep_csv'),
+    channel_rule: z.literal('highest_median_power_same_for_normalizer'),
+    window: z.strictObject({
+      kernel: z.literal('boxcar_on_dbm_valid_mode'),
+      smoothing_nm: positive(),
+      within_db: positive(),
+      validity_nm: range(),
+    }),
+    normalization: z.literal('divide_linear_power_by_smoothed_normalizer'),
+    fit: z.literal('offset_quadratic_modulation_quadratic_phase_quadratic_uniform_weights'),
+    uncertainty: z.strictObject({
+      covariance: z.literal('jacobian_residual_variance_integrated_autocorrelation'),
+      bootstrap: z.literal('residual_blocks_twice_integrated_autocorrelation'),
+      resamples: z.number().int().min(2),
+      seed: z.number().int().nonnegative(),
+      combine: z.literal('larger'),
+      consistency: z.literal('birge_ratio_over_primaries_when_above_one'),
+    }),
+    // The prediction under test, fixed by value and by the digest of every file it comes from
+    // (repository paths); reference_model fails if any of them changes.
+    model: z.strictObject({
+      group_index: positive(),
+      standard_uncertainty: positive(),
+      files: z.record(z.string().min(1), sha256),
+    }),
+    minimum_fringes: positive(),
+    simulated_tolerance: positive(),
+    useful_relative_uncertainty: positive(),
+    coverage_factor: positive(),
+    // Dataset-level checks; any failure makes every verdict inconclusive.
+    checks: z.array(z.string().min(1)).min(1),
+    length_scaling: z.literal('weighted_fit_of_delay_on_path_difference'),
+    verdict_rule: z.string().min(1),
+    material_choice: z.string().min(1),
+    blinding: z.string().min(1),
+  })
+  .meta({ id: 'Preregistration' });
+export const ReferenceDatasetSchema = z
+  .strictObject({
+    schema_version: z.literal('1.0'),
+    name: pdkName,
+    description: z.string().min(1),
+    upstream: z.strictObject({
+      repository: z.url(),
+      commit: gitObject,
+      license: z.string().min(1),
+      copyright: z.string().min(1),
+      license_file: datasetPath,
+    }),
+    layout_annotation: z.strictObject({
+      layer: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]),
+      format: z.literal('siepic_spice_param'),
+    }),
+    files: z.array(ReferenceFileSchema).min(1),
+    devices: z.array(ReferenceDeviceSchema).min(1),
+    preregistration: PreregistrationSchema,
+  })
+  .meta({ id: 'ReferenceDataset' });
+const verdict = z.enum(['pass', 'fail', 'inconclusive', 'not_compared']);
+export const GroupDelayFitSchema = z
+  .strictObject({
+    group_delay_ps: positive(),
+    standard_uncertainty_ps: z.number().nonnegative(),
+    covariance_uncertainty_ps: z.number().nonnegative(),
+    bootstrap_uncertainty_ps: z.number().nonnegative(),
+    correlation_inflation: z.number().min(1),
+    group_index: positive(),
+    group_index_standard_uncertainty: z.number().nonnegative(),
+    dispersion_ps_per_thz: z.number(),
+    fringes: z.number().nonnegative(),
+    relative_residual: z.number().nonnegative(),
+    converged: z.boolean(),
+    window_nm: range(),
+  })
+  .meta({ id: 'GroupDelayFit' });
+export const DeviceComparisonSchema = z
+  .strictObject({
+    device: z.string().min(1),
+    role: z.enum(['primary', 'secondary']),
+    path_difference_um: positive(),
+    normalizer: z.string(),
+    channel: z.string().nullable(),
+    normalizer_channel: z.string().nullable(),
+    measured: GroupDelayFitSchema.nullable(),
+    simulated: GroupDelayFitSchema.nullable(),
+    predicted_group_index: positive(),
+    // The measured uncertainty after the Birge ratio, if one applied.
+    measured_standard_uncertainty: z.number().nonnegative().nullable(),
+    difference: z.number().nullable(),
+    expanded_uncertainty: z.number().nonnegative().nullable(),
+    verdict,
+    reason: z.string().min(1),
+  })
+  .meta({ id: 'DeviceComparison' });
+export const ComparisonReportSchema = z
+  .strictObject({
+    schema_version: z.literal('1.0'),
+    dataset: pdkName,
+    upstream_commit: gitObject,
+    // Digest of the canonical JSON of the pre-registration and the device records.
+    registration_sha256: sha256,
+    pdk: pdkName,
+    cross_section: name,
+    checks: z.array(CheckResultSchema),
+    model: z.strictObject({
+      group_index: positive(),
+      standard_uncertainty: z.number().nonnegative(),
+      relative_expanded_uncertainty: z.number().nonnegative(),
+      budget: z.array(z.strictObject({ quantity: z.string(), contribution: z.number() })),
+      sensitivity: z.string(),
+    }),
+    devices: z.array(DeviceComparisonSchema),
+    overall: z.strictObject({
+      devices: z.number().int().nonnegative(),
+      measured_group_index: z.number().nullable(),
+      standard_uncertainty: z.number().nonnegative().nullable(),
+      birge_ratio: z.number().nonnegative().nullable(),
+      difference: z.number().nullable(),
+      expanded_uncertainty: z.number().nonnegative().nullable(),
+      verdict,
+      reason: z.string().min(1),
+    }),
+    // Group delay against path difference over the compared primaries: the slope gives n_g
+    // independently of any delay common to both paths, which the intercept measures.
+    length_scaling: z
+      .strictObject({
+        devices: z.number().int().nonnegative(),
+        group_index: z.number(),
+        group_index_standard_uncertainty: z.number().nonnegative(),
+        intercept_ps: z.number(),
+        intercept_standard_uncertainty_ps: z.number().nonnegative(),
+        intercept_consistent_with_zero: z.boolean(),
+      })
+      .nullable(),
+    not_compared: z.array(z.strictObject({ quantity: z.string(), reason: z.string() })),
+    limitations: z.array(z.string()),
+  })
+  .meta({ id: 'ComparisonReport' });
+
 export const Contracts = {
   TuningSpec: TuningSpecSchema,
   TuningCandidate: TuningCandidateSchema,
@@ -455,8 +727,11 @@ export const Contracts = {
   CircuitHierarchy: CircuitHierarchySchema,
   FlattenedCircuit: FlattenedCircuitSchema,
   Source: SourceSchema,
+  ElectroOptic: ElectroOpticSchema,
   Material: MaterialSchema,
   ModeModel: ModeModelSchema,
+  Variation: VariationSchema,
+  CrossSectionVariation: CrossSectionVariationSchema,
   CrossSection: CrossSectionSchema,
   PDKComponent: PDKComponentSchema,
   PDK: PDKSchema,
@@ -472,6 +747,14 @@ export const Contracts = {
   CircuitSimulation: CircuitSimulationSchema,
   ElectromagneticRequest: ElectromagneticRequestSchema,
   ElectromagneticResult: ElectromagneticResultSchema,
+  ReferenceFile: ReferenceFileSchema,
+  ReferencePath: ReferencePathSchema,
+  ReferenceDevice: ReferenceDeviceSchema,
+  Preregistration: PreregistrationSchema,
+  ReferenceDataset: ReferenceDatasetSchema,
+  GroupDelayFit: GroupDelayFitSchema,
+  DeviceComparison: DeviceComparisonSchema,
+  ComparisonReport: ComparisonReportSchema,
 };
 export type DesignSpec = z.infer<typeof DesignSpecSchema>;
 export type LayoutPlan = z.infer<typeof LayoutPlanSchema>;
@@ -490,3 +773,5 @@ export type SimulationResult = z.infer<typeof SimulationResultSchema>;
 export type CheckResult = z.infer<typeof CheckResultSchema>;
 export type VerificationReport = z.infer<typeof VerificationReportSchema>;
 export type RunResult = z.infer<typeof RunResultSchema>;
+export type ReferenceDataset = z.infer<typeof ReferenceDatasetSchema>;
+export type ComparisonReport = z.infer<typeof ComparisonReportSchema>;

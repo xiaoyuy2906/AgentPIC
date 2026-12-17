@@ -122,11 +122,20 @@
         "Source": {
           "$ref": "#/$defs/Source"
         },
+        "ElectroOptic": {
+          "$ref": "#/$defs/ElectroOptic"
+        },
         "Material": {
           "$ref": "#/$defs/Material"
         },
         "ModeModel": {
           "$ref": "#/$defs/ModeModel"
+        },
+        "Variation": {
+          "$ref": "#/$defs/Variation"
+        },
+        "CrossSectionVariation": {
+          "$ref": "#/$defs/CrossSectionVariation"
         },
         "CrossSection": {
           "$ref": "#/$defs/CrossSection"
@@ -172,6 +181,30 @@
         },
         "ElectromagneticResult": {
           "$ref": "#/$defs/ElectromagneticResult"
+        },
+        "ReferenceFile": {
+          "$ref": "#/$defs/ReferenceFile"
+        },
+        "ReferencePath": {
+          "$ref": "#/$defs/ReferencePath"
+        },
+        "ReferenceDevice": {
+          "$ref": "#/$defs/ReferenceDevice"
+        },
+        "Preregistration": {
+          "$ref": "#/$defs/Preregistration"
+        },
+        "ReferenceDataset": {
+          "$ref": "#/$defs/ReferenceDataset"
+        },
+        "GroupDelayFit": {
+          "$ref": "#/$defs/GroupDelayFit"
+        },
+        "DeviceComparison": {
+          "$ref": "#/$defs/DeviceComparison"
+        },
+        "ComparisonReport": {
+          "$ref": "#/$defs/ComparisonReport"
         }
       },
       "required": [
@@ -214,8 +247,11 @@
         "CircuitHierarchy",
         "FlattenedCircuit",
         "Source",
+        "ElectroOptic",
         "Material",
         "ModeModel",
+        "Variation",
+        "CrossSectionVariation",
         "CrossSection",
         "PDKComponent",
         "PDK",
@@ -230,7 +266,15 @@
         "RunResult",
         "CircuitSimulation",
         "ElectromagneticRequest",
-        "ElectromagneticResult"
+        "ElectromagneticResult",
+        "ReferenceFile",
+        "ReferencePath",
+        "ReferenceDevice",
+        "Preregistration",
+        "ReferenceDataset",
+        "GroupDelayFit",
+        "DeviceComparison",
+        "ComparisonReport"
       ],
       "additionalProperties": false
     },
@@ -2235,60 +2279,252 @@
       ],
       "additionalProperties": false
     },
-    "Material": {
+    "ElectroOptic": {
       "type": "object",
       "properties": {
-        "model": {
+        "r13_pm_per_v": {
+          "type": "number"
+        },
+        "r22_pm_per_v": {
+          "type": "number"
+        },
+        "r33_pm_per_v": {
+          "type": "number"
+        },
+        "r51_pm_per_v": {
+          "type": "number"
+        },
+        "condition": {
           "type": "string",
-          "const": "sellmeier"
-        },
-        "terms": {
-          "minItems": 1,
-          "maxItems": 6,
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "b": {
-                "type": "number"
-              },
-              "c_um": {
-                "type": "number",
-                "minimum": 0
-              }
-            },
-            "required": [
-              "b",
-              "c_um"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "validity_wavelength_um": {
-          "type": "array",
-          "prefixItems": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            }
-          ],
-          "items": false,
-          "minItems": 2,
-          "maxItems": 2
+          "enum": [
+            "clamped",
+            "unclamped"
+          ]
         },
         "source": {
           "$ref": "#/$defs/Source"
         }
       },
       "required": [
-        "model",
-        "terms",
-        "validity_wavelength_um",
+        "r13_pm_per_v",
+        "r22_pm_per_v",
+        "r33_pm_per_v",
+        "r51_pm_per_v",
+        "condition",
         "source"
       ],
       "additionalProperties": false
+    },
+    "Material": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "const": "sellmeier"
+            },
+            "terms": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "b": {
+                    "type": "number"
+                  },
+                  "c_um": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "b",
+                  "c_um"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "validity_wavelength_um": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "static_permittivity": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "source": {
+                      "$ref": "#/$defs/Source"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "source"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            }
+          },
+          "required": [
+            "model",
+            "terms",
+            "validity_wavelength_um",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "const": "uniaxial_sellmeier"
+            },
+            "ordinary_terms": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "b": {
+                    "type": "number"
+                  },
+                  "c_um": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "b",
+                  "c_um"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "extraordinary_terms": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "b": {
+                    "type": "number"
+                  },
+                  "c_um": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "b",
+                  "c_um"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "validity_wavelength_um": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "static_permittivity": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "ordinary": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "extraordinary": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "condition": {
+                      "type": "string",
+                      "enum": [
+                        "clamped",
+                        "unclamped"
+                      ]
+                    },
+                    "source": {
+                      "$ref": "#/$defs/Source"
+                    }
+                  },
+                  "required": [
+                    "ordinary",
+                    "extraordinary",
+                    "condition",
+                    "source"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "electro_optic": {
+              "default": null,
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ElectroOptic"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            }
+          },
+          "required": [
+            "model",
+            "ordinary_terms",
+            "extraordinary_terms",
+            "validity_wavelength_um",
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      ]
     },
     "ModeModel": {
       "type": "object",
@@ -2322,6 +2558,109 @@
       ],
       "additionalProperties": false
     },
+    "Variation": {
+      "type": "object",
+      "properties": {
+        "standard_deviation": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "standard_deviation",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "CrossSectionVariation": {
+      "type": "object",
+      "properties": {
+        "width_um": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Variation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "thickness_um": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Variation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slab_thickness_um": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Variation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sidewall_angle_deg": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Variation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cladding_index": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Variation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "core_material_alternative": {
+          "default": null,
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "material": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                },
+                "source": {
+                  "$ref": "#/$defs/Source"
+                }
+              },
+              "required": [
+                "material",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "CrossSection": {
       "type": "object",
       "properties": {
@@ -2332,6 +2671,15 @@
         "width_um": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "drawn_width_at": {
+          "default": "mid_height",
+          "type": "string",
+          "enum": [
+            "mid_height",
+            "top",
+            "bottom"
+          ]
         },
         "thickness_um": {
           "default": null,
@@ -2344,6 +2692,24 @@
               "type": "null"
             }
           ]
+        },
+        "slab_thickness_um": {
+          "default": null,
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sidewall_angle_deg": {
+          "default": 90,
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 180
         },
         "core_material": {
           "default": null,
@@ -2369,11 +2735,49 @@
             }
           ]
         },
+        "optic_axis": {
+          "default": null,
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "transverse",
+                "vertical",
+                "propagation"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "mode": {
           "default": null,
           "anyOf": [
             {
               "$ref": "#/$defs/ModeModel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "geometry_source": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variation": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CrossSectionVariation"
             },
             {
               "type": "null"
@@ -3284,6 +3688,933 @@
         "backend",
         "model_artifact",
         "verification_artifact"
+      ],
+      "additionalProperties": false
+    },
+    "ReferenceFile": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "upstream_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "upstream_git_blob": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "upstream_path",
+        "upstream_git_blob"
+      ],
+      "additionalProperties": false
+    },
+    "ReferencePath": {
+      "type": "object",
+      "properties": {
+        "layout": {
+          "type": "string",
+          "pattern": "^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$"
+        },
+        "cell": {
+          "type": "string",
+          "minLength": 1
+        },
+        "length_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bends": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "radius_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "full_bends": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "layout",
+        "cell",
+        "length_um",
+        "bends",
+        "radius_um",
+        "full_bends"
+      ],
+      "additionalProperties": false
+    },
+    "ReferenceDevice": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "normalizer"
+          ]
+        },
+        "role_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "spectrum": {
+          "type": "string",
+          "pattern": "^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$"
+        },
+        "paths": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReferencePath"
+          }
+        },
+        "normalizer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "design": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input_port": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output_port": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "role_reason",
+        "spectrum",
+        "paths",
+        "normalizer",
+        "design",
+        "input_port",
+        "output_port"
+      ],
+      "additionalProperties": false
+    },
+    "Preregistration": {
+      "type": "object",
+      "properties": {
+        "registered_on": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "method": {
+          "type": "string",
+          "const": "path_difference_group_delay"
+        },
+        "quantity": {
+          "type": "string",
+          "const": "group_index"
+        },
+        "reference_wavelength_nm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pdk": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "cross_section": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "spectrum_format": {
+          "type": "string",
+          "const": "row_wise_sweep_csv"
+        },
+        "channel_rule": {
+          "type": "string",
+          "const": "highest_median_power_same_for_normalizer"
+        },
+        "window": {
+          "type": "object",
+          "properties": {
+            "kernel": {
+              "type": "string",
+              "const": "boxcar_on_dbm_valid_mode"
+            },
+            "smoothing_nm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "within_db": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "validity_nm": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "kernel",
+            "smoothing_nm",
+            "within_db",
+            "validity_nm"
+          ],
+          "additionalProperties": false
+        },
+        "normalization": {
+          "type": "string",
+          "const": "divide_linear_power_by_smoothed_normalizer"
+        },
+        "fit": {
+          "type": "string",
+          "const": "offset_quadratic_modulation_quadratic_phase_quadratic_uniform_weights"
+        },
+        "uncertainty": {
+          "type": "object",
+          "properties": {
+            "covariance": {
+              "type": "string",
+              "const": "jacobian_residual_variance_integrated_autocorrelation"
+            },
+            "bootstrap": {
+              "type": "string",
+              "const": "residual_blocks_twice_integrated_autocorrelation"
+            },
+            "resamples": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 9007199254740991
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "combine": {
+              "type": "string",
+              "const": "larger"
+            },
+            "consistency": {
+              "type": "string",
+              "const": "birge_ratio_over_primaries_when_above_one"
+            }
+          },
+          "required": [
+            "covariance",
+            "bootstrap",
+            "resamples",
+            "seed",
+            "combine",
+            "consistency"
+          ],
+          "additionalProperties": false
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "group_index": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "standard_uncertainty": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "files": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "required": [
+            "group_index",
+            "standard_uncertainty",
+            "files"
+          ],
+          "additionalProperties": false
+        },
+        "minimum_fringes": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "simulated_tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "useful_relative_uncertainty": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "coverage_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "checks": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "length_scaling": {
+          "type": "string",
+          "const": "weighted_fit_of_delay_on_path_difference"
+        },
+        "verdict_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "material_choice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blinding": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "registered_on",
+        "method",
+        "quantity",
+        "reference_wavelength_nm",
+        "pdk",
+        "cross_section",
+        "spectrum_format",
+        "channel_rule",
+        "window",
+        "normalization",
+        "fit",
+        "uncertainty",
+        "model",
+        "minimum_fringes",
+        "simulated_tolerance",
+        "useful_relative_uncertainty",
+        "coverage_factor",
+        "checks",
+        "length_scaling",
+        "verdict_rule",
+        "material_choice",
+        "blinding"
+      ],
+      "additionalProperties": false
+    },
+    "ReferenceDataset": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "upstream": {
+          "type": "object",
+          "properties": {
+            "repository": {
+              "type": "string",
+              "format": "uri"
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "license": {
+              "type": "string",
+              "minLength": 1
+            },
+            "copyright": {
+              "type": "string",
+              "minLength": 1
+            },
+            "license_file": {
+              "type": "string",
+              "pattern": "^(?!\\/)(?!.*(^|\\/)\\.\\.(\\/|$))[A-Za-z0-9_.\\-/ ]+$"
+            }
+          },
+          "required": [
+            "repository",
+            "commit",
+            "license",
+            "copyright",
+            "license_file"
+          ],
+          "additionalProperties": false
+        },
+        "layout_annotation": {
+          "type": "object",
+          "properties": {
+            "layer": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "format": {
+              "type": "string",
+              "const": "siepic_spice_param"
+            }
+          },
+          "required": [
+            "layer",
+            "format"
+          ],
+          "additionalProperties": false
+        },
+        "files": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReferenceFile"
+          }
+        },
+        "devices": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReferenceDevice"
+          }
+        },
+        "preregistration": {
+          "$ref": "#/$defs/Preregistration"
+        }
+      },
+      "required": [
+        "schema_version",
+        "name",
+        "description",
+        "upstream",
+        "layout_annotation",
+        "files",
+        "devices",
+        "preregistration"
+      ],
+      "additionalProperties": false
+    },
+    "GroupDelayFit": {
+      "type": "object",
+      "properties": {
+        "group_delay_ps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "standard_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "covariance_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bootstrap_uncertainty_ps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "correlation_inflation": {
+          "type": "number",
+          "minimum": 1
+        },
+        "group_index": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "group_index_standard_uncertainty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "dispersion_ps_per_thz": {
+          "type": "number"
+        },
+        "fringes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "relative_residual": {
+          "type": "number",
+          "minimum": 0
+        },
+        "converged": {
+          "type": "boolean"
+        },
+        "window_nm": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "group_delay_ps",
+        "standard_uncertainty_ps",
+        "covariance_uncertainty_ps",
+        "bootstrap_uncertainty_ps",
+        "correlation_inflation",
+        "group_index",
+        "group_index_standard_uncertainty",
+        "dispersion_ps_per_thz",
+        "fringes",
+        "relative_residual",
+        "converged",
+        "window_nm"
+      ],
+      "additionalProperties": false
+    },
+    "DeviceComparison": {
+      "type": "object",
+      "properties": {
+        "device": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary"
+          ]
+        },
+        "path_difference_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "normalizer": {
+          "type": "string"
+        },
+        "channel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "normalizer_channel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GroupDelayFit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "simulated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GroupDelayFit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "predicted_group_index": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "measured_standard_uncertainty": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "difference": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "expanded_uncertainty": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive",
+            "not_compared"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "device",
+        "role",
+        "path_difference_um",
+        "normalizer",
+        "channel",
+        "normalizer_channel",
+        "measured",
+        "simulated",
+        "predicted_group_index",
+        "measured_standard_uncertainty",
+        "difference",
+        "expanded_uncertainty",
+        "verdict",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "ComparisonReport": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "dataset": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "upstream_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "registration_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pdk": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "cross_section": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          }
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "group_index": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "standard_uncertainty": {
+              "type": "number",
+              "minimum": 0
+            },
+            "relative_expanded_uncertainty": {
+              "type": "number",
+              "minimum": 0
+            },
+            "budget": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "quantity": {
+                    "type": "string"
+                  },
+                  "contribution": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "quantity",
+                  "contribution"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "sensitivity": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "group_index",
+            "standard_uncertainty",
+            "relative_expanded_uncertainty",
+            "budget",
+            "sensitivity"
+          ],
+          "additionalProperties": false
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DeviceComparison"
+          }
+        },
+        "overall": {
+          "type": "object",
+          "properties": {
+            "devices": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "measured_group_index": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "standard_uncertainty": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "birge_ratio": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "difference": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "expanded_uncertainty": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "inconclusive",
+                "not_compared"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "devices",
+            "measured_group_index",
+            "standard_uncertainty",
+            "birge_ratio",
+            "difference",
+            "expanded_uncertainty",
+            "verdict",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "length_scaling": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "devices": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "group_index": {
+                  "type": "number"
+                },
+                "group_index_standard_uncertainty": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "intercept_ps": {
+                  "type": "number"
+                },
+                "intercept_standard_uncertainty_ps": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "intercept_consistent_with_zero": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "devices",
+                "group_index",
+                "group_index_standard_uncertainty",
+                "intercept_ps",
+                "intercept_standard_uncertainty_ps",
+                "intercept_consistent_with_zero"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "not_compared": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "quantity": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "quantity",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "dataset",
+        "upstream_commit",
+        "registration_sha256",
+        "pdk",
+        "cross_section",
+        "checks",
+        "model",
+        "devices",
+        "overall",
+        "length_scaling",
+        "not_compared",
+        "limitations"
       ],
       "additionalProperties": false
     }

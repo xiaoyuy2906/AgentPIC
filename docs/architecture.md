@@ -109,16 +109,32 @@ Open PDKs (cspdk 2.1.0, ubcpdk 1.3.4) were assessed and ship only placeholder co
 
 ## ADR-009: Physics evidence from FDTDX, validated before it is trusted
 
-Accepted. Circuits are solved only by SAX; electromagnetic fields only by FDTDX (MIT, JAX FDTD). FDTDX is an optional `em` dependency group. It installs tidy3d as a dependency, but AgentPIC code never imports tidy3d and never uses FDTDX's tidy3d-backed mode sources, mode detectors or `compute_mode`; `core/tests/architecture.test.ts` enforces this. Only FDTD time stepping, a uniform plane source and a phasor detector are used.
+Accepted; amended by ADR-011, which also lets cross-section modes come from tidy3d's local FDE solver through meow. Circuits are solved only by SAX; FDTD only by FDTDX (MIT, JAX FDTD). FDTDX is an optional `em` dependency group. It installs tidy3d as a dependency; AgentPIC code never imports tidy3d itself (ADR-011) and never uses FDTDX's tidy3d-backed mode sources, mode detectors or `compute_mode`; `core/tests/architecture.test.ts` enforces this. Only FDTD time stepping, sub-pixel smoothing, a uniform plane source and a phasor detector are used; the core is AgentPIC's own static-material object, which gives FDTDX exact cell fill fractions.
 
 `src/agentpic/characterize.py` characterizes a PDK cross-section offline. A continuous wave is launched into a straight guide whose material indices come from the PDK's Sellmeier data at each wavelength; the effective index is the slope of the phase of cross-section field projections along the guide. The ladder of evidence is:
 
-1. **Method validation**: the same pipeline on a symmetric slab of the same materials must reproduce the existing analytic slab dispersion solution (`planar_modes.py`) after extrapolation.
+1. **Method validation**: the same pipeline on a symmetric slab of the same materials, at every wavelength, must reproduce the existing analytic slab dispersion solution (`planar_modes.py`) after extrapolation, both its index and its group index.
 2. **Convergence**: three grids per wavelength, Richardson extrapolation at the observed order; the order, the extrapolation correction, the phase-fit residual and the projection amplitude spread must lie within predeclared criteria.
 3. **Group index**: central difference of extrapolated indices across three wavelengths, so material dispersion is included.
+4. **Source radiation**: the plane source is not a mode. The coarsest grid is repeated in longer domains, and the channel index and group index may move by at most 1 × 10⁻³ and 5 × 10⁻³; the spread is recorded as the method's uncertainty.
 
-Accepted results update the PDK mode model with source `characterization` (still `calibrated: false`: a simulation, not a measurement) and an evidence file. Every design run verifies that evidence (`mode_characterization`) and reports which used models still lack electromagnetic evidence (`electromagnetic_characterization`); the MMI coupler, a fixed cell, needs device-level characterization of its own and remains `not_run`.
+The evidence records the cross-section geometry (width at mid-height, thickness, sidewall angle) and the Sellmeier terms it simulated. Accepted results update the PDK mode model with source `characterization` (still `calibrated: false`: a simulation, not a measurement) and an evidence file. Every design run verifies that evidence, including that it simulated the geometry and materials the PDK now states (`mode_characterization`) and reports which used models still lack electromagnetic evidence (`electromagnetic_characterization`); the MMI coupler, a fixed cell, needs device-level characterization of its own and remains `not_run`.
 
 ## ADR-010: The capability audit is code with test evidence
 
 Accepted. `core/src/capabilities.ts` lists every capability with a domain, a status (`implemented`, `partial` or `missing`), the tests that prove it and its limitation. `core/tests/capabilities.test.ts` fails if an implemented or partial capability names no test or a test that does not exist, or if a missing capability claims evidence. The same list is served by `GET /v1/capabilities`, MCP `get_capabilities` and `agentpic capabilities [--missing]`, and generates the README table, which CI checks for drift. An agent choosing the next task reads the missing list rather than prose.
+
+## ADR-011: Cross-section modes may also come from tidy3d's local FDE solver, through meow
+
+Accepted 2026-12-15; amends ADR-009, which kept tidy3d out of AgentPIC code entirely. Electro-optic devices on anisotropic materials, such as thin-film lithium niobate modulators, need the full vector mode fields of anisotropic cross-sections, to overlap them with an applied electric field. The FDTDX characterization yields effective and group indices, not mode profiles, and writing and validating a vector anisotropic mode solver would duplicate an existing open one.
+
+Cross-section modes may therefore be computed by tidy3d's frequency-domain eigenmode (FDE) solver, reached only through [meow](https://github.com/gdsfactory/meow) (Apache-2.0) and its tidy3d backend. tidy3d (LGPLv2+) is used unmodified as an installed library. The solver runs locally: on 2026-12-14, meow 0.16.0 with tidy3d 2.12.2 solved anisotropic slab and rib modes on Python 3.12 and 3.13 with no Flexcompute account, API key or tidy3d configuration on the machine, because meow calls tidy3d's local mode-solver function rather than its web API. A 400 nm slab with a diagonal-anisotropic core gave a TE0 effective index of 1.86547 against 1.86554 from the analytic slab with the extraordinary index (1.93134 with the ordinary), so the tensor axis was honoured. Those were exploratory runs with approximate constant indices, not characterization evidence.
+
+Limits, enforced by `core/tests/architecture.test.ts`:
+
+- AgentPIC code never imports tidy3d itself, so its only route to tidy3d is meow's local FDE solver, never the tidy3d web API or a paid cloud run.
+- Of meow's mode-solver backends only the tidy3d FDE one is used: not Lumerical (commercial, licensed), Meep (a second FDTD route, which ADR-009 gives to FDTDX) or eigenlight (experimental, 0.0.1, Python 3.12 only).
+- FDTD stays FDTDX, and the FDTDX characterization still never uses FDTDX's tidy3d-backed mode sources, mode detectors or `compute_mode`, so FDTD and FDE remain independent methods that can check each other.
+- Every tool AgentPIC runs is free and open source; none that needs a paid licence, an account or cloud credits is added.
+
+FDE results become evidence only through the same ladder as ADR-009: analytic references (for an anisotropic slab, the TE mode sees one principal index), convergence over grids, and agreement with FDTDX on the same cross-section within predeclared criteria. meow joins the optional `em` group when the first code that uses it lands.

@@ -3,59 +3,215 @@
   "$ref": "#/$defs/Material",
   "$defs": {
     "Material": {
-      "type": "object",
-      "properties": {
-        "model": {
-          "type": "string",
-          "const": "sellmeier"
-        },
-        "terms": {
-          "minItems": 1,
-          "maxItems": 6,
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "b": {
-                "type": "number"
-              },
-              "c_um": {
-                "type": "number",
-                "minimum": 0
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "const": "sellmeier"
+            },
+            "terms": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "b": {
+                    "type": "number"
+                  },
+                  "c_um": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "b",
+                  "c_um"
+                ],
+                "additionalProperties": false
               }
             },
-            "required": [
-              "b",
-              "c_um"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "validity_wavelength_um": {
-          "type": "array",
-          "prefixItems": [
-            {
-              "type": "number"
+            "validity_wavelength_um": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
             },
-            {
-              "type": "number"
+            "static_permittivity": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "source": {
+                      "$ref": "#/$defs/Source"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "source"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
             }
+          },
+          "required": [
+            "model",
+            "terms",
+            "validity_wavelength_um",
+            "source"
           ],
-          "items": false,
-          "minItems": 2,
-          "maxItems": 2
+          "additionalProperties": false
         },
-        "source": {
-          "$ref": "#/$defs/Source"
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "const": "uniaxial_sellmeier"
+            },
+            "ordinary_terms": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "b": {
+                    "type": "number"
+                  },
+                  "c_um": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "b",
+                  "c_um"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "extraordinary_terms": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "b": {
+                    "type": "number"
+                  },
+                  "c_um": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "b",
+                  "c_um"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "validity_wavelength_um": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "static_permittivity": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "ordinary": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "extraordinary": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "condition": {
+                      "type": "string",
+                      "enum": [
+                        "clamped",
+                        "unclamped"
+                      ]
+                    },
+                    "source": {
+                      "$ref": "#/$defs/Source"
+                    }
+                  },
+                  "required": [
+                    "ordinary",
+                    "extraordinary",
+                    "condition",
+                    "source"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "electro_optic": {
+              "default": null,
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ElectroOptic"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            }
+          },
+          "required": [
+            "model",
+            "ordinary_terms",
+            "extraordinary_terms",
+            "validity_wavelength_um",
+            "source"
+          ],
+          "additionalProperties": false
         }
-      },
-      "required": [
-        "model",
-        "terms",
-        "validity_wavelength_um",
-        "source"
-      ],
-      "additionalProperties": false
+      ]
     },
     "Source": {
       "type": "object",
@@ -89,6 +245,42 @@
         "kind",
         "reference",
         "calibrated"
+      ],
+      "additionalProperties": false
+    },
+    "ElectroOptic": {
+      "type": "object",
+      "properties": {
+        "r13_pm_per_v": {
+          "type": "number"
+        },
+        "r22_pm_per_v": {
+          "type": "number"
+        },
+        "r33_pm_per_v": {
+          "type": "number"
+        },
+        "r51_pm_per_v": {
+          "type": "number"
+        },
+        "condition": {
+          "type": "string",
+          "enum": [
+            "clamped",
+            "unclamped"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "r13_pm_per_v",
+        "r22_pm_per_v",
+        "r33_pm_per_v",
+        "r51_pm_per_v",
+        "condition",
+        "source"
       ],
       "additionalProperties": false
     }
