@@ -25,6 +25,10 @@
 pnpm --silent agentpic design designs/mzm.json     # 在 runs/ 中生成 GDS、SVG 预览、光谱和验证报告
 ```
 
+![钽酸锂调制器的横截面，含仿真的光场和电场](docs/images/cross-section-ltoi300.zh.png)
+
+薄膜为 x 切：晶体的 Z 轴横跨波导，与外加电场平行；两个间隙中的电场方向相反（[铌酸锂版的横截面](docs/images/cross-section-lnoi400.zh.png)）。
+
 VπL 由有限元电场与有限差分光模式的重叠积分得到，使用完整的 Pockels 张量，并计入脊波导 77° 的倾斜侧壁。侧壁角度从 60° 变到 90°，Vπ 只变化 0.7 %；刻蚀深度每变化 10 nm，Vπ 变化约 0.8 %。
 
 **这些是仿真结果，不是实测数据：**

@@ -4,6 +4,8 @@ Lithium niobate comes first; [lithium tantalate](#lithium-tantalate) follows.
 
 Push-pull Mach-Zehnder modulators on 400 nm x-cut thin-film lithium niobate, using the public Luxtelligence stack (`pdks/lnoi400.json`). All use the 2.5 µm ridge and differ in their electrodes. Values at 1550 nm come from the evidence files `pdks/lnoi400.<electrodes>.modulation.json`; they are simulations, not measurements.
 
+Cross-sections to scale, with simulated light and field: [lithium niobate](images/cross-section-lnoi400.en.png), [lithium tantalate](images/cross-section-ltoi300.en.png). Redraw them with `uv run --group em python scripts/cross_section_figure.py ltoi300 cpw_22_6`.
+
 | Electrodes | Signal / gap (µm) | Push-pull VπL (V·cm) | Impedance at 50 GHz (Ω) | Optical metal loss (dB/cm) | Purpose |
 |---|---|---|---|---|---|
 | `cpw_10_4` | 10 / 4 | 2.80 | 57.4 | 7 × 10⁻⁵ | Foundry default, reference |

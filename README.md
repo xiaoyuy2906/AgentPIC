@@ -23,6 +23,10 @@ Four push-pull Mach-Zehnder modulators, two on 400 nm x-cut thin-film lithium ni
 pnpm --silent agentpic design designs/mzm.json     # GDS, SVG preview, spectrum and verification report in runs/
 ```
 
+![Cross-section of the lithium tantalate modulator with its simulated light and field](docs/images/cross-section-ltoi300.en.png)
+
+The film is x-cut: the crystal's Z axis lies across the guides, along the applied field, which points in opposite directions in the two gaps ([the same view on lithium niobate](docs/images/cross-section-lnoi400.en.png)).
+
 VπL comes from the full Pockels tensor overlap of a finite-element field and a finite-difference optical mode, with the ridge's 77° sidewalls included. From 60° to 90° Vπ changes by 0.7 %; 10 nm of etch depth changes it by 0.8 %.
 
 These are simulations, not measurements. On lithium niobate expect a fabricated Vπ about 20 % higher, since the foundry's own figure is higher. On lithium tantalate the foundry does not publish its metal, so 0.8 µm of gold is assumed; loss and bandwidth depend on it. Bandwidth is an optimistic cross-section estimate without pads, tapers or dielectric loss; the circuit itself is simulated at a steady voltage with ideal couplers. All four layouts pass the foundry's KLayout DRC runsets with no violation, which is not a foundry sign-off; the runsets come from the foundry on request, and `uv run python scripts/drc.py <runset.lydrc> runs/<run>/design.gds` runs them. Tables, sweeps and limits are in [docs/eom-designs.md](docs/eom-designs.md).
