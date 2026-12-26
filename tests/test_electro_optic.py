@@ -24,6 +24,7 @@ from agentpic.ir import PDK
 ROOT = Path(__file__).resolve().parents[1]
 PDK_DATA = json.loads((ROOT / "pdks/lnoi400.json").read_text())
 LINE = PDK_DATA["electrodes"]["cpw_10_4"]
+TANTALATE = json.loads((ROOT / "pdks/ltoi300.json").read_text())
 
 
 def test_the_lithium_niobate_pdk_states_principal_indices_and_refuses_isotropic_use():
@@ -104,19 +105,37 @@ def test_line_agrees_with_the_foundry_measurement_reported_at_65_ghz():
     assert line["impedance_ohm"] == pytest.approx(55.6, rel=0.04)
 
 
-@pytest.mark.parametrize("name", sorted(PDK_DATA["electrodes"]))
-def test_modulation_models_are_accepted_evidence_for_the_current_pdk(name):
-    line = PDK_DATA["electrodes"][name]
-    model = line["modulation"]
+def test_the_lithium_tantalate_indices_follow_the_measurements_they_are_fitted_to():
+    PDK.model_validate_json((ROOT / "pdks/ltoi300.json").read_text(), strict=True)
+    film = TANTALATE["materials"]["lithium_tantalate"]
+    section = TANTALATE["cross_sections"]["rwg2500"]
+    # Bond (1965), ordinary and extraordinary.
+    for wavelength, measured in ((1.4, (2.1236, 2.1273)), (1.6, (2.1174, 2.1213))):
+        assert film_indices(section, film, wavelength) == pytest.approx(measured, abs=1e-3)
+
+
+@pytest.mark.parametrize(
+    ("pdk", "name"),
+    [(p, n) for p in (PDK_DATA, TANTALATE) for n in sorted(p["electrodes"])],
+    ids=lambda v: v if isinstance(v, str) else v["name"],
+)
+def test_modulation_models_are_accepted_evidence_for_the_current_pdk(pdk, name):
+    line = pdk["electrodes"][name]
+    model = line.get("modulation")
+    if model is None:
+        # Electrodes whose characterization was refused stay without a model.
+        refused = json.loads((ROOT / f"pdks/{pdk['name']}.{name}.modulation.json").read_text())
+        assert not refused["accepted"]
+        return
     evidence = json.loads((ROOT / model["source"]["evidence"]).read_text())
     assert evidence["accepted"] and all(evidence["passed"].values())
     assert evidence["modulation"] == {k: v for k, v in model.items() if k != "source"}
     inputs = evidence["inputs"]
     assert inputs["line"] == {k: v for k, v in line.items() if k != "modulation"}
     assert inputs["cross_section"] == {
-        k: v for k, v in PDK_DATA["cross_sections"][line["cross_section"]].items() if k != "mode"
+        k: v for k, v in pdk["cross_sections"][line["cross_section"]].items() if k != "mode"
     }
-    assert all(PDK_DATA["materials"][n] == m for n, m in inputs["materials"].items())
+    assert all(pdk["materials"][n] == m for n, m in inputs["materials"].items())
 
 
 def test_mode_overlap_matches_modes_solved_again_and_the_recorded_result():
@@ -137,3 +156,35 @@ def test_mode_overlap_matches_modes_solved_again_and_the_recorded_result():
     assert found["single_arm_vpi_length_v_cm"] == pytest.approx(
         LINE["modulation"]["single_arm_vpi_length_v_cm"], rel=0.01
     )
+
+
+def test_lithium_tantalate_model_reproduces_a_published_modulator():
+    """arXiv:2407.16324 measured 2.8 V·cm and a microwave index of 2.22 at 50 GHz on half-etched
+    600 nm film with silver electrodes; nothing here is fitted to them."""
+    pytest.importorskip("meow")
+    from agentpic.electro_optic import solve_modulator
+
+    pdk = json.loads(json.dumps(TANTALATE))
+    pdk["cross_sections"]["rwg2500"].update(
+        width_um=1.2, thickness_um=0.6, slab_thickness_um=0.3, slab_width_um=None
+    )
+    line = {
+        **pdk["electrodes"]["cpw_22_6"],
+        "signal_width_um": 19.0,
+        "ground_width_um": 180.0,
+        "height_um": 0.3,
+        "lower_cladding_um": 4.7,
+        "upper_cladding_um": 1.4,
+    }
+    found = solve_modulator(pdk, line, optical_grid_um=0.05, static_grid_um=0.04)
+    assert found["single_arm_vpi_length_v_cm"] / 2 == pytest.approx(2.8, rel=0.1)
+    silver_ohm_m = 1.55e-8
+    loss = conductor_loss_np_per_m(
+        found["vacuum_capacitance_f_per_m"],
+        found["recessed_vacuum_capacitance_f_per_m"],
+        found["recess_um"],
+        found["impedance_ohm"],
+        silver_ohm_m,
+        50e9,
+    )
+    assert loaded_line(found, loss, 50e9)["microwave_index"] == pytest.approx(2.22, rel=0.04)

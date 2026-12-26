@@ -80,8 +80,8 @@ test('the modulator layout completes and its light follows the voltage', async (
   assert.equal(checked(report, 'lossless_power_balance')?.status, 'not_run');
   const control = (await file('controls.json')).line;
   assert.equal(control.electrical_mapping, 'characterization');
-  // 5.577 V·cm for one arm, two arms, 1 cm.
-  assert.ok(Math.abs(control.push_pull_half_wave_voltage_v - 2.7885) < 1e-9);
+  // 5.573 V·cm for one arm, two arms, 1 cm.
+  assert.ok(Math.abs(control.push_pull_half_wave_voltage_v - 2.7865) < 1e-9);
 
   const ir = await file('engineering_ir.json');
   for (const fraction of [0, 0.25, 1, -0.5]) {
@@ -96,4 +96,24 @@ test('the modulator layout completes and its light follows the voltage', async (
     // 0.2 dB/cm over the 11.1 mm between the couplers.
     assert.ok(Math.abs(-10 * Math.log10(a + b) - 0.219) < 0.002);
   }
+});
+test('a lithium tantalate modulator needs no engine change and pays for light in its metal', async () => {
+  const { runtime } = await tempRuntime('tantalate');
+  const input = modulator({ name: 'tantalate', pdk: 'ltoi300', electrodes: 'cpw_22_6', bias: 0 });
+  const run = await runtime.run(input);
+  assert.equal(run.status, 'completed', run.error ?? '');
+  const file = (name: string) => json(path.join(run.artifact_directory, name));
+  const report: VerificationReport = await file('verification.json');
+  assert.deepEqual(
+    report.checks.filter((c) => c.status === 'fail'),
+    [],
+  );
+  const sim = await file('simulation.json');
+  const total = ['out0', 'out1']
+    .map((port) => power(sim, port, 'in0', (sim.wavelength_nm.length - 1) / 2))
+    .reduce((a, b) => a + b);
+  const line = loadPDK('ltoi300').electrodes.cpw_22_6!.modulation!;
+  // The guide itself loses 0.2 dB/cm over 1 cm and 0.5 dB/cm over the 0.92 mm of access guide.
+  const guide = 0.2 + 0.5 * 0.0924;
+  assert.ok(Math.abs(-10 * Math.log10(total) - guide - line.metal_loss_db_per_cm) < 0.002);
 });

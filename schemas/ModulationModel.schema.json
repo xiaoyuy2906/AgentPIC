@@ -21,6 +21,10 @@
           "type": "number",
           "exclusiveMinimum": 0
         },
+        "metal_loss_db_per_cm": {
+          "type": "number",
+          "minimum": 0
+        },
         "source": {
           "$ref": "#/$defs/Source"
         }
@@ -30,6 +34,7 @@
         "single_arm_vpi_length_v_cm",
         "microwave_index",
         "impedance_ohm",
+        "metal_loss_db_per_cm",
         "source"
       ],
       "additionalProperties": false

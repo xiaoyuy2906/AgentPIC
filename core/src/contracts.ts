@@ -369,6 +369,8 @@ export const ModulationModelSchema = z
     // Quasi-static line constants of the lossless electrodes.
     microwave_index: positive(),
     impedance_ohm: positive(),
+    // Light absorbed by the electrodes, on top of the propagation loss of the bare guide.
+    metal_loss_db_per_cm: z.number().nonnegative(),
     source: SourceSchema,
   })
   .meta({ id: 'ModulationModel' });

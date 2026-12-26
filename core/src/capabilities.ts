@@ -70,7 +70,7 @@ export const CAPABILITIES: Capability[] = [
       'the modulator layout completes and its light follows the voltage',
     ],
     limitation:
-      'A demonstration SiN PDK and a 400 nm thin-film LN PDK assembled from the public Luxtelligence stack; no foundry-issued PDK.',
+      'A demonstration SiN PDK, and 400 nm thin-film LN and 300 nm thin-film LT PDKs assembled from the public Luxtelligence stacks; no foundry-issued PDK.',
   },
   {
     domain: 'pdk',
@@ -81,7 +81,7 @@ export const CAPABILITIES: Capability[] = [
       'tests/test_electro_optic.py::test_the_lithium_niobate_pdk_states_principal_indices_and_refuses_isotropic_use',
     ],
     limitation:
-      'Uniaxial Sellmeier indices, clamped permittivity and Pockels coefficients, rib cross-sections, optic-axis orientation and electrodes are sourced PDK data (400 nm x-cut thin-film LN on the public Luxtelligence stack); used by rib and modulator characterization for one crystal orientation only.',
+      'Uniaxial Sellmeier indices, clamped permittivity and Pockels coefficients, rib cross-sections, optic-axis orientation and electrodes are sourced PDK data (x-cut thin-film LN and LT on the public Luxtelligence stacks); used by rib and modulator characterization for one crystal orientation only.',
   },
   {
     domain: 'physics',
@@ -93,11 +93,12 @@ export const CAPABILITIES: Capability[] = [
       'tests/test_electro_optic.py::test_mode_overlap_matches_modes_solved_again_and_the_recorded_result',
       'tests/test_electro_optic.py::test_line_agrees_with_the_foundry_measurement_reported_at_65_ghz',
       'tests/test_electro_optic.py::test_modulation_models_are_accepted_evidence_for_the_current_pdk',
+      'tests/test_electro_optic.py::test_lithium_tantalate_model_reproduces_a_published_modulator',
       'the modulator layout completes and its light follows the voltage',
       'tests/test_line_layout.py::test_damaged_lines_fail_the_geometry_checks',
     ],
     limitation:
-      'Push-pull coplanar lines on x-cut film: steady voltage to phase in circuits, with pads and tapers in the layout. Microwave index, impedance and an estimated bandwidth exist per cross-section only; circuits have no frequency response, and pads, tapers, dielectric loss and periodic electrodes are not modelled.',
+      'Push-pull coplanar lines on x-cut film: steady voltage to phase and electrode absorption in circuits, with pads and tapers in the layout. Microwave index, impedance and an estimated bandwidth exist per cross-section only; circuits have no frequency response, and pads, tapers, dielectric loss and periodic electrodes are not modelled.',
   },
   {
     domain: 'pdk',

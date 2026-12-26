@@ -222,8 +222,9 @@ def solve_modulator(
     *,
     optical_grid_um: float = 0.03,
     static_grid_um: float = 0.02,
+    metal_grid_um: float = 0.005,
     box_um: float = 1000.0,
-    window_um: tuple[float, float, float] = (4.5, 2.0, 2.5),
+    window_um: tuple[float, float, float] = (5.5, 2.0, 2.5),
     with_metal: bool = True,
 ) -> dict:
     """Voltage-length product, optical metal loss and line constants of one electrode design."""
@@ -246,17 +247,25 @@ def solve_modulator(
         inner = line["gap_um"] / 2
         if inner < half:
             boxes = [(-half, -inner, low, high), (inner, half, low, high)]
+    indices = (extraordinary, ordinary, ordinary)
+    surround = principal_indices(cladding, wavelength)[0]
+    bare = None
+    if boxes:
+        alone = solve_modes(section, wavelength, indices, surround, 0.05, window_um=window_um)
+        bare = float(np.real(fundamental_te(alone).neff))
     modes = solve_modes(
         section,
         wavelength,
-        (extraordinary, ordinary, ordinary),
-        principal_indices(cladding, wavelength)[0],
+        indices,
+        surround,
         optical_grid_um,
+        target_index=bare,
         metals=boxes,
         metal_index=complex(metal["n"], metal["k"]),
+        metal_grid_um=metal_grid_um,
         window_um=window_um,
     )
-    mode = fundamental_te(modes)
+    mode = fundamental_te(modes, near=bare)
     outlines = film_outlines(section, 10 * half)
     terms = index_change_per_volt(mode, film, (ordinary, extraordinary), outlines, lookup(static))
     change = sum(terms.values())

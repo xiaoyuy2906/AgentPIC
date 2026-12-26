@@ -10,3 +10,6 @@ work/
 runs/
 .DS_Store
 node_modules/
+
+# Foundry DRC runsets: available on request only, not ours to publish
+*.lydrc

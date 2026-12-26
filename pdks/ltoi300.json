@@ -1,0 +1,441 @@
+{
+  "schema_version": "1.0",
+  "name": "ltoi300",
+  "description": "300 nm x-cut lithium tantalate on insulator, assembled from Luxtelligence's public layout PDK and published material data. Not issued or endorsed by the foundry. The minimum width, minimum spacing and bend radius are assumptions; the foundry's own DRC runset decides what can be made.",
+  "foundry": null,
+  "database_unit_um": 0.001,
+  "layers": {
+    "lt_ridge": [
+      2,
+      10
+    ],
+    "lt_slab": [
+      3,
+      10
+    ],
+    "m1": [
+      20,
+      0
+    ]
+  },
+  "rules": {
+    "minimum_width_um": 0.25,
+    "minimum_spacing_um": 0.5,
+    "bend_radius_um": 50
+  },
+  "materials": {
+    "lithium_tantalate": {
+      "model": "uniaxial_sellmeier",
+      "ordinary_terms": [
+        {
+          "b": 3.5031,
+          "c_um": 0.161882
+        },
+        {
+          "b": 3.118634,
+          "c_um": 12.04896
+        }
+      ],
+      "extraordinary_terms": [
+        {
+          "b": 3.51738,
+          "c_um": 0.162651
+        },
+        {
+          "b": 1.67865,
+          "c_um": 9.14568
+        }
+      ],
+      "validity_wavelength_um": [
+        0.5,
+        3.0
+      ],
+      "static_permittivity": {
+        "ordinary": 41.0,
+        "extraordinary": 43.1,
+        "condition": "clamped",
+        "source": {
+          "kind": "literature",
+          "reference": "Constant-strain permittivities 363 and 382 pF/m as tabulated in Archives of Acoustics 47(1), 91 (2022), Table 1. M. V. Jacob et al., IEEE Trans. Microw. Theory Tech. 52, 536 (2004) measured 41.1 across the optic axis at 11.4 GHz and room temperature",
+          "calibrated": false,
+          "evidence": null
+        }
+      },
+      "electro_optic": {
+        "r13_pm_per_v": 7,
+        "r22_pm_per_v": 1,
+        "r33_pm_per_v": 30.3,
+        "r51_pm_per_v": 20,
+        "condition": "clamped",
+        "source": {
+          "kind": "literature",
+          "reference": "r33 and r13: clamped values at 633 nm quoted by J. L. Casson et al., J. Opt. Soc. Am. B 21, 1948 (2004), used at 1550 nm without a dispersion correction; the same group measured 27.1 and 6.84 pm/V unclamped at 1558 nm (OSTI 975672), which would raise the voltage by 12 %. r51 and r22: commonly quoted values, not traced to a primary source; they change the voltage by 0.1 %",
+          "calibrated": false,
+          "evidence": null
+        }
+      },
+      "source": {
+        "kind": "literature",
+        "reference": "Two-term Sellmeier fit, within 8e-4, to the room-temperature indices of W. L. Bond, J. Appl. Phys. 36, 1674 (1965), as tabulated by refractiveindex.info",
+        "calibrated": false,
+        "evidence": null
+      }
+    },
+    "silicon_dioxide": {
+      "model": "sellmeier",
+      "terms": [
+        {
+          "b": 0.6961663,
+          "c_um": 0.0684043
+        },
+        {
+          "b": 0.4079426,
+          "c_um": 0.1162414
+        },
+        {
+          "b": 0.8974794,
+          "c_um": 9.896161
+        }
+      ],
+      "validity_wavelength_um": [
+        0.21,
+        6.7
+      ],
+      "source": {
+        "kind": "literature",
+        "reference": "I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205 (1965)",
+        "calibrated": false,
+        "evidence": null
+      },
+      "static_permittivity": {
+        "value": 3.9,
+        "source": {
+          "kind": "literature",
+          "reference": "D. Zhu et al., Integrated photonics on thin-film lithium niobate, Adv. Opt. Photon. 13, 242 (2021), arXiv:2102.11956, material table: amorphous SiO2",
+          "calibrated": false,
+          "evidence": null
+        }
+      }
+    },
+    "gold": {
+      "model": "complex_index",
+      "n": 0.3226,
+      "k": 10.62,
+      "validity_wavelength_um": [
+        1.545,
+        1.555
+      ],
+      "resistivity_ohm_m": {
+        "value": 2.214e-08,
+        "source": {
+          "kind": "literature",
+          "reference": "Bulk gold at 293 K, CRC Handbook of Chemistry and Physics, Electrical Resistivity of Pure Metals; evaporated or plated films are usually more resistive",
+          "calibrated": false,
+          "evidence": null
+        }
+      },
+      "source": {
+        "kind": "assumption",
+        "reference": "The foundry stack names the metal only 'tl_metal'; gold is assumed. Index at 1550 nm of evaporated gold, R. L. Olmon et al., Phys. Rev. B 86, 235147 (2012), as tabulated by refractiveindex.info",
+        "calibrated": false,
+        "evidence": null
+      }
+    }
+  },
+  "cross_sections": {
+    "rwg900": {
+      "layer": "lt_ridge",
+      "width_um": 0.9,
+      "drawn_width_at": "top",
+      "thickness_um": 0.3,
+      "slab_thickness_um": 0.12,
+      "slab_width_um": 12.9,
+      "sidewall_angle_deg": 70,
+      "core_material": "lithium_tantalate",
+      "cladding_material": "silicon_dioxide",
+      "optic_axis": "transverse",
+      "geometry_source": {
+        "kind": "foundry",
+        "reference": "Luxtelligence lxt_pdk_gf, MIT, commit d16db6a4882657feb1ce696c16c604ff6cb7ccfa (https://github.com/Luxtelligence/lxt_pdk_gf): ltoi300/tech.py layer stack (180 nm ridge on 120 nm slab, 20° from vertical, drawn width at the ridge top) and xs_rwg900 slab width; x-cut film with guides along crystal y as its modulator models assume",
+        "calibrated": false,
+        "evidence": null
+      },
+      "slab_layer": "lt_slab",
+      "mode": {
+        "reference_wavelength_um": 1.55,
+        "effective_index": 1.67996,
+        "group_index": 2.1093,
+        "loss_db_per_cm": 0.5,
+        "source": {
+          "kind": "characterization",
+          "reference": "meow 0.16.0 FDE simulation of this cross-section from the PDK materials, not a measurement. The loss is not simulated: it is the 0.5 dB/cm of the Luxtelligence lxt_pdk_gf compact models (ltoi300/models.py).",
+          "calibrated": false,
+          "evidence": "pdks/ltoi300.rwg900.characterization.json"
+        }
+      }
+    },
+    "rwg2500": {
+      "layer": "lt_ridge",
+      "width_um": 2.5,
+      "drawn_width_at": "top",
+      "thickness_um": 0.3,
+      "slab_thickness_um": 0.12,
+      "slab_width_um": 14.5,
+      "sidewall_angle_deg": 70,
+      "core_material": "lithium_tantalate",
+      "cladding_material": "silicon_dioxide",
+      "optic_axis": "transverse",
+      "geometry_source": {
+        "kind": "foundry",
+        "reference": "Luxtelligence lxt_pdk_gf, MIT, commit d16db6a4882657feb1ce696c16c604ff6cb7ccfa (https://github.com/Luxtelligence/lxt_pdk_gf): ltoi300/tech.py layer stack (180 nm ridge on 120 nm slab, 20° from vertical, drawn width at the ridge top) and xs_rwg2500 slab width; x-cut film with guides along crystal y as its modulator models assume",
+        "calibrated": false,
+        "evidence": null
+      },
+      "slab_layer": "lt_slab",
+      "mode": {
+        "reference_wavelength_um": 1.55,
+        "effective_index": 1.74778,
+        "group_index": 2.1191,
+        "loss_db_per_cm": 0.2,
+        "source": {
+          "kind": "characterization",
+          "reference": "meow 0.16.0 FDE simulation of this cross-section from the PDK materials, not a measurement. The loss is not simulated: it is the 0.2 dB/cm of the Luxtelligence lxt_pdk_gf compact models (ltoi300/models.py).",
+          "calibrated": false,
+          "evidence": "pdks/ltoi300.rwg2500.characterization.json"
+        }
+      }
+    }
+  },
+  "electrodes": {
+    "cpw_16_5p5": {
+      "cross_section": "rwg2500",
+      "layer": "m1",
+      "material": "gold",
+      "signal_width_um": 16,
+      "ground_width_um": 50,
+      "gap_um": 5.5,
+      "height_um": 0.12,
+      "thickness_um": 0.8,
+      "upper_cladding_um": 2.0,
+      "lower_cladding_um": 7.0,
+      "substrate_permittivity": 11.7,
+      "geometry_source": {
+        "kind": "assumption",
+        "reference": "Widths and gap of the C-band modulators in Luxtelligence lxt_pdk_gf, MIT, commit d16db6a4882657feb1ce696c16c604ff6cb7ccfa; the foundry states that this first metal touches the slab but not its thickness or metal: 0.8 µm of gold is an assumption, as in the published lithium tantalate modulator arXiv:2604.14836",
+        "calibrated": false,
+        "evidence": null
+      }
+    },
+    "cpw_22_6": {
+      "cross_section": "rwg2500",
+      "layer": "m1",
+      "material": "gold",
+      "signal_width_um": 22,
+      "ground_width_um": 50,
+      "gap_um": 6,
+      "height_um": 0.12,
+      "thickness_um": 0.8,
+      "upper_cladding_um": 2.0,
+      "lower_cladding_um": 7.0,
+      "substrate_permittivity": 11.7,
+      "geometry_source": {
+        "kind": "assumption",
+        "reference": "AgentPIC design: gap widened from the foundry default of 5.5 µm to keep light out of the metal, signal widened to stay near 50 ohm; the foundry states that this first metal touches the slab but not its thickness or metal: 0.8 µm of gold is an assumption, as in the published lithium tantalate modulator arXiv:2604.14836",
+        "calibrated": false,
+        "evidence": null
+      },
+      "modulation": {
+        "reference_wavelength_um": 1.55,
+        "single_arm_vpi_length_v_cm": 6.53,
+        "microwave_index": 1.9864,
+        "impedance_ohm": 47.57,
+        "metal_loss_db_per_cm": 0.2552,
+        "source": {
+          "kind": "characterization",
+          "reference": "Quasi-static finite elements and meow 0.16.0 FDE modes with a first-order Pockels overlap, from the PDK geometry and materials. A simulation, not a measurement.",
+          "calibrated": false,
+          "evidence": "pdks/ltoi300.cpw_22_6.modulation.json"
+        }
+      }
+    }
+  },
+  "components": {
+    "ideal_coupler": {
+      "ports": [
+        {
+          "name": "o1",
+          "domain": "optical",
+          "position_um": [
+            -25,
+            -1.825
+          ],
+          "orientation_deg": 180
+        },
+        {
+          "name": "o2",
+          "domain": "optical",
+          "position_um": [
+            -25,
+            1.825
+          ],
+          "orientation_deg": 180
+        },
+        {
+          "name": "o3",
+          "domain": "optical",
+          "position_um": [
+            92.5,
+            1.825
+          ],
+          "orientation_deg": 0
+        },
+        {
+          "name": "o4",
+          "domain": "optical",
+          "position_um": [
+            92.5,
+            -1.825
+          ],
+          "orientation_deg": 0
+        }
+      ],
+      "cell": {
+        "factory": "mmi2x2",
+        "cross_section": "rwg900",
+        "settings": {
+          "width_mmi": 5.15,
+          "length_mmi": 67.5,
+          "width_taper": 1.5,
+          "length_taper": 25,
+          "gap_mmi": 2.15
+        }
+      },
+      "model": {
+        "name": "ideal_coupler",
+        "version": "ideal_coupler_v1"
+      },
+      "validity": {
+        "wavelength_um": [
+          1.5,
+          1.6
+        ],
+        "parameters": {
+          "coupling_ratio": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "source": {
+        "kind": "assumption",
+        "reference": "Ideal lossless 50:50 coupler. The cell is mmi2x2_cband of Luxtelligence lxt_pdk_gf, MIT, commit d16db6a4882657feb1ce696c16c604ff6cb7ccfa; its loss, reflection and dispersion are left out here.",
+        "calibrated": false,
+        "evidence": null
+      }
+    },
+    "waveguide": {
+      "ports": [
+        {
+          "name": "o1",
+          "domain": "optical"
+        },
+        {
+          "name": "o2",
+          "domain": "optical"
+        }
+      ],
+      "cell": {
+        "factory": "extrusion",
+        "cross_section": "rwg900"
+      },
+      "model": {
+        "name": "waveguide",
+        "version": "ideal_sin_waveguide_v1"
+      },
+      "validity": {
+        "wavelength_um": [
+          1.5,
+          1.6
+        ],
+        "parameters": {
+          "length_um": [
+            0,
+            100000
+          ]
+        }
+      },
+      "source": {
+        "kind": "assumption",
+        "reference": "Linear dispersion around the characterized mode of the guide; bend loss and bend phase omitted.",
+        "calibrated": false,
+        "evidence": null
+      }
+    },
+    "electro_optic_line": {
+      "ports": [
+        {
+          "name": "o1",
+          "domain": "optical"
+        },
+        {
+          "name": "o2",
+          "domain": "optical"
+        },
+        {
+          "name": "o3",
+          "domain": "optical"
+        },
+        {
+          "name": "o4",
+          "domain": "optical"
+        },
+        {
+          "name": "e1",
+          "domain": "electrical"
+        },
+        {
+          "name": "e2",
+          "domain": "electrical"
+        }
+      ],
+      "cell": {
+        "factory": "push_pull_line",
+        "cross_section": "rwg900",
+        "settings": {
+          "port_pitch_um": 3.65,
+          "fan_out_um": 150,
+          "pad_signal_um": 80,
+          "pad_straight_um": 10,
+          "pad_taper_um": 300,
+          "width_taper_um": 100
+        }
+      },
+      "model": {
+        "name": "electro_optic_line",
+        "version": "push_pull_line_v1"
+      },
+      "validity": {
+        "wavelength_um": [
+          1.5,
+          1.6
+        ],
+        "parameters": {
+          "length_um": [
+            1000,
+            20000
+          ],
+          "voltage_v": [
+            -10,
+            10
+          ]
+        }
+      },
+      "source": {
+        "kind": "assumption",
+        "reference": "Steady-state push-pull phase from the electrodes' modulation model over the uniform length only; modulation and absorption under the pads and tapers and electrode loss are left out. Pads are those of the lnoi400 line, drawn in the first metal alone; the foundry's own cells put their pads in a second metal.",
+        "calibrated": false,
+        "evidence": null
+      }
+    }
+  }
+}

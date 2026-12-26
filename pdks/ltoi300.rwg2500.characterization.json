@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "pdk": "ltoi300",
+  "cross_section": "rwg2500",
+  "method": "Vector finite-difference modes from meow's local FDE solver; group index by central difference with material dispersion.",
+  "versions": {
+    "meow-sim": "0.16.0",
+    "tidy3d": "2.12.1",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1"
+  },
+  "geometry": {
+    "layer": "lt_ridge",
+    "width_um": 2.5,
+    "drawn_width_at": "top",
+    "thickness_um": 0.3,
+    "slab_thickness_um": 0.12,
+    "slab_width_um": 14.5,
+    "sidewall_angle_deg": 70,
+    "core_material": "lithium_tantalate",
+    "cladding_material": "silicon_dioxide",
+    "optic_axis": "transverse",
+    "geometry_source": {
+      "kind": "foundry",
+      "reference": "Luxtelligence lxt_pdk_gf, MIT, commit d16db6a4882657feb1ce696c16c604ff6cb7ccfa (https://github.com/Luxtelligence/lxt_pdk_gf): ltoi300/tech.py layer stack (180 nm ridge on 120 nm slab, 20° from vertical, drawn width at the ridge top) and xs_rwg2500 slab width; x-cut film with guides along crystal y as its modulator models assume",
+      "calibrated": false,
+      "evidence": null
+    },
+    "slab_layer": "lt_slab"
+  },
+  "materials": {
+    "lithium_tantalate": {
+      "model": "uniaxial_sellmeier",
+      "ordinary_terms": [
+        {
+          "b": 3.5031,
+          "c_um": 0.161882
+        },
+        {
+          "b": 3.118634,
+          "c_um": 12.04896
+        }
+      ],
+      "extraordinary_terms": [
+        {
+          "b": 3.51738,
+          "c_um": 0.162651
+        },
+        {
+          "b": 1.67865,
+          "c_um": 9.14568
+        }
+      ],
+      "validity_wavelength_um": [
+        0.5,
+        3.0
+      ],
+      "static_permittivity": {
+        "ordinary": 41.0,
+        "extraordinary": 43.1,
+        "condition": "clamped",
+        "source": {
+          "kind": "literature",
+          "reference": "Constant-strain permittivities 363 and 382 pF/m as tabulated in Archives of Acoustics 47(1), 91 (2022), Table 1. M. V. Jacob et al., IEEE Trans. Microw. Theory Tech. 52, 536 (2004) measured 41.1 across the optic axis at 11.4 GHz and room temperature",
+          "calibrated": false,
+          "evidence": null
+        }
+      },
+      "electro_optic": {
+        "r13_pm_per_v": 7,
+        "r22_pm_per_v": 1,
+        "r33_pm_per_v": 30.3,
+        "r51_pm_per_v": 20,
+        "condition": "clamped",
+        "source": {
+          "kind": "literature",
+          "reference": "r33 and r13: clamped values at 633 nm quoted by J. L. Casson et al., J. Opt. Soc. Am. B 21, 1948 (2004), used at 1550 nm without a dispersion correction; the same group measured 27.1 and 6.84 pm/V unclamped at 1558 nm (OSTI 975672), which would raise the voltage by 12 %. r51 and r22: commonly quoted values, not traced to a primary source; they change the voltage by 0.1 %",
+          "calibrated": false,
+          "evidence": null
+        }
+      },
+      "source": {
+        "kind": "literature",
+        "reference": "Two-term Sellmeier fit, within 8e-4, to the room-temperature indices of W. L. Bond, J. Appl. Phys. 36, 1674 (1965), as tabulated by refractiveindex.info",
+        "calibrated": false,
+        "evidence": null
+      }
+    },
+    "silicon_dioxide": {
+      "model": "sellmeier",
+      "terms": [
+        {
+          "b": 0.6961663,
+          "c_um": 0.0684043
+        },
+        {
+          "b": 0.4079426,
+          "c_um": 0.1162414
+        },
+        {
+          "b": 0.8974794,
+          "c_um": 9.896161
+        }
+      ],
+      "validity_wavelength_um": [
+        0.21,
+        6.7
+      ],
+      "source": {
+        "kind": "literature",
+        "reference": "I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205 (1965)",
+        "calibrated": false,
+        "evidence": null
+      },
+      "static_permittivity": {
+        "value": 3.9,
+        "source": {
+          "kind": "literature",
+          "reference": "D. Zhu et al., Integrated photonics on thin-film lithium niobate, Adv. Opt. Photon. 13, 242 (2021), arXiv:2102.11956, material table: amorphous SiO2",
+          "calibrated": false,
+          "evidence": null
+        }
+      }
+    }
+  },
+  "criteria": {
+    "conformal_map_relative_error": 0.002,
+    "anisotropic_slab_index_error": 0.001,
+    "fdtdx_index_difference": 0.003,
+    "perturbation_relative_error": 0.01,
+    "voltage_length_relative_change": 0.01,
+    "line_constants_relative_change": 0.002,
+    "metal_loss_change_db_per_cm": 0.05,
+    "grid_changes": {
+      "effective_index": 0.001,
+      "group_index": 0.005
+    }
+  },
+  "validation": {
+    "analytic": 1.7678763852568722,
+    "found": 1.767258600189035,
+    "error": -0.0006177850678372732
+  },
+  "fdtdx": {
+    "cross_section": "sin_demo_v1 strip",
+    "fdtdx": 1.63973,
+    "fde": 1.6377753621323408,
+    "difference": -0.001954637867659148
+  },
+  "grids": [
+    {
+      "grid_um": 0.05,
+      "effective_index": 1.7466535697397623,
+      "group_index": 2.1157364780573036
+    },
+    {
+      "grid_um": 0.035,
+      "effective_index": 1.7473477217587123,
+      "group_index": 2.117905056972631
+    },
+    {
+      "grid_um": 0.025,
+      "effective_index": 1.747775206195312,
+      "group_index": 2.119113328966084
+    }
+  ],
+  "mode": {
+    "reference_wavelength_um": 1.55,
+    "effective_index": 1.74778,
+    "group_index": 2.1191
+  },
+  "passed": {
+    "slab_validation": true,
+    "fdtdx": true,
+    "effective_index_grid_change": true,
+    "group_index_grid_change": true
+  },
+  "accepted": true
+}

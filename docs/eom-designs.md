@@ -1,10 +1,12 @@
 # Electro-optic modulator designs
 
+Lithium niobate comes first; [lithium tantalate](#lithium-tantalate) follows.
+
 Push-pull Mach-Zehnder modulators on 400 nm x-cut thin-film lithium niobate, using the public Luxtelligence stack (`pdks/lnoi400.json`). All use the 2.5 µm ridge and differ in their electrodes. Values at 1550 nm come from the evidence files `pdks/lnoi400.<electrodes>.modulation.json`; they are simulations, not measurements.
 
 | Electrodes | Signal / gap (µm) | Push-pull VπL (V·cm) | Impedance at 50 GHz (Ω) | Optical metal loss (dB/cm) | Purpose |
 |---|---|---|---|---|---|
-| `cpw_10_4` | 10 / 4 | 2.81 | 57.4 | 7 × 10⁻⁵ | Foundry default, reference |
+| `cpw_10_4` | 10 / 4 | 2.80 | 57.4 | 7 × 10⁻⁵ | Foundry default, reference |
 | `cpw_15_4` | 15 / 4 | 2.79 | 51.2 | 7 × 10⁻⁵ | **Recommended**: 50 Ω match, highest bandwidth |
 | `cpw_10_3` | 10 / 3 | 2.45 | 52.3 | 9 × 10⁻⁴ | Lowest drive voltage |
 
@@ -12,9 +14,9 @@ Vπ and 3 dB electro-optic bandwidth against electrode length:
 
 | Length (mm) | `cpw_10_4` | `cpw_15_4` | `cpw_10_3` |
 |---|---|---|---|
-| 5 | 5.61 V, 51 GHz | 5.58 V, 55 GHz | 4.90 V, 48 GHz |
+| 5 | 5.61 V, 51 GHz | 5.57 V, 55 GHz | 4.89 V, 47 GHz |
 | 7.5 | 3.74 V, 32 GHz | 3.72 V, 35 GHz | 3.26 V, 29 GHz |
-| 10 | 2.81 V, 23 GHz | 2.79 V, 25 GHz | 2.45 V, 21 GHz |
+| 10 | 2.80 V, 23 GHz | 2.79 V, 25 GHz | 2.45 V, 21 GHz |
 | 15 | 1.87 V, 14 GHz | 1.86 V, 15 GHz | 1.63 V, 12 GHz |
 | 20 | 1.40 V, 9.5 GHz | 1.39 V, 10.5 GHz | 1.22 V, 8 GHz |
 
@@ -35,7 +37,7 @@ Bandwidth is the cross-section estimate above, not a circuit result: the circuit
 
 | Quantity | AgentPIC | Other | Source |
 |---|---|---|---|
-| Push-pull VπL (V·cm) | 2.81 | 2.74 | PhotonForge simulation |
+| Push-pull VπL (V·cm) | 2.80 | 2.74 | PhotonForge simulation |
 |  |  | 3.3 | Foundry compact model (`lnoi400/models.py`) |
 |  |  | 3.4 | Foundry measurement, as reported by PhotonForge |
 | Line impedance at 65 GHz (Ω) | 57 | 55.6 | Foundry measurement, as reported by PhotonForge |
@@ -81,12 +83,50 @@ Top width:
 
 The angle hardly matters here: from 60° to 90° Vπ moves by 0.7 % in total, and by under 0.1 % when the width at half height is held instead of the top, so most of the effect is the change of mean width. Etch depth matters most, at about 0.8 % per 10 nm. Repeating 60°, 77° and 90° on finer meshes moves Vπ by at most 0.04 %. Walls are straight; roughness, and so the change of scattering loss with angle, is not simulated.
 
+## Lithium tantalate
+
+The same modulator on Luxtelligence's 300 nm x-cut lithium tantalate stack (`pdks/ltoi300.json`: 180 nm ridge on 120 nm slab, 70° walls). Its first metal touches the slab.
+
+| Electrodes | Signal / gap (µm) | Push-pull VπL (V·cm) | Impedance at 50 GHz (Ω) | Microwave / optical group index | Optical metal loss (dB/cm) | Status |
+|---|---|---|---|---|---|---|
+| `cpw_22_6` | 22 / 6 | 3.27 | 48.8 | 2.04 / 2.12 | 0.26 | **Recommended** |
+| `cpw_16_5p5` | 16 / 5.5 | 2.94 | 51.3 | 2.05 / 2.12 | about 1.4 | Foundry default; refused, metal loss not converged to 0.05 dB/cm |
+
+| Design | Electrodes, length | Vπ | Bandwidth estimate | Insertion loss | Chip length |
+|---|---|---|---|---|---|
+| `designs/mzm_ltoi.json` | `cpw_22_6`, 10 mm | 3.27 V | 64 GHz | 0.50 dB | 11.2 mm |
+| `designs/mzm_ltoi_fast.json` | `cpw_22_6`, 5 mm | 6.53 V | 154 GHz | 0.27 dB | 6.2 mm |
+
+Against `mzm` on lithium niobate at the same 10 mm, tantalate needs 17 % more voltage for about 2.6 times the bandwidth. The gain comes from velocity matching: the microwave index lies 0.08 below the optical group index instead of 0.35. That follows from the two stacks (thinner film, metal on the slab) as much as from the crystals.
+
+Agreement with other sources:
+
+| Quantity | AgentPIC | Other | Source |
+|---|---|---|---|
+| VπL of `cpw_16_5p5` (V·cm) | 2.94 | 2.8 | Foundry compact model (`ltoi300/models.py`) |
+| VπL of a published 600 nm device (V·cm) | within 10 % | 2.8 | Measured, [arXiv:2407.16324](https://arxiv.org/abs/2407.16324) |
+| Its microwave index at 50 GHz | within 4 % | 2.22 | Measured, same paper |
+| Effective index of the 2.5 µm / 0.9 µm ridge | 1.748 / 1.680 | 1.75 / 1.70 | Foundry compact model |
+
+Limits particular to this process:
+
+- The metal and its thickness are assumed (0.8 µm of gold); the foundry does not publish them. Optical metal loss depends strongly on the gap and on this assumption, and the foundry's model gives 0.2 dB/cm in total for its 5.5 µm gap.
+- r33 = 30.3 pm/V is the clamped value at 633 nm, the same convention as for lithium niobate. The unclamped value measured at 1558 nm, 27.1 pm/V, would raise Vπ by 12 %.
+- Pads are drawn in the first metal; the foundry's own cells use a second one. Absorption under the pads and tapers is left out.
+- A bandwidth above 100 GHz is an extrapolation of a quasi-static model without dielectric or radiation loss.
+
+## Foundry design-rule check
+
+All four modulators pass Luxtelligence's KLayout runsets, version 2.0, with no violation (18 rules for lithium niobate, 46 for lithium tantalate) once placed in a die outline. The runsets are available from the foundry on request and are not in this repository:
+
+    uv run python scripts/drc.py LT_PRO_ltoi300.lydrc runs/<run>/design.gds
+
+Passing covers sizes, spacings and the die outline. It says nothing about performance and is not a foundry sign-off.
+
 ## Limits
 
 - Bandwidth assumes a line ended in its own impedance and driven from a matched source, and bulk gold; the foundry does not name its metal. Dielectric loss, radiation, pads, tapers and roughness are left out, so it is optimistic.
 - Bandwidth is limited by conductor loss and by the microwave index (1.85) lying below the optical group index (2.21). The foundry's T-rail electrodes slow the microwave to close that gap; they are periodic in length and need a three-dimensional model.
-- A 3 µm gap is not known to be allowed by the foundry.
-
-- The rule limits in the PDK are not a foundry deck, and the layout has not had foundry design-rule checking.
+- The rule limits in the PDK are assumptions; the foundry's runset is checked separately, as above.
 
 Reproduce with `uv run --group em python -m agentpic.characterize_modulator lnoi400 cpw_15_4`.

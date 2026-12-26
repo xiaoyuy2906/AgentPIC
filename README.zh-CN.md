@@ -12,12 +12,14 @@
 
 ![推挽式马赫-曾德尔调制器版图](docs/images/mzm-layout.png)
 
-两个推挽式马赫-曾德尔调制器，采用 400 nm x 切薄膜铌酸锂，工艺参数来自公开的 [Luxtelligence 工艺](https://github.com/Luxtelligence/lxt_pdk_gf)。每个器件依次为：2×2 耦合器、地-信号-地（GSG）共面传输线（两个间隙中各有一条光波导，两端有探针焊盘）、第二个耦合器。调制器直接用电压驱动。
+四个推挽式马赫-曾德尔调制器，两个采用 400 nm x 切薄膜铌酸锂（LN），两个采用 300 nm x 切薄膜钽酸锂（LT），工艺参数来自公开的 [Luxtelligence 工艺](https://github.com/Luxtelligence/lxt_pdk_gf)。每个器件依次为：2×2 耦合器、地-信号-地（GSG）共面传输线（两个间隙中各有一条光波导，两端有探针焊盘）、第二个耦合器。调制器直接用电压驱动。
 
 | 设计 | 信号线宽 / 间隙，长度 | Vπ | 估算带宽 | 波导损耗 |
 |---|---|---|---|---|
-| `designs/mzm.json` | 15 / 4 µm，10 mm | 2.79 V | 25 GHz | 0.22 dB |
-| `designs/mzm_low_voltage.json` | 10 / 3 µm，15 mm | 1.63 V | 12 GHz | 0.32 dB |
+| `designs/mzm.json` | 铌酸锂，15 / 4 µm，10 mm | 2.79 V | 25 GHz | 0.22 dB |
+| `designs/mzm_low_voltage.json` | 铌酸锂，10 / 3 µm，15 mm | 1.63 V | 12 GHz | 0.32 dB |
+| `designs/mzm_ltoi.json` | 钽酸锂，22 / 6 µm，10 mm | 3.27 V | 64 GHz | 0.50 dB |
+| `designs/mzm_ltoi_fast.json` | 钽酸锂，22 / 6 µm，5 mm | 6.53 V | 154 GHz | 0.27 dB |
 
 ```sh
 pnpm --silent agentpic design designs/mzm.json     # 在 runs/ 中生成 GDS、SVG 预览、光谱和验证报告
@@ -27,10 +29,11 @@ VπL 由有限元电场与有限差分光模式的重叠积分得到，使用完
 
 **这些是仿真结果，不是实测数据：**
 
-- 代工厂自己给出的数值更高，因此实际芯片的 Vπ 预计会高约 20 %。
+- 铌酸锂：代工厂自己给出的数值更高，因此实际芯片的 Vπ 预计会高约 20 %。
+- 钽酸锂：代工厂没有公开金属种类和厚度，这里假设为 0.8 µm 厚的金；光损耗和带宽都与此有关。
 - 带宽是偏乐观的截面估算，没有计入焊盘、过渡段和介质损耗。
 - 电路仿真使用恒定电压和理想耦合器。
-- 版图没有经过代工厂设计规则检查。
+- 四个版图都通过了代工厂的 KLayout DRC 规则（0 处违规），但这不等于代工厂签核。规则文件需向代工厂申请，运行方法：`uv run python scripts/drc.py <规则文件.lydrc> runs/<run>/design.gds`。
 
 完整数据、参数扫描和局限见 [docs/eom-designs.md](docs/eom-designs.md)（英文）。
 
@@ -67,6 +70,7 @@ pnpm --silent agentpic mcp                            # 启动 MCP 服务
 | `waveguide_chain` | 波导链：自动布线 |
 | `coupler` | 单个耦合器：只仿真，不生成版图 |
 | `mzm`、`mzm_low_voltage` | 电压驱动的铌酸锂调制器，含电极和焊盘 |
+| `mzm_ltoi`、`mzm_ltoi_fast` | 同样结构的钽酸锂调制器 |
 
 一份设计主要包括：
 

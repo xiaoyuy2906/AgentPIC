@@ -40,7 +40,12 @@ ROOT = Path(__file__).resolve().parents[2]
 WAVELENGTH_UM = 1.55
 WORKERS = 4
 MODE_GRID_CHANGES = {"effective_index": 1e-3, "group_index": 5e-3}
-FOUNDRY_LOSS_DB_PER_CM = 0.2
+# Propagation loss is not simulated. These are the values of the Luxtelligence lxt_pdk_gf
+# compact models, by process and cross-section.
+STATED_LOSS_DB_PER_CM = {
+    "lnoi400": {"rwg1000": 0.2, "rwg2500": 0.2},
+    "ltoi300": {"rwg900": 0.5, "rwg2500": 0.2},
+}
 LENGTHS_MM = (5.0, 7.5, 10.0, 15.0, 20.0)
 OPTICAL_GRIDS_UM = (0.05, 0.035, 0.025)
 STATIC_GRIDS_UM = (0.04, 0.02, 0.01)
@@ -51,6 +56,7 @@ CRITERIA = {
     "perturbation_relative_error": 0.01,
     "voltage_length_relative_change": 0.01,
     "line_constants_relative_change": 2e-3,
+    "metal_loss_change_db_per_cm": 0.05,
 }
 
 
@@ -198,15 +204,18 @@ def characterize(pdk: dict, name: str) -> dict:
     cladding = principal_indices(pdk["materials"][section["cladding_material"]], WAVELENGTH_UM)[0]
     ordinary, extraordinary = film_indices(section, film, WAVELENGTH_UM)
     static = film["static_permittivity"]
-    cases = [{"optical_grid_um": g, "static_grid_um": STATIC_GRIDS_UM[1]} for g in OPTICAL_GRIDS_UM]
-    reference = cases[1]
-    cases += [
+    # The reported solve comes first; every other one changes a single numerical setting.
+    fine = OPTICAL_GRIDS_UM[-1]
+    reference = {"optical_grid_um": fine, "static_grid_um": STATIC_GRIDS_UM[1]}
+    cases = [
+        reference,
+        {**reference, "optical_grid_um": OPTICAL_GRIDS_UM[-2]},
         {**reference, "static_grid_um": STATIC_GRIDS_UM[0]},
         {**reference, "static_grid_um": STATIC_GRIDS_UM[2]},
         {**reference, "box_um": 2000.0},
-        {**reference, "window_um": (5.5, 2.5, 3.0)},
+        {**reference, "window_um": (7.0, 2.5, 3.0)},
+        {**reference, "metal_grid_um": 0.0025},
     ]
-    fine = OPTICAL_GRIDS_UM[1]
     with ProcessPoolExecutor(WORKERS) as pool:
         runs = pool.map(evaluate, [(pdk, line, c) for c in cases])
         slab = pool.submit(
@@ -229,7 +238,7 @@ def characterize(pdk: dict, name: str) -> dict:
             "perturbation": perturbed.result(),
         }
         optical_group_index = group.result()
-    final = runs[1]
+    final = runs[0]
 
     def change(key: str) -> float:
         return max(abs(r[key] / final[key] - 1) for r in runs)
@@ -237,6 +246,7 @@ def characterize(pdk: dict, name: str) -> dict:
     changes = {
         k: change(k) for k in ("single_arm_vpi_length_v_cm", "microwave_index", "impedance_ohm")
     }
+    metal_change = max(abs(r["metal_loss_db_per_cm"] - final["metal_loss_db_per_cm"]) for r in runs)
     passed = {
         "conformal_map": abs(checks["conformal_map"]["relative_error"])
         <= CRITERIA["conformal_map_relative_error"],
@@ -249,6 +259,7 @@ def characterize(pdk: dict, name: str) -> dict:
         <= CRITERIA["voltage_length_relative_change"],
         "line_constants": max(changes["microwave_index"], changes["impedance_ohm"])
         <= CRITERIA["line_constants_relative_change"],
+        "metal_loss": metal_change <= CRITERIA["metal_loss_change_db_per_cm"],
     }
     resistivity = pdk["materials"][line["material"]]["resistivity_ohm_m"]["value"]
     return {
@@ -267,6 +278,7 @@ def characterize(pdk: dict, name: str) -> dict:
         "criteria": CRITERIA,
         "checks": checks,
         "relative_changes": changes,
+        "metal_loss_change_db_per_cm": metal_change,
         "runs": runs,
         "optical_group_index": optical_group_index,
         "lengths": [
@@ -282,6 +294,7 @@ def characterize(pdk: dict, name: str) -> dict:
             "single_arm_vpi_length_v_cm": round(final["single_arm_vpi_length_v_cm"], 3),
             "microwave_index": round(final["microwave_index"], 4),
             "impedance_ohm": round(final["impedance_ohm"], 2),
+            "metal_loss_db_per_cm": round(final["metal_loss_db_per_cm"], 4),
         },
         "passed": {k: bool(v) for k, v in passed.items()},
         "accepted": all(passed.values()),
@@ -386,15 +399,17 @@ def write_mode(pdk_file: Path, name: str, evidence: dict) -> None:
     """Record the indices; propagation loss is not simulated and keeps its stated value."""
     pdk = json.loads(pdk_file.read_text())
     path = mode_evidence_path(pdk["name"], name)
+    loss = STATED_LOSS_DB_PER_CM[pdk["name"]][name]
     pdk["cross_sections"][name]["mode"] = {
         **evidence["mode"],
-        "loss_db_per_cm": FOUNDRY_LOSS_DB_PER_CM,
+        "loss_db_per_cm": loss,
         "source": {
             "kind": "characterization",
             "reference": (
                 f"meow {evidence['versions']['meow-sim']} FDE simulation of this cross-section "
                 "from the PDK materials, not a measurement. The loss is not simulated: it is the "
-                "0.2 dB/cm of the Luxtelligence lxt_pdk_gf compact models (lnoi400/models.py)."
+                f"{loss} dB/cm of the Luxtelligence lxt_pdk_gf compact models "
+                f"({pdk['name']}/models.py)."
             ),
             "calibrated": False,
             "evidence": str(path.relative_to(ROOT)),

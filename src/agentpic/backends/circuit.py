@@ -73,10 +73,12 @@ def build_circuit(ir: EngineeringIR):
         vpi_length_v_um=1.0,
         access=None,
         active=None,
+        metal_loss=0.0,
         wl0=1.55,
     ):
         ends = waveguide(wl, 2 * access_um, **access)[("o1", "o2")]
         passive = ends * waveguide(wl, length_um, **active)[("o1", "o2")]
+        passive = passive * 10 ** (-metal_loss * length_um / 1e4 / 20)
         # Opposite fields in the two gaps: the upper guide advances as the lower one retards.
         phase = jnp.pi * voltage_v * length_um / vpi_length_v_um * wl0 / jnp.asarray(wl)
         return sax.reciprocal(
@@ -112,6 +114,7 @@ def build_circuit(ir: EngineeringIR):
                 vpi_length_v_um=modulation.single_arm_vpi_length_v_cm * 1e4,
                 access=guide_settings(line.access.mode),
                 active=guide_settings(line.guide.mode),
+                metal_loss=modulation.metal_loss_db_per_cm,
                 wl0=modulation.reference_wavelength_um,
             )
             instances[instance.name] = {"component": f"line_{instance.name}", "settings": {}}

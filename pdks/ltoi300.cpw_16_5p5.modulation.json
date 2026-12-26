@@ -1,0 +1,441 @@
+{
+  "schema_version": "1.0",
+  "pdk": "ltoi300",
+  "electrodes": "cpw_16_5p5",
+  "inputs": {
+    "line": {
+      "cross_section": "rwg2500",
+      "layer": "m1",
+      "material": "gold",
+      "signal_width_um": 16,
+      "ground_width_um": 50,
+      "gap_um": 5.5,
+      "height_um": 0.12,
+      "thickness_um": 0.8,
+      "upper_cladding_um": 2.0,
+      "lower_cladding_um": 7.0,
+      "substrate_permittivity": 11.7,
+      "geometry_source": {
+        "kind": "assumption",
+        "reference": "Widths and gap of the C-band modulators in Luxtelligence lxt_pdk_gf, MIT, commit d16db6a4882657feb1ce696c16c604ff6cb7ccfa; the foundry states that this first metal touches the slab but not its thickness or metal: 0.8 µm of gold is an assumption, as in the published lithium tantalate modulator arXiv:2604.14836",
+        "calibrated": false,
+        "evidence": null
+      }
+    },
+    "cross_section": {
+      "layer": "lt_ridge",
+      "width_um": 2.5,
+      "drawn_width_at": "top",
+      "thickness_um": 0.3,
+      "slab_thickness_um": 0.12,
+      "slab_width_um": 14.5,
+      "sidewall_angle_deg": 70,
+      "core_material": "lithium_tantalate",
+      "cladding_material": "silicon_dioxide",
+      "optic_axis": "transverse",
+      "geometry_source": {
+        "kind": "foundry",
+        "reference": "Luxtelligence lxt_pdk_gf, MIT, commit d16db6a4882657feb1ce696c16c604ff6cb7ccfa (https://github.com/Luxtelligence/lxt_pdk_gf): ltoi300/tech.py layer stack (180 nm ridge on 120 nm slab, 20° from vertical, drawn width at the ridge top) and xs_rwg2500 slab width; x-cut film with guides along crystal y as its modulator models assume",
+        "calibrated": false,
+        "evidence": null
+      },
+      "slab_layer": "lt_slab"
+    },
+    "materials": {
+      "lithium_tantalate": {
+        "model": "uniaxial_sellmeier",
+        "ordinary_terms": [
+          {
+            "b": 3.5031,
+            "c_um": 0.161882
+          },
+          {
+            "b": 3.118634,
+            "c_um": 12.04896
+          }
+        ],
+        "extraordinary_terms": [
+          {
+            "b": 3.51738,
+            "c_um": 0.162651
+          },
+          {
+            "b": 1.67865,
+            "c_um": 9.14568
+          }
+        ],
+        "validity_wavelength_um": [
+          0.5,
+          3.0
+        ],
+        "static_permittivity": {
+          "ordinary": 41.0,
+          "extraordinary": 43.1,
+          "condition": "clamped",
+          "source": {
+            "kind": "literature",
+            "reference": "Constant-strain permittivities 363 and 382 pF/m as tabulated in Archives of Acoustics 47(1), 91 (2022), Table 1. M. V. Jacob et al., IEEE Trans. Microw. Theory Tech. 52, 536 (2004) measured 41.1 across the optic axis at 11.4 GHz and room temperature",
+            "calibrated": false,
+            "evidence": null
+          }
+        },
+        "electro_optic": {
+          "r13_pm_per_v": 7,
+          "r22_pm_per_v": 1,
+          "r33_pm_per_v": 30.3,
+          "r51_pm_per_v": 20,
+          "condition": "clamped",
+          "source": {
+            "kind": "literature",
+            "reference": "r33 and r13: clamped values at 633 nm quoted by J. L. Casson et al., J. Opt. Soc. Am. B 21, 1948 (2004), used at 1550 nm without a dispersion correction; the same group measured 27.1 and 6.84 pm/V unclamped at 1558 nm (OSTI 975672), which would raise the voltage by 12 %. r51 and r22: commonly quoted values, not traced to a primary source; they change the voltage by 0.1 %",
+            "calibrated": false,
+            "evidence": null
+          }
+        },
+        "source": {
+          "kind": "literature",
+          "reference": "Two-term Sellmeier fit, within 8e-4, to the room-temperature indices of W. L. Bond, J. Appl. Phys. 36, 1674 (1965), as tabulated by refractiveindex.info",
+          "calibrated": false,
+          "evidence": null
+        }
+      },
+      "silicon_dioxide": {
+        "model": "sellmeier",
+        "terms": [
+          {
+            "b": 0.6961663,
+            "c_um": 0.0684043
+          },
+          {
+            "b": 0.4079426,
+            "c_um": 0.1162414
+          },
+          {
+            "b": 0.8974794,
+            "c_um": 9.896161
+          }
+        ],
+        "validity_wavelength_um": [
+          0.21,
+          6.7
+        ],
+        "source": {
+          "kind": "literature",
+          "reference": "I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205 (1965)",
+          "calibrated": false,
+          "evidence": null
+        },
+        "static_permittivity": {
+          "value": 3.9,
+          "source": {
+            "kind": "literature",
+            "reference": "D. Zhu et al., Integrated photonics on thin-film lithium niobate, Adv. Opt. Photon. 13, 242 (2021), arXiv:2102.11956, material table: amorphous SiO2",
+            "calibrated": false,
+            "evidence": null
+          }
+        }
+      },
+      "gold": {
+        "model": "complex_index",
+        "n": 0.3226,
+        "k": 10.62,
+        "validity_wavelength_um": [
+          1.545,
+          1.555
+        ],
+        "resistivity_ohm_m": {
+          "value": 2.214e-08,
+          "source": {
+            "kind": "literature",
+            "reference": "Bulk gold at 293 K, CRC Handbook of Chemistry and Physics, Electrical Resistivity of Pure Metals; evaporated or plated films are usually more resistive",
+            "calibrated": false,
+            "evidence": null
+          }
+        },
+        "source": {
+          "kind": "assumption",
+          "reference": "The foundry stack names the metal only 'tl_metal'; gold is assumed. Index at 1550 nm of evaporated gold, R. L. Olmon et al., Phys. Rev. B 86, 235147 (2012), as tabulated by refractiveindex.info",
+          "calibrated": false,
+          "evidence": null
+        }
+      }
+    }
+  },
+  "versions": {
+    "meow-sim": "0.16.0",
+    "tidy3d": "2.12.1",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1"
+  },
+  "criteria": {
+    "conformal_map_relative_error": 0.002,
+    "anisotropic_slab_index_error": 0.001,
+    "fdtdx_index_difference": 0.003,
+    "perturbation_relative_error": 0.01,
+    "voltage_length_relative_change": 0.01,
+    "line_constants_relative_change": 0.002,
+    "metal_loss_change_db_per_cm": 0.05
+  },
+  "checks": {
+    "conformal_map": {
+      "exact_f_per_m": 6.56108010613395e-10,
+      "found_f_per_m": 6.565256263237952e-10,
+      "relative_error": 0.0006365045139591352
+    },
+    "anisotropic_slab": {
+      "analytic": 1.7678763852568722,
+      "found": 1.767258600189035,
+      "error": -0.0006177850678372732
+    },
+    "fdtdx": {
+      "cross_section": "sin_demo_v1 strip",
+      "fdtdx": 1.63973,
+      "fde": 1.6377753621323408,
+      "difference": -0.001954637867659148
+    },
+    "perturbation": {
+      "solved_again": -0.005546300458583953,
+      "overlap": -0.005549124905555459,
+      "relative_error": 0.0005092488213715995
+    }
+  },
+  "relative_changes": {
+    "single_arm_vpi_length_v_cm": 0.0016293216479877914,
+    "microwave_index": 0.00025486629760451684,
+    "impedance_ohm": 0.0004036522099707396
+  },
+  "metal_loss_change_db_per_cm": 0.10825034800600153,
+  "runs": [
+    {
+      "settings": {
+        "optical_grid_um": 0.025,
+        "static_grid_um": 0.02
+      },
+      "effective_index": 1.7478607020636896,
+      "metal_loss_db_per_cm": 1.3580069815332159,
+      "index_change_per_volt": -1.3173188531846094e-05,
+      "terms": {
+        "r33": -1.3106496563110993e-05,
+        "r13": -5.513692316853771e-08,
+        "r51": -1.155525877267352e-08,
+        "r22": 2.132061097473192e-13
+      },
+      "single_arm_vpi_length_v_cm": 5.883161833799333,
+      "capacitance_f_per_m": 1.3349086388435193e-10,
+      "vacuum_capacitance_f_per_m": 3.366576252015738e-11,
+      "recessed_vacuum_capacitance_f_per_m": 3.342196571598343e-11,
+      "recess_um": 0.02,
+      "microwave_index": 1.991276387936525,
+      "impedance_ohm": 49.75758544846396
+    },
+    {
+      "settings": {
+        "optical_grid_um": 0.035,
+        "static_grid_um": 0.02
+      },
+      "effective_index": 1.7475744460626752,
+      "metal_loss_db_per_cm": 1.43256726633939,
+      "index_change_per_volt": -1.3194514542938331e-05,
+      "terms": {
+        "r33": -1.3127094970546077e-05,
+        "r13": -5.526315444000538e-08,
+        "r51": -1.2156647209251735e-08,
+        "r22": 2.292570035383613e-13
+      },
+      "single_arm_vpi_length_v_cm": 5.873653005405781,
+      "capacitance_f_per_m": 1.3349086388435193e-10,
+      "vacuum_capacitance_f_per_m": 3.366576252015738e-11,
+      "recessed_vacuum_capacitance_f_per_m": 3.342196571598343e-11,
+      "recess_um": 0.02,
+      "microwave_index": 1.991276387936525,
+      "impedance_ohm": 49.75758544846396
+    },
+    {
+      "settings": {
+        "optical_grid_um": 0.025,
+        "static_grid_um": 0.04
+      },
+      "effective_index": 1.7478607020636896,
+      "metal_loss_db_per_cm": 1.3580069815332159,
+      "index_change_per_volt": -1.319468692088471e-05,
+      "terms": {
+        "r33": -1.3128645293239359e-05,
+        "r13": -5.542947381308709e-08,
+        "r51": -1.0612348290637486e-08,
+        "r22": 1.9445837260040885e-13
+      },
+      "single_arm_vpi_length_v_cm": 5.873576270864908,
+      "capacitance_f_per_m": 1.3357880558667448e-10,
+      "vacuum_capacitance_f_per_m": 3.367077572120314e-11,
+      "recessed_vacuum_capacitance_f_per_m": 3.342676726947717e-11,
+      "recess_um": 0.02,
+      "microwave_index": 1.9917838971770254,
+      "impedance_ohm": 49.73750068913488
+    },
+    {
+      "settings": {
+        "optical_grid_um": 0.025,
+        "static_grid_um": 0.01
+      },
+      "effective_index": 1.7478607020636896,
+      "metal_loss_db_per_cm": 1.3580069815332159,
+      "index_change_per_volt": -1.3161359478386303e-05,
+      "terms": {
+        "r33": -1.3094287679732628e-05,
+        "r13": -5.5187184553137584e-08,
+        "r51": -1.1884839280442294e-08,
+        "r22": 2.2517990443729675e-13
+      },
+      "single_arm_vpi_length_v_cm": 5.888449451386172,
+      "capacitance_f_per_m": 1.3345218250616533e-10,
+      "vacuum_capacitance_f_per_m": 3.3663672529391576e-11,
+      "recessed_vacuum_capacitance_f_per_m": 3.341989896603313e-11,
+      "recess_um": 0.02,
+      "microwave_index": 1.9910496667028879,
+      "impedance_ohm": 49.766340879262
+    },
+    {
+      "settings": {
+        "optical_grid_um": 0.025,
+        "static_grid_um": 0.02,
+        "box_um": 2000.0
+      },
+      "effective_index": 1.7478607020636896,
+      "metal_loss_db_per_cm": 1.3580069815332159,
+      "index_change_per_volt": -1.3173188441097186e-05,
+      "terms": {
+        "r33": -1.3106496472606796e-05,
+        "r13": -5.5136922882227386e-08,
+        "r51": -1.1555258814365425e-08,
+        "r22": 2.1320620227598588e-13
+      },
+      "single_arm_vpi_length_v_cm": 5.883161874327905,
+      "capacitance_f_per_m": 1.3349087733353417e-10,
+      "vacuum_capacitance_f_per_m": 3.366576901402588e-11,
+      "recessed_vacuum_capacitance_f_per_m": 3.3421972149517756e-11,
+      "recess_um": 0.02,
+      "microwave_index": 1.991276296195918,
+      "impedance_ohm": 49.75757814300176
+    },
+    {
+      "settings": {
+        "optical_grid_um": 0.025,
+        "static_grid_um": 0.02,
+        "window_um": [
+          7.0,
+          2.5,
+          3.0
+        ]
+      },
+      "effective_index": 1.747866787340904,
+      "metal_loss_db_per_cm": 1.3521865901801724,
+      "index_change_per_volt": -1.3170490752066557e-05,
+      "terms": {
+        "r33": -1.3103819485522758e-05,
+        "r13": -5.512146795123782e-08,
+        "r51": -1.1550011343983285e-08,
+        "r22": 2.1275142194709885e-13
+      },
+      "single_arm_vpi_length_v_cm": 5.884366912283783,
+      "capacitance_f_per_m": 1.3349086388435193e-10,
+      "vacuum_capacitance_f_per_m": 3.366576252015738e-11,
+      "recessed_vacuum_capacitance_f_per_m": 3.342196571598343e-11,
+      "recess_um": 0.02,
+      "microwave_index": 1.991276387936525,
+      "impedance_ohm": 49.75758544846396
+    },
+    {
+      "settings": {
+        "optical_grid_um": 0.025,
+        "static_grid_um": 0.02,
+        "metal_grid_um": 0.0025
+      },
+      "effective_index": 1.7478808871521696,
+      "metal_loss_db_per_cm": 1.2497566335272143,
+      "index_change_per_volt": -1.3173728069670717e-05,
+      "terms": {
+        "r33": -1.310739219929172e-05,
+        "r13": -5.514933884840615e-08,
+        "r51": -1.1186720472102086e-08,
+        "r22": 1.889415116855125e-13
+      },
+      "single_arm_vpi_length_v_cm": 5.8829208854268655,
+      "capacitance_f_per_m": 1.3349086388435193e-10,
+      "vacuum_capacitance_f_per_m": 3.366576252015738e-11,
+      "recessed_vacuum_capacitance_f_per_m": 3.342196571598343e-11,
+      "recess_um": 0.02,
+      "microwave_index": 1.991276387936525,
+      "impedance_ohm": 49.75758544846396
+    }
+  ],
+  "optical_group_index": 2.119113328966084,
+  "lengths": [
+    {
+      "length_mm": 5.0,
+      "push_pull_vpi_v": 5.883161833799333,
+      "bandwidth_3db_hz": 148711866002.72382,
+      "at_50_ghz": {
+        "microwave_index": 2.051183357288362,
+        "impedance_ohm": 51.254527894294625,
+        "loss_np_per_m": 61.861114976965595
+      }
+    },
+    {
+      "length_mm": 7.5,
+      "push_pull_vpi_v": 3.9221078891995553,
+      "bandwidth_3db_hz": 87237724981.06529,
+      "at_50_ghz": {
+        "microwave_index": 2.051183357288362,
+        "impedance_ohm": 51.254527894294625,
+        "loss_np_per_m": 61.861114976965595
+      }
+    },
+    {
+      "length_mm": 10.0,
+      "push_pull_vpi_v": 2.9415809168996665,
+      "bandwidth_3db_hz": 57643774477.82087,
+      "at_50_ghz": {
+        "microwave_index": 2.051183357288362,
+        "impedance_ohm": 51.254527894294625,
+        "loss_np_per_m": 61.861114976965595
+      }
+    },
+    {
+      "length_mm": 15.0,
+      "push_pull_vpi_v": 1.9610539445997777,
+      "bandwidth_3db_hz": 30109159155.362263,
+      "at_50_ghz": {
+        "microwave_index": 2.051183357288362,
+        "impedance_ohm": 51.254527894294625,
+        "loss_np_per_m": 61.861114976965595
+      }
+    },
+    {
+      "length_mm": 20.0,
+      "push_pull_vpi_v": 1.4707904584498332,
+      "bandwidth_3db_hz": 18123875730.949986,
+      "at_50_ghz": {
+        "microwave_index": 2.051183357288362,
+        "impedance_ohm": 51.254527894294625,
+        "loss_np_per_m": 61.861114976965595
+      }
+    }
+  ],
+  "modulation": {
+    "reference_wavelength_um": 1.55,
+    "single_arm_vpi_length_v_cm": 5.883,
+    "microwave_index": 1.9913,
+    "impedance_ohm": 49.76,
+    "metal_loss_db_per_cm": 1.358
+  },
+  "passed": {
+    "conformal_map": true,
+    "anisotropic_slab": true,
+    "fdtdx": true,
+    "perturbation": true,
+    "voltage_length": true,
+    "line_constants": true,
+    "metal_loss": false
+  },
+  "accepted": false
+}

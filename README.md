@@ -10,12 +10,14 @@ An agent-native photonic circuit EDA. Submit a design file through HTTP, MCP or 
 
 ![Layout of the push-pull Mach-Zehnder modulator](docs/images/mzm-layout.png)
 
-Two push-pull Mach-Zehnder modulators on 400 nm x-cut thin-film lithium niobate, built from the public [Luxtelligence stack](https://github.com/Luxtelligence/lxt_pdk_gf). Each has a 2×2 coupler, a ground-signal-ground coplanar line with one guide in each gap, probe pads, and a second coupler. The line is commanded in volts.
+Four push-pull Mach-Zehnder modulators, two on 400 nm x-cut thin-film lithium niobate (LN) and two on 300 nm lithium tantalate (LT), built from the public [Luxtelligence stacks](https://github.com/Luxtelligence/lxt_pdk_gf). Each has a 2×2 coupler, a ground-signal-ground coplanar line with one guide in each gap, probe pads, and a second coupler. The line is commanded in volts.
 
 | Design | Signal / gap, length | Vπ | Bandwidth estimate | Guide loss |
 |---|---|---|---|---|
-| `designs/mzm.json` | 15 / 4 µm, 10 mm | 2.79 V | 25 GHz | 0.22 dB |
-| `designs/mzm_low_voltage.json` | 10 / 3 µm, 15 mm | 1.63 V | 12 GHz | 0.32 dB |
+| `designs/mzm.json` | LN, 15 / 4 µm, 10 mm | 2.79 V | 25 GHz | 0.22 dB |
+| `designs/mzm_low_voltage.json` | LN, 10 / 3 µm, 15 mm | 1.63 V | 12 GHz | 0.32 dB |
+| `designs/mzm_ltoi.json` | LT, 22 / 6 µm, 10 mm | 3.27 V | 64 GHz | 0.50 dB |
+| `designs/mzm_ltoi_fast.json` | LT, 22 / 6 µm, 5 mm | 6.53 V | 154 GHz | 0.27 dB |
 
 ```sh
 pnpm --silent agentpic design designs/mzm.json     # GDS, SVG preview, spectrum and verification report in runs/
@@ -23,7 +25,7 @@ pnpm --silent agentpic design designs/mzm.json     # GDS, SVG preview, spectrum 
 
 VπL comes from the full Pockels tensor overlap of a finite-element field and a finite-difference optical mode, with the ridge's 77° sidewalls included. From 60° to 90° Vπ changes by 0.7 %; 10 nm of etch depth changes it by 0.8 %.
 
-These are simulations, not measurements. Expect a fabricated Vπ about 20 % higher, since the foundry's own figure is higher. Bandwidth is an optimistic cross-section estimate without pads, tapers or dielectric loss; the circuit itself is simulated at a steady voltage with ideal couplers. The layout has had no foundry design-rule check. Tables, sweeps and limits are in [docs/eom-designs.md](docs/eom-designs.md).
+These are simulations, not measurements. On lithium niobate expect a fabricated Vπ about 20 % higher, since the foundry's own figure is higher. On lithium tantalate the foundry does not publish its metal, so 0.8 µm of gold is assumed; loss and bandwidth depend on it. Bandwidth is an optimistic cross-section estimate without pads, tapers or dielectric loss; the circuit itself is simulated at a steady voltage with ideal couplers. All four layouts pass the foundry's KLayout DRC runsets with no violation, which is not a foundry sign-off; the runsets come from the foundry on request, and `uv run python scripts/drc.py <runset.lydrc> runs/<run>/design.gds` runs them. Tables, sweeps and limits are in [docs/eom-designs.md](docs/eom-designs.md).
 
 ## The rule
 
@@ -61,6 +63,7 @@ pnpm run acceptance --specification designs/mzi_cascade_target.json --output run
 | `waveguide_chain` | Arbitrary port names and order, an automatically routed S-shaped waveguide |
 | `coupler` | Simulation without any layout plan |
 | `mzm`, `mzm_low_voltage` | Voltage-driven modulators on lithium niobate, with electrodes and pads |
+| `mzm_ltoi`, `mzm_ltoi_fast` | The same modulator on lithium tantalate |
 
 A design contains:
 
@@ -69,7 +72,7 @@ A design contains:
 - `tuning` (optional): power targets over phase-shifter variables, solved by bounded SciPy search.
 - `measurements` (optional): spectral features such as complete resonances between two ports.
 
-Process facts live in a PDK data file named by the design's `pdk` field (default `pdks/sin_demo_v1.json`; `pdks/lnoi400.json` is 400 nm thin-film lithium niobate assembled from the public Luxtelligence stack): layers, rules, materials, cross-sections with mode models and geometry sources, electrodes with modulation models, and components with ports, cells, compact-model versions, validity ranges and the source of every value ([ADR-008](docs/architecture.md#adr-008-the-pdk-is-data-with-sources)).
+Process facts live in a PDK data file named by the design's `pdk` field (default `pdks/sin_demo_v1.json`; `pdks/lnoi400.json` and `pdks/ltoi300.json` are thin-film lithium niobate and tantalate assembled from the public Luxtelligence stacks): layers, rules, materials, cross-sections with mode models and geometry sources, electrodes with modulation models, and components with ports, cells, compact-model versions, validity ranges and the source of every value ([ADR-008](docs/architecture.md#adr-008-the-pdk-is-data-with-sources)).
 
 The full contract is in [docs/interfaces.md](docs/interfaces.md). To add a device, write a generator in `designs/templates.ts`, run `pnpm run generate`, and add golden-reference tests; to add a process, add a PDK file. If either needs an engine change, the engine is missing a generic capability.
 
@@ -119,9 +122,9 @@ A separate physics workflow (`pnpm --silent agentpic physics examples/straight_w
 | design | `designs_are_data` | ✅ implemented | Four primitive kinds: ideal coupler, waveguide, phase shifter and electro-optic line. |
 | design | `hierarchical_netlists` | ✅ implemented | At most 32 levels and 10000 expanded primitives. |
 | design | `semantic_validation` | ✅ implemented | Schema-valid but physically meaningless parameter combinations can still pass. |
-| pdk | `pdk_as_data_with_sources` | ✅ implemented | A demonstration SiN PDK and a 400 nm thin-film LN PDK assembled from the public Luxtelligence stack; no foundry-issued PDK. |
-| pdk | `anisotropic_electro_optic_materials` | 🟡 partial | Uniaxial Sellmeier indices, clamped permittivity and Pockels coefficients, rib cross-sections, optic-axis orientation and electrodes are sourced PDK data (400 nm x-cut thin-film LN on the public Luxtelligence stack); used by rib and modulator characterization for one crystal orientation only. |
-| physics | `electro_optic_actuation` | 🟡 partial | Push-pull coplanar lines on x-cut film: steady voltage to phase in circuits, with pads and tapers in the layout. Microwave index, impedance and an estimated bandwidth exist per cross-section only; circuits have no frequency response, and pads, tapers, dielectric loss and periodic electrodes are not modelled. |
+| pdk | `pdk_as_data_with_sources` | ✅ implemented | A demonstration SiN PDK, and 400 nm thin-film LN and 300 nm thin-film LT PDKs assembled from the public Luxtelligence stacks; no foundry-issued PDK. |
+| pdk | `anisotropic_electro_optic_materials` | 🟡 partial | Uniaxial Sellmeier indices, clamped permittivity and Pockels coefficients, rib cross-sections, optic-axis orientation and electrodes are sourced PDK data (x-cut thin-film LN and LT on the public Luxtelligence stacks); used by rib and modulator characterization for one crystal orientation only. |
+| physics | `electro_optic_actuation` | 🟡 partial | Push-pull coplanar lines on x-cut film: steady voltage to phase and electrode absorption in circuits, with pads and tapers in the layout. Microwave index, impedance and an estimated bandwidth exist per cross-section only; circuits have no frequency response, and pads, tapers, dielectric loss and periodic electrodes are not modelled. |
 | pdk | `foundry_pdk` | ❌ missing | No foundry PDK or rule deck; cspdk and ubcpdk ship only placeholder compact models. |
 | simulation | `s_parameter_circuit_solver` | ✅ implemented | SAX frequency domain only; reciprocal compact models with ideal couplers and, where the PDK states it, uniform propagation loss. |
 | simulation | `independent_network_reference` | ✅ implemented | Shares the compact-model equations with SAX: it checks the solver, not the physics. |

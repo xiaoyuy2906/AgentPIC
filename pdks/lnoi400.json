@@ -235,9 +235,10 @@
       },
       "modulation": {
         "reference_wavelength_um": 1.55,
-        "single_arm_vpi_length_v_cm": 5.612,
+        "single_arm_vpi_length_v_cm": 5.607,
         "microwave_index": 1.7689,
         "impedance_ohm": 55.17,
+        "metal_loss_db_per_cm": 0.0001,
         "source": {
           "kind": "characterization",
           "reference": "Quasi-static finite elements and meow 0.16.0 FDE modes with a first-order Pockels overlap, from the PDK geometry and materials. A simulation, not a measurement.",
@@ -266,9 +267,10 @@
       },
       "modulation": {
         "reference_wavelength_um": 1.55,
-        "single_arm_vpi_length_v_cm": 5.577,
+        "single_arm_vpi_length_v_cm": 5.573,
         "microwave_index": 1.7939,
         "impedance_ohm": 49.33,
+        "metal_loss_db_per_cm": 0.0001,
         "source": {
           "kind": "characterization",
           "reference": "Quasi-static finite elements and meow 0.16.0 FDE modes with a first-order Pockels overlap, from the PDK geometry and materials. A simulation, not a measurement.",
@@ -297,9 +299,10 @@
       },
       "modulation": {
         "reference_wavelength_um": 1.55,
-        "single_arm_vpi_length_v_cm": 4.896,
+        "single_arm_vpi_length_v_cm": 4.893,
         "microwave_index": 1.7606,
         "impedance_ohm": 49.82,
+        "metal_loss_db_per_cm": 0.0008,
         "source": {
           "kind": "characterization",
           "reference": "Quasi-static finite elements and meow 0.16.0 FDE modes with a first-order Pockels overlap, from the PDK geometry and materials. A simulation, not a measurement.",

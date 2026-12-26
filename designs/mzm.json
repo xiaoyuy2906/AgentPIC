@@ -52,7 +52,7 @@
         ],
         "length_um": 10000,
         "voltage_control": {
-          "voltage_v": 1.39425,
+          "voltage_v": 1.39325,
           "electrodes": "cpw_15_4"
         }
       },

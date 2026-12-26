@@ -332,14 +332,20 @@ export function ring(
 export function modulator(
   options: Sweep & {
     name?: string;
+    pdk?: string;
     electrodes?: string;
     length_um?: number;
     bias?: number;
   } = {},
 ): DesignInput {
-  const { name = 'mzm', electrodes = 'cpw_15_4', length_um = 10000, bias = 0.5 } = options;
-  const lnoi = loadPDK('lnoi400');
-  const model = lnoi.electrodes[electrodes]!.modulation!;
+  const {
+    name = 'mzm',
+    pdk = 'lnoi400',
+    electrodes = 'cpw_15_4',
+    length_um = 10000,
+    bias = 0.5,
+  } = options;
+  const model = loadPDK(pdk).electrodes[electrodes]!.modulation!;
   // Both arms shift, so the pair needs half of the single-arm voltage-length product.
   const halfWave = (model.single_arm_vpi_length_v_cm * 1e4) / (2 * length_um);
   const coupler = (name: string) => ({
@@ -350,7 +356,7 @@ export function modulator(
   });
   return {
     name,
-    pdk: 'lnoi400',
+    pdk,
     ...sweep(options),
     circuit: {
       instances: [
@@ -476,6 +482,13 @@ export const designs: Record<string, DesignInput> = {
     name: 'mzm_low_voltage',
     electrodes: 'cpw_10_3',
     length_um: 15000,
+  }),
+  mzm_ltoi: modulator({ name: 'mzm_ltoi', pdk: 'ltoi300', electrodes: 'cpw_22_6' }),
+  mzm_ltoi_fast: modulator({
+    name: 'mzm_ltoi_fast',
+    pdk: 'ltoi300',
+    electrodes: 'cpw_22_6',
+    length_um: 5000,
   }),
   waveguide_chain: {
     name: 'waveguide_chain',

@@ -36,6 +36,20 @@ def film_outlines(section: dict, unbounded_um: float) -> list[list[tuple[float, 
     return outlines
 
 
+def optical_axis(low: float, high: float, steps: dict[float, tuple[float, float]]) -> np.ndarray:
+    """Grid lines through every break, given as position: (step there, growth per µm away)."""
+    points = sorted({low, high, *(b for b in steps if low < b < high)})
+    lines = [low]
+    for a, b in zip(points[:-1], points[1:], strict=True):
+        x = np.linspace(a, b, 20001)
+        size = np.min([s + g * abs(x - at) for at, (s, g) in steps.items()], axis=0)
+        count = np.concatenate([[0.0], np.cumsum((1 / size[1:] + 1 / size[:-1]) / 2 * np.diff(x))])
+        cells = math.ceil(count[-1])
+        lines.extend(np.interp(np.arange(1, cells + 1) / cells * count[-1], count, x))
+        lines[-1] = b
+    return np.array(lines)
+
+
 def solve_modes(
     section: dict,
     wavelength_um: float,
@@ -45,14 +59,17 @@ def solve_modes(
     *,
     metals: list[tuple[float, float, float, float]] = (),
     metal_index: complex = 1.0,
+    metal_grid_um: float = 0.005,
     window_um: tuple[float, float, float] = (4.5, 2.0, 2.5),
     num_modes: int = 4,
+    target_index: float | None = None,
     index_shift=None,
 ):
     """Guided modes, highest effective index first.
 
     `metals` are (x_min, x_max, y_min, y_max) boxes. `window_um` is the half width, and the
-    depth and height below and above the film. `index_shift(x, y)` adds a change to the
+    depth and height below and above the film. Light enters a metal by only some 10 nm, so its
+    faces get their own `metal_grid_um`. `index_shift(x, y)` adds a change to the
     three film indices, for checking perturbation theory by solving again.
     """
     import meow as mw
@@ -62,9 +79,16 @@ def solve_modes(
     xs = sorted({0.0, *(round(p[0], 9) for p in ridge), *(m for b in metals for m in b[:2])})
     ys = sorted({0.0, *(p[1] for p in ridge), *(m for b in metals for m in b[2:])})
     top = section["thickness_um"] + height
-    mesh = mw.Mesh2D(
-        x=graded_axis(-half, half, xs, grid_um, 1.04), y=graded_axis(-depth, top, ys, grid_um, 1.04)
-    )
+
+    def axis(low: float, high: float, breaks: list[float], faces: set[float]) -> np.ndarray:
+        if not metals:
+            return graded_axis(low, high, breaks, grid_um, 1.04)
+        steps = {b: (metal_grid_um, 0.25) if b in faces else (grid_um, 0.04) for b in breaks}
+        return optical_axis(low, high, steps)
+
+    x_faces = {m for b in metals for m in b[:2] if abs(m) < half}
+    y_faces = {m for b in metals for m in b[2:]}
+    mesh = mw.Mesh2D(x=axis(-half, half, xs, x_faces), y=axis(-depth, top, ys, y_faces))
     if index_shift is None:
         film = mw.AnisotropicIndexMaterial(
             name="film", nx=film_index[0], ny=film_index[1], nz=film_index[2]
@@ -98,15 +122,21 @@ def solve_modes(
             )
         )
     cs = mw.CrossSection(structures=structures, mesh=mesh, env=mw.Environment(wl=wavelength_um))
-    return mw.compute_modes(cs, num_modes=num_modes, post_process=lambda modes: modes)
+    return mw.compute_modes(
+        cs, num_modes=num_modes, target_neff=target_index, post_process=lambda modes: modes
+    )
 
 
-def fundamental_te(modes):
-    """The highest-index mode whose electric field is mostly along x."""
-    for mode in modes:
-        if np.sum(np.abs(mode.Ex) ** 2) > 4 * np.sum(np.abs(mode.Ey) ** 2):
-            return mode
-    raise ValueError("No quasi-TE mode among those computed")
+def fundamental_te(modes, near: float | None = None):
+    """The highest-index mode whose electric field is mostly along x, or the one nearest an index.
+
+    Metal faces carry waves of their own whose index can lie above the guide's, so with
+    electrodes the guide's mode is the one nearest its index without them.
+    """
+    found = [m for m in modes if np.sum(np.abs(m.Ex) ** 2) > 4 * np.sum(np.abs(m.Ey) ** 2)]
+    if not found:
+        raise ValueError("No quasi-TE mode among those computed")
+    return found[0] if near is None else min(found, key=lambda m: abs(m.neff - near))
 
 
 def dual_steps(lines: np.ndarray) -> np.ndarray:

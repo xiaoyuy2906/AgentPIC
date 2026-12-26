@@ -181,7 +181,8 @@
     "fdtdx_index_difference": 0.003,
     "perturbation_relative_error": 0.01,
     "voltage_length_relative_change": 0.01,
-    "line_constants_relative_change": 0.002
+    "line_constants_relative_change": 0.002,
+    "metal_loss_change_db_per_cm": 0.05
   },
   "checks": {
     "conformal_map": {
@@ -191,42 +192,43 @@
     },
     "anisotropic_slab": {
       "analytic": 1.8651479257304697,
-      "found": 1.8642220547258415,
-      "error": -0.0009258710046282648
+      "found": 1.8646254095414465,
+      "error": -0.0005225161890232144
     },
     "fdtdx": {
       "cross_section": "sin_demo_v1 strip",
       "fdtdx": 1.63973,
-      "fde": 1.6376608567050015,
-      "difference": -0.00206914329499841
+      "fde": 1.6377753621323408,
+      "difference": -0.001954637867659148
     },
     "perturbation": {
-      "solved_again": -0.0066564069266970005,
-      "overlap": -0.006665224865875334,
-      "relative_error": 0.0013247295839091677
+      "solved_again": -0.006662626198854604,
+      "overlap": -0.006666276797941429,
+      "relative_error": 0.0005479219421693493
     }
   },
   "relative_changes": {
-    "single_arm_vpi_length_v_cm": 0.003538550169292831,
+    "single_arm_vpi_length_v_cm": 0.0006354273560595924,
     "microwave_index": 2.9922854441588598e-05,
     "impedance_ohm": 0.00021031289660644603
   },
+  "metal_loss_change_db_per_cm": 1.021705992659823e-06,
   "runs": [
     {
       "settings": {
-        "optical_grid_um": 0.05,
+        "optical_grid_um": 0.025,
         "static_grid_um": 0.02
       },
-      "effective_index": 1.8460763641524787,
-      "metal_loss_db_per_cm": 6.721076378476748e-05,
-      "index_change_per_volt": -1.3846364937555621e-05,
+      "effective_index": 1.847193698212964,
+      "metal_loss_db_per_cm": 6.048750941598716e-05,
+      "index_change_per_volt": -1.3905939415968014e-05,
       "terms": {
-        "r33": -1.3781289011468954e-05,
-        "r13": -6.589449928113815e-08,
-        "r51": 8.185731785057243e-10,
-        "r22": 1.5965891439120938e-17
+        "r33": -1.3839780708205055e-05,
+        "r13": -6.613775343568868e-08,
+        "r51": -2.0954341681864635e-11,
+        "r22": 1.44106339722529e-17
       },
-      "single_arm_vpi_length_v_cm": 5.597136891127002,
+      "single_arm_vpi_length_v_cm": 5.573158179519158,
       "capacitance_f_per_m": 1.2130568831446278e-10,
       "vacuum_capacitance_f_per_m": 3.7695271913813856e-11,
       "recessed_vacuum_capacitance_f_per_m": 3.735624095336457e-11,
@@ -239,16 +241,16 @@
         "optical_grid_um": 0.035,
         "static_grid_um": 0.02
       },
-      "effective_index": 1.8468805363373124,
-      "metal_loss_db_per_cm": 6.620663975089515e-05,
-      "index_change_per_volt": -1.38953609945495e-05,
+      "effective_index": 1.846810562472632,
+      "metal_loss_db_per_cm": 6.150921540864698e-05,
+      "index_change_per_volt": -1.3905983650097017e-05,
       "terms": {
-        "r33": -1.3829143516924706e-05,
-        "r13": -6.597723932472005e-08,
-        "r51": -2.4023831541076133e-10,
-        "r22": 1.533791174179511e-17
+        "r33": -1.383967788740927e-05,
+        "r13": -6.611446454840541e-08,
+        "r51": -1.9129815414810285e-10,
+        "r22": 1.4807380503780565e-17
       },
-      "single_arm_vpi_length_v_cm": 5.577400977952255,
+      "single_arm_vpi_length_v_cm": 5.573140451625608,
       "capacitance_f_per_m": 1.2130568831446278e-10,
       "vacuum_capacitance_f_per_m": 3.7695271913813856e-11,
       "recessed_vacuum_capacitance_f_per_m": 3.735624095336457e-11,
@@ -259,40 +261,18 @@
     {
       "settings": {
         "optical_grid_um": 0.025,
-        "static_grid_um": 0.02
-      },
-      "effective_index": 1.847205558913394,
-      "metal_loss_db_per_cm": 6.470086920470142e-05,
-      "index_change_per_volt": -1.3897738085393011e-05,
-      "terms": {
-        "r33": -1.3831189249269073e-05,
-        "r13": -6.615620787593822e-08,
-        "r51": -3.926282631568502e-10,
-        "r22": 1.5156479960140983e-17
-      },
-      "single_arm_vpi_length_v_cm": 5.576447010571822,
-      "capacitance_f_per_m": 1.2130568831446278e-10,
-      "vacuum_capacitance_f_per_m": 3.7695271913813856e-11,
-      "recessed_vacuum_capacitance_f_per_m": 3.735624095336457e-11,
-      "recess_um": 0.02,
-      "microwave_index": 1.7938955106256083,
-      "impedance_ohm": 49.32820061419294
-    },
-    {
-      "settings": {
-        "optical_grid_um": 0.035,
         "static_grid_um": 0.04
       },
-      "effective_index": 1.8468805363373124,
-      "metal_loss_db_per_cm": 6.620663975089515e-05,
-      "index_change_per_volt": -1.3900177308004966e-05,
+      "effective_index": 1.847193698212964,
+      "metal_loss_db_per_cm": 6.048750941598716e-05,
+      "index_change_per_volt": -1.3903465755173067e-05,
       "terms": {
-        "r33": -1.3834862120454529e-05,
-        "r13": -6.612525474613802e-08,
-        "r51": 8.100671803986143e-10,
-        "r22": 1.5303012857883066e-17
+        "r33": -1.3837490826131197e-05,
+        "r13": -6.622643555760513e-08,
+        "r51": 2.515065012271456e-10,
+        "r22": 1.450706905109447e-17
       },
-      "single_arm_vpi_length_v_cm": 5.575468447828257,
+      "single_arm_vpi_length_v_cm": 5.574149738252461,
       "capacitance_f_per_m": 1.2133483640782135e-10,
       "vacuum_capacitance_f_per_m": 3.7702073229658727e-11,
       "recessed_vacuum_capacitance_f_per_m": 3.736281839452596e-11,
@@ -302,19 +282,19 @@
     },
     {
       "settings": {
-        "optical_grid_um": 0.035,
+        "optical_grid_um": 0.025,
         "static_grid_um": 0.01
       },
-      "effective_index": 1.8468805363373124,
-      "metal_loss_db_per_cm": 6.620663975089515e-05,
-      "index_change_per_volt": -1.3877986250776257e-05,
+      "effective_index": 1.847193698212964,
+      "metal_loss_db_per_cm": 6.048750941598716e-05,
+      "index_change_per_volt": -1.3897108812858188e-05,
       "terms": {
-        "r33": -1.3812126829674852e-05,
-        "r13": -6.600608350046998e-08,
-        "r51": 1.466623837395757e-10,
-        "r22": 1.5324752499841032e-17
+        "r33": -1.3831352176147474e-05,
+        "r13": -6.610860677397955e-08,
+        "r51": 3.5197004886784393e-10,
+        "r22": 1.4396961885517746e-17
       },
-      "single_arm_vpi_length_v_cm": 5.584383685036803,
+      "single_arm_vpi_length_v_cm": 5.576699516686072,
       "capacitance_f_per_m": 1.2129235161718468e-10,
       "vacuum_capacitance_f_per_m": 3.769245629623317e-11,
       "recessed_vacuum_capacitance_f_per_m": 3.735334526711527e-11,
@@ -324,20 +304,20 @@
     },
     {
       "settings": {
-        "optical_grid_um": 0.035,
+        "optical_grid_um": 0.025,
         "static_grid_um": 0.02,
         "box_um": 2000.0
       },
-      "effective_index": 1.8468805363373124,
-      "metal_loss_db_per_cm": 6.620663975089515e-05,
-      "index_change_per_volt": -1.3895362578197099e-05,
+      "effective_index": 1.847193698212964,
+      "metal_loss_db_per_cm": 6.048750941598716e-05,
+      "index_change_per_volt": -1.390594099989399e-05,
       "terms": {
-        "r33": -1.3829145102196718e-05,
-        "r13": -6.59772434170357e-08,
-        "r51": -2.4023259868261216e-10,
-        "r22": 1.5337979937878892e-17
+        "r33": -1.383978229368125e-05,
+        "r13": -6.613775755539013e-08,
+        "r51": -2.0948671760033843e-11,
+        "r22": 1.4410698020932108e-17
       },
-      "single_arm_vpi_length_v_cm": 5.577400342298625,
+      "single_arm_vpi_length_v_cm": 5.573157544720694,
       "capacitance_f_per_m": 1.2130582110029573e-10,
       "vacuum_capacitance_f_per_m": 3.769533191957494e-11,
       "recessed_vacuum_capacitance_f_per_m": 3.735630058011821e-11,
@@ -347,24 +327,47 @@
     },
     {
       "settings": {
-        "optical_grid_um": 0.035,
+        "optical_grid_um": 0.025,
         "static_grid_um": 0.02,
         "window_um": [
-          5.5,
+          7.0,
           2.5,
           3.0
         ]
       },
-      "effective_index": 1.8468764579500627,
-      "metal_loss_db_per_cm": 6.630520350925907e-05,
-      "index_change_per_volt": -1.3896317848355968e-05,
+      "effective_index": 1.8472000036885232,
+      "metal_loss_db_per_cm": 6.0487748560370027e-05,
+      "index_change_per_volt": -1.390425480808661e-05,
       "terms": {
-        "r33": -1.3830094765282789e-05,
-        "r13": -6.598296904022707e-08,
-        "r51": -2.4011404832016607e-10,
-        "r22": 1.5367605230298583e-17
+        "r33": -1.3838105942709792e-05,
+        "r13": -6.612771104236094e-08,
+        "r51": -2.115434886729518e-11,
+        "r22": 1.4410095903644883e-17
       },
-      "single_arm_vpi_length_v_cm": 5.577016936840488,
+      "single_arm_vpi_length_v_cm": 5.573833410685669,
+      "capacitance_f_per_m": 1.2130568831446278e-10,
+      "vacuum_capacitance_f_per_m": 3.7695271913813856e-11,
+      "recessed_vacuum_capacitance_f_per_m": 3.735624095336457e-11,
+      "recess_um": 0.02,
+      "microwave_index": 1.7938955106256083,
+      "impedance_ohm": 49.32820061419294
+    },
+    {
+      "settings": {
+        "optical_grid_um": 0.025,
+        "static_grid_um": 0.02,
+        "metal_grid_um": 0.0025
+      },
+      "effective_index": 1.8471861926505253,
+      "metal_loss_db_per_cm": 6.012180302793769e-05,
+      "index_change_per_volt": -1.390799709789393e-05,
+      "terms": {
+        "r33": -1.3841823846918945e-05,
+        "r13": -6.613923993642841e-08,
+        "r51": -3.401105287746751e-11,
+        "r22": 1.432026674777059e-17
+      },
+      "single_arm_vpi_length_v_cm": 5.572333633268857,
       "capacitance_f_per_m": 1.2130568831446278e-10,
       "vacuum_capacitance_f_per_m": 3.7695271913813856e-11,
       "recessed_vacuum_capacitance_f_per_m": 3.735624095336457e-11,
@@ -373,12 +376,12 @@
       "impedance_ohm": 49.32820061419294
     }
   ],
-  "optical_group_index": 2.2071458765983594,
+  "optical_group_index": 2.207951203818501,
   "lengths": [
     {
       "length_mm": 5.0,
-      "push_pull_vpi_v": 5.577400977952255,
-      "bandwidth_3db_hz": 54563926326.05446,
+      "push_pull_vpi_v": 5.573158179519158,
+      "bandwidth_3db_hz": 54469755342.81778,
       "at_50_ghz": {
         "microwave_index": 1.8608042306643087,
         "impedance_ohm": 51.16804398598267,
@@ -387,8 +390,8 @@
     },
     {
       "length_mm": 7.5,
-      "push_pull_vpi_v": 3.7182673186348367,
-      "bandwidth_3db_hz": 34632048395.69139,
+      "push_pull_vpi_v": 3.7154387863461054,
+      "bandwidth_3db_hz": 34575275631.681244,
       "at_50_ghz": {
         "microwave_index": 1.8608042306643087,
         "impedance_ohm": 51.16804398598267,
@@ -397,8 +400,8 @@
     },
     {
       "length_mm": 10.0,
-      "push_pull_vpi_v": 2.7887004889761275,
-      "bandwidth_3db_hz": 24808484478.878162,
+      "push_pull_vpi_v": 2.786579089759579,
+      "bandwidth_3db_hz": 24769976288.408485,
       "at_50_ghz": {
         "microwave_index": 1.8608042306643087,
         "impedance_ohm": 51.16804398598267,
@@ -407,8 +410,8 @@
     },
     {
       "length_mm": 15.0,
-      "push_pull_vpi_v": 1.8591336593174184,
-      "bandwidth_3db_hz": 15162233289.73929,
+      "push_pull_vpi_v": 1.8577193931730527,
+      "bandwidth_3db_hz": 15141380097.985838,
       "at_50_ghz": {
         "microwave_index": 1.8608042306643087,
         "impedance_ohm": 51.16804398598267,
@@ -417,8 +420,8 @@
     },
     {
       "length_mm": 20.0,
-      "push_pull_vpi_v": 1.3943502444880638,
-      "bandwidth_3db_hz": 10464404046.565636,
+      "push_pull_vpi_v": 1.3932895448797895,
+      "bandwidth_3db_hz": 10451870939.73399,
       "at_50_ghz": {
         "microwave_index": 1.8608042306643087,
         "impedance_ohm": 51.16804398598267,
@@ -428,9 +431,10 @@
   ],
   "modulation": {
     "reference_wavelength_um": 1.55,
-    "single_arm_vpi_length_v_cm": 5.577,
+    "single_arm_vpi_length_v_cm": 5.573,
     "microwave_index": 1.7939,
-    "impedance_ohm": 49.33
+    "impedance_ohm": 49.33,
+    "metal_loss_db_per_cm": 0.0001
   },
   "passed": {
     "conformal_map": true,
@@ -438,7 +442,8 @@
     "fdtdx": true,
     "perturbation": true,
     "voltage_length": true,
-    "line_constants": true
+    "line_constants": true,
+    "metal_loss": true
   },
   "accepted": true
 }

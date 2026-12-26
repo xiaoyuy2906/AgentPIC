@@ -74,7 +74,11 @@ test('the PDK is loaded from data, binds the design identity and rejects unknown
   assert.equal(ir.technology.components.ideal_coupler?.cell.factory, 'mmi2x2');
   assert.ok(ir.assumptions.some((a) => a.includes('(assumption)')));
   assert.throws(() => compile({ ...base, pdk: 'no_such_process' }), /pdk_reference/);
-  assert.deepEqual(listPDKs(), ['lnoi400', 'sin_demo_v1'], 'evidence files are not processes');
+  assert.deepEqual(
+    listPDKs(),
+    ['lnoi400', 'ltoi300', 'sin_demo_v1'],
+    'evidence files are not processes',
+  );
   const wide = structuredClone(base) as any;
   wide.circuit.instances[2].phase_control = { phase_rad: 0, active_length_um: 300 };
   wide.circuit.instances[2].kind = 'phase_shifter';

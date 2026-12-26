@@ -316,15 +316,25 @@ def verify_simulation(ir: EngineeringIR, simulation: dict) -> list[CheckResult]:
 
 def lossless(ir: EngineeringIR) -> bool:
     tech = ir.technology
-    used = {
-        optical_section(ir, i.kind).mode.loss_db_per_cm for i in ir.netlist.instances if i.length_um
-    } | {
-        tech.cross_sections[
-            tech.electrodes[i.voltage_control.electrodes].cross_section
-        ].mode.loss_db_per_cm
-        for i in ir.netlist.instances
-        if i.voltage_control
-    }
+    used = (
+        {
+            optical_section(ir, i.kind).mode.loss_db_per_cm
+            for i in ir.netlist.instances
+            if i.length_um
+        }
+        | {
+            tech.cross_sections[
+                tech.electrodes[i.voltage_control.electrodes].cross_section
+            ].mode.loss_db_per_cm
+            for i in ir.netlist.instances
+            if i.voltage_control
+        }
+        | {
+            tech.electrodes[i.voltage_control.electrodes].modulation.metal_loss_db_per_cm
+            for i in ir.netlist.instances
+            if i.voltage_control
+        }
+    )
     return used <= {0}
 
 

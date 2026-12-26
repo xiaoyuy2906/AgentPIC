@@ -67,6 +67,7 @@ def circuit_reference(ir: EngineeringIR, wavelengths: np.ndarray) -> np.ndarray:
                 index = m.effective_index + (m.effective_index - m.group_index) * detuning
                 total = total + 2 * np.pi * index * length / wl
                 decay += m.loss_db_per_cm * length / 1e4
+            decay += line.modulation.metal_loss_db_per_cm * instance.length_um / 1e4
             drive = instance.voltage_control.voltage_v * instance.length_um / 1e4
             shift = np.pi * drive / line.modulation.single_arm_vpi_length_v_cm
             shift = shift * line.modulation.reference_wavelength_um / wl

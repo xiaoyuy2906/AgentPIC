@@ -757,6 +757,7 @@ class ModulationModel(ContractModel):
     single_arm_vpi_length_v_cm: Annotated[float, Field(gt=0.0)]
     microwave_index: Annotated[float, Field(gt=0.0)]
     impedance_ohm: Annotated[float, Field(gt=0.0)]
+    metal_loss_db_per_cm: Annotated[float, Field(ge=0.0)]
     source: Source
 
 
