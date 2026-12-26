@@ -2,6 +2,7 @@
 import { check } from './check.js';
 import { flattenCircuit } from './hierarchy.js';
 import { canonical } from './json.js';
+import { hasFixedCell } from './pdk.js';
 import { circuitAtPoint } from './tuning.js';
 import type { Circuit, CheckResult, DesignSpec, EngineeringIR, Endpoint } from './contracts.js';
 
@@ -31,7 +32,10 @@ export const opticalPorts = (circuit: Circuit) =>
     .map(([name]) => name);
 const topology = (circuit: Circuit, ignoreLengths: boolean) => ({
   instances: circuit.instances
-    .map((i) => ({ ...i, length_um: ignoreLengths ? null : i.length_um }))
+    .map((i) => ({
+      ...i,
+      length_um: ignoreLengths && !hasFixedCell(i.kind) ? null : i.length_um,
+    }))
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
   connections: circuit.connections.map((e) => [key(e.a), key(e.b)].sort().join('|')).sort(),
   ports: circuit.ports,
@@ -84,7 +88,7 @@ function layoutPlan(ir: EngineeringIR): CheckResult[] {
     neighbour.set(key(e.b), e.a);
   }
   for (const name of routed) {
-    if (instances.get(name)?.kind === 'ideal_coupler')
+    if (hasFixedCell(instances.get(name)!.kind))
       problems.push(`${label(ir, name)} has fixed geometry and must be placed`);
     for (const port of ['o1', 'o2'])
       if (!placed.has(neighbour.get(`${name},${port}`)?.instance ?? ''))
@@ -127,7 +131,7 @@ function layoutPlan(ir: EngineeringIR): CheckResult[] {
   for (const c of plan.constraints)
     for (const path of c.kind === 'length' ? [c.instance] : [c.a, c.b]) {
       const name = index.get(path);
-      if (!name || instances.get(name)!.kind === 'ideal_coupler')
+      if (!name || hasFixedCell(instances.get(name)!.kind))
         problems.push(`constraint path ${path} must name a waveguide or phase shifter`);
     }
   return [

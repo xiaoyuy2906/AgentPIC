@@ -36,7 +36,8 @@ export const CAPABILITIES: Capability[] = [
       'checked-in design files equal their generators and compile without engine changes',
       'cascades of up to four stages simulate without new engine code',
     ],
-    limitation: 'Three primitive kinds: ideal coupler, waveguide and phase shifter.',
+    limitation:
+      'Four primitive kinds: ideal coupler, waveguide, phase shifter and electro-optic line.',
   },
   {
     domain: 'design',
@@ -66,11 +67,10 @@ export const CAPABILITIES: Capability[] = [
       'the PDK is loaded from data, binds the design identity and rejects unknown names',
       'tests/test_pdk.py::test_a_cell_that_disagrees_with_its_declared_ports_is_a_pdk_error',
       'tests/test_pdk.py::test_simulation_uses_the_pdk_mode_model',
-      'a second PDK binds a design from data and names the source of its process variation',
-      'tests/test_pdk.py::test_the_applied_nanotools_pdk_states_a_source_for_every_variation',
+      'the modulator layout completes and its light follows the voltage',
     ],
     limitation:
-      'A demonstration SiN PDK and Applied Nanotools 400 nm SiN assembled from published sources, with sourced process variation; no foundry-issued PDK; three primitive kinds.',
+      'A demonstration SiN PDK and a 400 nm thin-film LN PDK assembled from the public Luxtelligence stack; no foundry-issued PDK.',
   },
   {
     domain: 'pdk',
@@ -78,18 +78,26 @@ export const CAPABILITIES: Capability[] = [
     status: 'partial',
     evidence: [
       'a uniaxial core states its optic axis, its Pockels data and a rib thinner than its core',
-      'tests/test_pdk.py::test_the_lithium_niobate_pdk_states_principal_indices_and_refuses_isotropic_use',
+      'tests/test_electro_optic.py::test_the_lithium_niobate_pdk_states_principal_indices_and_refuses_isotropic_use',
     ],
     limitation:
-      'Uniaxial Sellmeier indices, static permittivity, Pockels coefficients, rib cross-sections and optic-axis orientation are sourced PDK data (Luxtelligence lnoi400 thin-film LN); no solver uses them yet, so that PDK has no mode model or component.',
+      'Uniaxial Sellmeier indices, clamped permittivity and Pockels coefficients, rib cross-sections, optic-axis orientation and electrodes are sourced PDK data (400 nm x-cut thin-film LN on the public Luxtelligence stack); used by rib and modulator characterization for one crystal orientation only.',
   },
   {
     domain: 'physics',
     name: 'electro_optic_actuation',
-    status: 'missing',
-    evidence: [],
+    status: 'partial',
+    evidence: [
+      'electrodes need a conductor, a known electro-optic guide and clearance from it',
+      'tests/test_electro_optic.py::test_field_solver_reproduces_the_conformal_map_capacitance',
+      'tests/test_electro_optic.py::test_mode_overlap_matches_modes_solved_again_and_the_recorded_result',
+      'tests/test_electro_optic.py::test_line_agrees_with_the_foundry_measurement_reported_at_65_ghz',
+      'tests/test_electro_optic.py::test_modulation_models_are_accepted_evidence_for_the_current_pdk',
+      'the modulator layout completes and its light follows the voltage',
+      'tests/test_line_layout.py::test_damaged_lines_fail_the_geometry_checks',
+    ],
     limitation:
-      'No electrostatic field solution, Pockels index perturbation or VπL; a phase shifter is commanded in optical phase.',
+      'Push-pull coplanar lines on x-cut film: steady voltage to phase in circuits, with pads and tapers in the layout. Microwave index, impedance and an estimated bandwidth exist per cross-section only; circuits have no frequency response, and pads, tapers, dielectric loss and periodic electrodes are not modelled.',
   },
   {
     domain: 'pdk',
@@ -108,7 +116,8 @@ export const CAPABILITIES: Capability[] = [
       'a phase shifter keeps its electrical terminals outside the optical matrix',
       'tests/test_pdk.py::test_simulation_uses_the_pdk_mode_model',
     ],
-    limitation: 'SAX frequency domain only; reciprocal, lossless ideal models.',
+    limitation:
+      'SAX frequency domain only; reciprocal compact models with ideal couplers and, where the PDK states it, uniform propagation loss.',
   },
   {
     domain: 'simulation',
@@ -135,7 +144,7 @@ export const CAPABILITIES: Capability[] = [
     status: 'missing',
     evidence: [],
     limitation:
-      'Zero propagation and bend loss; bends carry straight-guide phase; linear dispersion.',
+      'Only a uniform propagation loss stated by the PDK; no bend loss, and bends carry straight-guide phase; linear dispersion.',
   },
   {
     domain: 'simulation',
@@ -147,17 +156,16 @@ export const CAPABILITIES: Capability[] = [
   {
     domain: 'physics',
     name: 'cross_section_mode_characterization',
-    status: 'implemented',
+    status: 'partial',
     evidence: [
       'tests/test_characterization.py::test_fdtdx_reproduces_the_analytic_slab_within_the_validation_criterion',
       'tests/test_characterization.py::test_strip_mode_model_is_the_accepted_characterization_evidence',
       'tests/test_characterization.py::test_verification_accepts_matching_evidence_and_rejects_tampering',
-      'tests/test_characterization.py::test_core_fill_fractions_are_exact_for_a_sloped_off_grid_core',
-      'tests/test_characterization.py::test_a_sloped_core_lies_between_rectangles_of_its_top_and_bottom_widths',
+      'the modulator layout completes and its light follows the voltage',
       'engine code reaches FDTDX only through time stepping, never its tidy3d-backed mode features',
     ],
     limitation:
-      'FDTDX with sub-pixel smoothing and sloped sidewalls on the nominal geometry; slab index within 2.1e-4 and group index within 5e-5; faces and steep walls inside cells are first-order, and only faces are checked (through the slab); ng moved by up to 3.4e-3 across 10, 14 and 20 µm domains; no roughness or process variation.',
+      'Lithium niobate ribs with sloped sidewalls use a local FDE solver. The FDTDX command for the SiN strip and tests/test_characterization.py cannot run at present, because a helper they import is missing from backends/fdtd.py; only its stored evidence is checked. No roughness.',
   },
   {
     domain: 'physics',
@@ -204,7 +212,8 @@ export const CAPABILITIES: Capability[] = [
       'bundled routes keep their separation and pass spacing, LVS and crossing checks',
       'the layout engine rejects routes that cannot be drawn with the PDK bend radius',
     ],
-    limitation: 'Manhattan routes with circular bends; no waveguide crossings or tapers.',
+    limitation:
+      'Manhattan routes with circular bends; no waveguide crossings, and no tapers outside the electro-optic line cell.',
   },
   {
     domain: 'layout',
@@ -270,26 +279,17 @@ export const CAPABILITIES: Capability[] = [
   {
     domain: 'verification',
     name: 'variability_and_yield',
-    status: 'partial',
-    evidence: [
-      'tests/test_characterization.py::test_the_sensitivity_budget_covers_every_declared_variation_and_adds_in_quadrature',
-    ],
+    status: 'missing',
+    evidence: [],
     limitation:
-      'One-standard-deviation sensitivity of a cross-section mode to its declared process variation, at one grid; no corners, Monte Carlo or yield.',
+      'No automatic process variation, corners, Monte Carlo or yield; one offline sweep of rib angle, etch depth and width is recorded in docs/eom-designs.md.',
   },
   {
     domain: 'verification',
     name: 'measured_reference_comparison',
-    status: 'partial',
-    evidence: [
-      'tests/test_reference.py::test_the_vendored_data_passes_every_data_check',
-      'tests/test_reference.py::test_the_registration_is_the_one_committed_with_the_dataset',
-      'tests/test_comparison.py::test_the_verdict_rule_is_applied_exactly',
-      'tests/test_comparison.py::test_the_committed_report_is_reproduced',
-      'HTTP, MCP and the CLI return the same comparison report',
-    ],
-    limitation:
-      'Group index of two-path devices against one pre-registered dataset (SiEPIC openEBL 2024-10, 400 nm SiN); the model uncertainty (2.65 %) makes its verdict inconclusive.',
+    status: 'missing',
+    evidence: [],
+    limitation: 'No measured reference data in the repository.',
   },
   {
     domain: 'verification',
@@ -324,7 +324,7 @@ export const capabilityReport = () => ({
   schema_version: '3.0',
   core: 'typescript',
   solvers: { circuit: 'sax', electromagnetic: 'fdtdx (optional em dependency group)' },
-  primitives: ['ideal_coupler', 'waveguide', 'phase_shifter'],
+  primitives: ['ideal_coupler', 'waveguide', 'phase_shifter', 'electro_optic_line'],
   pdks: listPDKs(),
   capabilities: CAPABILITIES,
   missing: missingCapabilities().map((c) => c.name),

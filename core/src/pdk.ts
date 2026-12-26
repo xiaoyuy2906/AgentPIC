@@ -22,6 +22,9 @@ export function loadPDK(name: string): PDK {
   return pdk;
 }
 type Kind = keyof PDK['components'];
+/** Kinds drawn as fixed cells: always placed, never routed, with no path to measure. */
+export const hasFixedCell = (kind: Kind) =>
+  kind === 'ideal_coupler' || kind === 'electro_optic_line';
 /** The mode model of the cross-section a component kind is drawn with. */
 export const componentMode = (pdk: PDK, kind: Kind) => {
   const component = pdk.components[kind];
@@ -32,8 +35,11 @@ export function uncalibratedSources(pdk: PDK) {
   return [
     ...Object.entries(pdk.materials).flatMap(([n, m]) => [
       [`material ${n}`, m.source] as const,
-      ...(m.static_permittivity
+      ...('static_permittivity' in m && m.static_permittivity
         ? [[`material ${n} static permittivity`, m.static_permittivity.source] as const]
+        : []),
+      ...('resistivity_ohm_m' in m && m.resistivity_ohm_m
+        ? [[`material ${n} resistivity`, m.resistivity_ohm_m.source] as const]
         : []),
       ...('electro_optic' in m && m.electro_optic
         ? [[`material ${n} electro-optic coefficients`, m.electro_optic.source] as const]
@@ -45,6 +51,10 @@ export function uncalibratedSources(pdk: PDK) {
       ...Object.entries(x.variation ?? {}).flatMap(([q, v]) =>
         v ? [[`cross-section ${n} ${q} variation`, v.source] as const] : [],
       ),
+    ]),
+    ...Object.entries(pdk.electrodes).flatMap(([n, e]) => [
+      [`electrodes ${n} geometry`, e.geometry_source] as const,
+      ...(e.modulation ? [[`electrodes ${n} modulation`, e.modulation.source] as const] : []),
     ]),
     ...Object.entries(pdk.components).map(([n, c]) => [`component ${n}`, c!.source] as const),
   ]
@@ -59,6 +69,10 @@ export function crossSectionProblems(pdk: PDK): string[] {
   const problems: string[] = [];
   for (const [name, x] of Object.entries(pdk.cross_sections)) {
     if (!pdk.layers[x.layer]) problems.push(`cross-section ${name} uses unknown layer ${x.layer}`);
+    if ((x.slab_layer === null) !== (x.slab_width_um === null))
+      problems.push(`cross-section ${name} must give its slab width and layer together`);
+    else if (x.slab_layer && !pdk.layers[x.slab_layer])
+      problems.push(`cross-section ${name} uses unknown layer ${x.slab_layer}`);
     if (x.width_um < pdk.rules.minimum_width_um)
       problems.push(`cross-section ${name} is narrower than the minimum width`);
     const alternative = x.variation?.core_material_alternative?.material;
@@ -74,6 +88,31 @@ export function crossSectionProblems(pdk: PDK): string[] {
       );
     if (x.slab_thickness_um !== null && !(x.slab_thickness_um < (x.thickness_um ?? 0)))
       problems.push(`cross-section ${name} slab must be thinner than its core`);
+    if (x.slab_width_um !== null && !(x.slab_thickness_um && x.slab_width_um > x.width_um))
+      problems.push(`cross-section ${name} slab must exist and be wider than its core`);
+  }
+  return problems;
+}
+
+/** Electrodes must modulate a known electro-optic guide that fits between them. */
+export function electrodeProblems(pdk: PDK): string[] {
+  const problems: string[] = [];
+  for (const [name, e] of Object.entries(pdk.electrodes)) {
+    if (!pdk.layers[e.layer]) problems.push(`electrodes ${name} use unknown layer ${e.layer}`);
+    if (pdk.materials[e.material]?.model !== 'complex_index')
+      problems.push(`electrodes ${name} need a conductor, not ${e.material}`);
+    const guide = pdk.cross_sections[e.cross_section];
+    if (!guide) {
+      problems.push(`electrodes ${name} use unknown cross-section ${e.cross_section}`);
+      continue;
+    }
+    const core = guide.core_material ? pdk.materials[guide.core_material] : undefined;
+    if (core?.model !== 'uniaxial_sellmeier' || !core.electro_optic || !core.static_permittivity)
+      problems.push(`electrodes ${name} need a core with Pockels and permittivity data`);
+    if (e.height_um < (guide.thickness_um ?? 0) && guide.width_um >= e.gap_um)
+      problems.push(`electrodes ${name} overlap the guide`);
+    if (e.height_um < (guide.slab_thickness_um ?? 0))
+      problems.push(`electrodes ${name} overlap the unetched film`);
   }
   return problems;
 }
@@ -105,13 +144,22 @@ export function pdkChecks(ir: EngineeringIR): CheckResult[] {
         : i.length_um !== null &&
           i.coupling_ratio === null &&
           (i.phase_control !== null) === (i.kind === 'phase_shifter');
-    if (!shape) models.push(`${i.name}: parameters do not match the ${i.kind} model`);
+    if (!shape || (i.voltage_control !== null) !== (i.kind === 'electro_optic_line'))
+      models.push(`${i.name}: parameters do not match the ${i.kind} model`);
     const values: Record<string, number | null | undefined> = {
       coupling_ratio: i.coupling_ratio,
       length_um: i.length_um,
       phase_rad: i.phase_control?.phase_rad,
       active_length_um: i.phase_control?.active_length_um,
+      voltage_v: i.voltage_control?.voltage_v,
     };
+    if (i.voltage_control) {
+      const line = pdk.electrodes[i.voltage_control.electrodes];
+      if (!line)
+        models.push(`${i.name}: ${pdk.name} has no electrodes ${i.voltage_control.electrodes}`);
+      else if (!line.modulation || !pdk.cross_sections[line.cross_section]?.mode)
+        models.push(`${i.name}: ${i.voltage_control.electrodes} has no modulation or mode model`);
+    }
     for (const [parameter, bounds] of Object.entries(component.validity.parameters)) {
       const value = values[parameter];
       if (typeof value === 'number' && !inside(value, bounds))
@@ -129,7 +177,7 @@ export function pdkChecks(ir: EngineeringIR): CheckResult[] {
   for (const v of spec.tuning?.variables ?? [])
     if (phase && !(inside(v.min_phase_rad, phase) && inside(v.max_phase_rad, phase)))
       validity.push(`tuning bounds of ${v.instance_path.join('/')} exceed the phase validity`);
-  geometry.push(...crossSectionProblems(pdk));
+  geometry.push(...crossSectionProblems(pdk), ...electrodeProblems(pdk));
   for (const [kind, component] of Object.entries(pdk.components)) {
     const optical = pdk.cross_sections[component!.cell.cross_section];
     if (!optical)

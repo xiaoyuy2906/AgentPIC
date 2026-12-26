@@ -61,6 +61,12 @@ designs/mzi.json ──► compile (TS) ──► EngineeringIR ──► layout
 | `src/agentpic/spectral.py` | Sampling adequacy and resonance measurement |
 | `src/agentpic/lvs.py` | Pin-based layout versus schematic and crossing detection |
 | `src/agentpic/characterize.py` | Offline FDTDX characterization of a PDK cross-section |
+| `src/agentpic/materials.py` | Sellmeier indices from PDK data |
+| `src/agentpic/backends/electrostatics.py` | Applied field of electrodes over anisotropic dielectrics |
+| `src/agentpic/backends/modes.py` | Vector rib modes from meow's local FDE solver |
+| `src/agentpic/electro_optic.py` | Pockels overlap, line constants, conductor loss and response |
+| `src/agentpic/push_pull.py` | Geometry of the push-pull line cell, shared by layout and simulation |
+| `src/agentpic/characterize_modulator.py` | Offline characterization of ribs and modulators with its evidence checks |
 | `src/agentpic/pdk.py` | Small helpers to read PDK data |
 | `src/agentpic/ir.py` | **Generated** Pydantic models; never edit |
 | `designs/` | Design generators (`templates.ts`) and the generated design files |

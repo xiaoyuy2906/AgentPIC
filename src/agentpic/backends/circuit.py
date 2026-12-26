@@ -1,15 +1,19 @@
 """SAX circuit adapter with explicit ideal compact-model assumptions."""
 
+from functools import partial
+
 import numpy as np
 
 from agentpic.ir import EngineeringIR
 from agentpic.pdk import component, optical_section
+from agentpic.push_pull import PushPullLine
 
 # Compact models this backend implements, keyed by PDK model name, with their versions.
 IMPLEMENTED = {
     "ideal_coupler": "ideal_coupler_v1",
     "waveguide": "ideal_sin_waveguide_v1",
     "phase_shifter": "ideal_phase_shifter_v1",
+    "electro_optic_line": "push_pull_line_v1",
 }
 
 
@@ -61,19 +65,62 @@ def build_circuit(ir: EngineeringIR):
         tuning = jnp.exp(1j * phase_rad * wl0 / jnp.asarray(wl))
         return {ports: value * tuning for ports, value in passive.items()}
 
+    def electro_optic_line(
+        wl=1.55,
+        length_um=1.0,
+        access_um=0.0,
+        voltage_v=0.0,
+        vpi_length_v_um=1.0,
+        access=None,
+        active=None,
+        wl0=1.55,
+    ):
+        ends = waveguide(wl, 2 * access_um, **access)[("o1", "o2")]
+        passive = ends * waveguide(wl, length_um, **active)[("o1", "o2")]
+        # Opposite fields in the two gaps: the upper guide advances as the lower one retards.
+        phase = jnp.pi * voltage_v * length_um / vpi_length_v_um * wl0 / jnp.asarray(wl)
+        return sax.reciprocal(
+            {
+                ("o2", "o3"): passive * jnp.exp(1j * phase),
+                ("o1", "o4"): passive * jnp.exp(-1j * phase),
+            }
+        )
+
+    def guide_settings(mode) -> dict:
+        return {
+            "neff": mode.effective_index,
+            "ng": mode.group_index,
+            "wl0": mode.reference_wavelength_um,
+            "loss": mode.loss_db_per_cm,
+        }
+
     model_versions(ir)
     instances = {}
+    # SAX settings are numeric; the guides of each line are bound to its own model instead.
+    lines = {}
     for instance in ir.netlist.instances:
         if instance.kind == "ideal_coupler":
             settings = {"coupling": instance.coupling_ratio}
+        elif instance.kind == "electro_optic_line":
+            line = PushPullLine(ir, instance)
+            modulation = line.electrodes.modulation
+            lines[instance.name] = partial(
+                electro_optic_line,
+                length_um=instance.length_um,
+                access_um=line.access_length(),
+                voltage_v=instance.voltage_control.voltage_v,
+                vpi_length_v_um=modulation.single_arm_vpi_length_v_cm * 1e4,
+                access=guide_settings(line.access.mode),
+                active=guide_settings(line.guide.mode),
+                wl0=modulation.reference_wavelength_um,
+            )
+            instances[instance.name] = {"component": f"line_{instance.name}", "settings": {}}
+            continue
         else:
             mode = optical_section(ir, instance.kind).mode
             settings = {
                 "length_um": instance.length_um,
-                "neff": mode.effective_index,
-                "ng": mode.group_index,
-                "wl0": mode.reference_wavelength_um,
-                "loss": mode.loss_db_per_cm,
+                **guide_settings(mode),
             }
             if instance.kind == "phase_shifter":
                 settings["phase_rad"] = instance.phase_control.phase_rad
@@ -99,6 +146,7 @@ def build_circuit(ir: EngineeringIR):
             "ideal_coupler": ideal_coupler,
             "waveguide": waveguide,
             "phase_shifter": phase_shifter,
+            **{f"line_{name}": line for name, line in lines.items()},
         },
     )
     return model, list(ir.specification.port_order)

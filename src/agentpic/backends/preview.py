@@ -19,6 +19,17 @@ def write_preview(directory: Path, metadata: dict) -> None:
     regions = [(region, "#2563eb")]
     for layer in sorted({tuple(a["layer"]) for a in metadata.get("actuators", {}).values()}):
         regions.append((kdb.Region(top.begin_shapes_rec(layout.find_layer(*layer))), "#d97706"))
+    metal = {tuple(x) for x in metadata.get("electrode_layers", [])}
+    for layer in sorted(metal):
+        found = kdb.Region(top.begin_shapes_rec(layout.find_layer(*layer)))
+        bbox += found.bbox()
+        regions.insert(0, (found, "#fbbf24"))
+    x, y = bbox.left * layout.dbu - 10, -bbox.top * layout.dbu - 10
+    width, height = bbox.width() * layout.dbu + 20, bbox.height() * layout.dbu + 20
+    elements[:2] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {width} {height}">',
+        f'<rect x="{x}" y="{y}" width="{width}" height="{height}" fill="#f8fafc"/>',
+    ]
     for shapes, color in regions:
         elements.append(f'<g fill="{color}" fill-rule="evenodd">')
         for polygon in shapes.each():

@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import type { z } from 'zod';
 import type { DesignSpecSchema, PhaseControl } from '../core/src/contracts.js';
+import { loadPDK } from '../core/src/pdk.js';
 
 export type DesignInput = z.input<typeof DesignSpecSchema>;
 type Tuning = NonNullable<DesignInput['tuning']>;
@@ -323,6 +324,72 @@ export function ring(
   };
 }
 
+/**
+ * Push-pull Mach-Zehnder modulator: a 2×2 coupler, a coplanar line with a guide in each gap,
+ * and a second coupler. The arms are equal, so out1 carries the light at zero volts and out0 at
+ * the half-wave voltage; `bias` sets the signal voltage as a fraction of the half-wave voltage.
+ */
+export function modulator(
+  options: Sweep & {
+    name?: string;
+    electrodes?: string;
+    length_um?: number;
+    bias?: number;
+  } = {},
+): DesignInput {
+  const { name = 'mzm', electrodes = 'cpw_15_4', length_um = 10000, bias = 0.5 } = options;
+  const lnoi = loadPDK('lnoi400');
+  const model = lnoi.electrodes[electrodes]!.modulation!;
+  // Both arms shift, so the pair needs half of the single-arm voltage-length product.
+  const halfWave = (model.single_arm_vpi_length_v_cm * 1e4) / (2 * length_um);
+  const coupler = (name: string) => ({
+    name,
+    kind: 'ideal_coupler' as const,
+    ports: optical('o1', 'o2', 'o3', 'o4'),
+    coupling_ratio: 0.5,
+  });
+  return {
+    name,
+    pdk: 'lnoi400',
+    ...sweep(options),
+    circuit: {
+      instances: [
+        coupler('splitter'),
+        {
+          name: 'line',
+          kind: 'electro_optic_line',
+          ports: [...optical('o1', 'o2', 'o3', 'o4'), ...electrical('e1', 'e2')],
+          length_um,
+          voltage_control: { voltage_v: Number((bias * halfWave).toFixed(6)), electrodes },
+        },
+        coupler('combiner'),
+      ],
+      connections: [
+        edge('splitter', 'o3', 'line', 'o2'),
+        edge('splitter', 'o4', 'line', 'o1'),
+        edge('line', 'o3', 'combiner', 'o2'),
+        edge('line', 'o4', 'combiner', 'o1'),
+      ],
+      ports: {
+        in0: endpoint('splitter', 'o1'),
+        in1: endpoint('splitter', 'o2'),
+        out0: endpoint('combiner', 'o4'),
+        out1: endpoint('combiner', 'o3'),
+        signal_in: endpoint('line', 'e1'),
+        signal_out: endpoint('line', 'e2'),
+      },
+    },
+    port_order: ['in0', 'in1', 'out0', 'out1'],
+    layout: {
+      placements: {
+        splitter: { x_um: 0, y_um: 0 },
+        line: { anchor: { instance: 'splitter', port: 'o4' }, port: 'o1' },
+        combiner: { anchor: { instance: 'line', port: 'o4' }, port: 'o1' },
+      },
+    },
+  };
+}
+
 function sweep(options: Sweep) {
   return {
     wavelength_nm: options.wavelength_nm ?? 1550,
@@ -403,6 +470,12 @@ export const designs: Record<string, DesignInput> = {
       ],
       variables: [{ instance_path: ['right_return'], min_phase_rad: 0, max_phase_rad: fullTurn }],
     },
+  }),
+  mzm: modulator(),
+  mzm_low_voltage: modulator({
+    name: 'mzm_low_voltage',
+    electrodes: 'cpw_10_3',
+    length_um: 15000,
   }),
   waveguide_chain: {
     name: 'waveguide_chain',

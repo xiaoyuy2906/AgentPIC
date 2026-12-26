@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 
 from agentpic.ir import CheckResult, EngineeringIR
-from agentpic.pdk import actuator_section, layer, optical_section
+from agentpic.pdk import FIXED_CELLS, actuator_section, electrode_layers, layer, optical_section
 
 
 def _check(identifier: str, passed: bool, detail: str, **evidence) -> CheckResult:
@@ -98,6 +98,11 @@ def verify_lvs(ir: EngineeringIR, metadata: dict, layout, top, core) -> list[Che
         if heater_layer is not None
         else kdb.Region()
     )
+    for found in electrode_layers(ir):
+        index = layout.find_layer(*found)
+        if index is not None:
+            metal += kdb.Region(top.begin_shapes_rec(index))
+    metal.merge()
     probe = 0.1  # µm of geometry that must lie just inside every pin
     missing_geometry = []
     for instance, pins in metadata["ports"].items():
@@ -116,7 +121,7 @@ def verify_lvs(ir: EngineeringIR, metadata: dict, layout, top, core) -> list[Che
     corridor = round(0.4 * width / dbu)
     bodies = {}
     for instance in ir.netlist.instances:
-        if instance.kind == "ideal_coupler" and instance.name in metadata["ports"]:
+        if instance.kind in FIXED_CELLS and instance.name in metadata["ports"]:
             centres = np.array([p["center_um"] for p in metadata["ports"][instance.name].values()])
             bodies[instance.name] = kdb.Region(
                 kdb.Box(_point(centres.min(axis=0), dbu), _point(centres.max(axis=0), dbu))
@@ -156,7 +161,7 @@ def verify_lvs(ir: EngineeringIR, metadata: dict, layout, top, core) -> list[Che
         _check(
             "waveguide_crossings",
             not crossings,
-            "No waveguide crosses or overlaps another waveguide or a coupler body.",
+            "No waveguide crosses or overlaps another waveguide or the body of a fixed cell.",
             crossings=crossings,
         ),
     ]

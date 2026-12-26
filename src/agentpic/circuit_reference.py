@@ -7,9 +7,30 @@ or adequate sampling of every possible resonant network.
 """
 
 import numpy as np
+from scipy.special import ellipe
 
 from agentpic.ir import EngineeringIR
-from agentpic.pdk import optical_section
+from agentpic.pdk import component, optical_section
+
+
+def line_access_length(ir: EngineeringIR, line) -> float:
+    """Arc length of one guide from a port of a push-pull line to its uniform part.
+
+    The guide follows two raised-cosine steps and a straight pad; each step of height h over a
+    length l is ∫√(1 + (πh/2l)² sin²) and so a complete elliptic integral.
+    """
+    s = component(ir, "electro_optic_line").cell.settings
+    uniform = (line.signal_width_um + line.gap_um) / 2
+    pad = uniform * s["pad_signal_um"] / line.signal_width_um
+
+    def step(height: float, length: float) -> float:
+        return 2 * length / np.pi * ellipe(-((np.pi * height / (2 * length)) ** 2))
+
+    return float(
+        step(pad - s["port_pitch_um"] / 2, s["fan_out_um"])
+        + s["pad_straight_um"]
+        + step(pad - uniform, s["pad_taper_um"])
+    )
 
 
 def circuit_reference(ir: EngineeringIR, wavelengths: np.ndarray) -> np.ndarray:
@@ -33,6 +54,25 @@ def circuit_reference(ir: EngineeringIR, wavelengths: np.ndarray) -> np.ndarray:
                 ("o2", "o3", through),
                 ("o1", "o3", cross),
                 ("o2", "o4", cross),
+            ]
+        elif instance.kind == "electro_optic_line":
+            line = ir.technology.electrodes[instance.voltage_control.electrodes]
+            total, decay = 0.0, 0.0
+            for section, length in (
+                (optical_section(ir, instance.kind), 2 * line_access_length(ir, line)),
+                (ir.technology.cross_sections[line.cross_section], instance.length_um),
+            ):
+                m = section.mode
+                detuning = wl / m.reference_wavelength_um - 1
+                index = m.effective_index + (m.effective_index - m.group_index) * detuning
+                total = total + 2 * np.pi * index * length / wl
+                decay += m.loss_db_per_cm * length / 1e4
+            drive = instance.voltage_control.voltage_v * instance.length_um / 1e4
+            shift = np.pi * drive / line.modulation.single_arm_vpi_length_v_cm
+            shift = shift * line.modulation.reference_wavelength_um / wl
+            pairs = [
+                ("o2", "o3", 10 ** (-decay / 20) * np.exp(1j * (total + shift))),
+                ("o1", "o4", 10 ** (-decay / 20) * np.exp(1j * (total - shift))),
             ]
         else:
             mode = optical_section(ir, instance.kind).mode

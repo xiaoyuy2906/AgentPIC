@@ -68,6 +68,9 @@
         "PhaseControl": {
           "$ref": "#/$defs/PhaseControl"
         },
+        "VoltageControl": {
+          "$ref": "#/$defs/VoltageControl"
+        },
         "ActuatorLayout": {
           "$ref": "#/$defs/ActuatorLayout"
         },
@@ -139,6 +142,12 @@
         },
         "CrossSection": {
           "$ref": "#/$defs/CrossSection"
+        },
+        "ModulationModel": {
+          "$ref": "#/$defs/ModulationModel"
+        },
+        "Electrodes": {
+          "$ref": "#/$defs/Electrodes"
         },
         "PDKComponent": {
           "$ref": "#/$defs/PDKComponent"
@@ -229,6 +238,7 @@
         "PhysicsReport",
         "DesignSpec",
         "PhaseControl",
+        "VoltageControl",
         "ActuatorLayout",
         "Placement",
         "RouteStep",
@@ -253,6 +263,8 @@
         "Variation",
         "CrossSectionVariation",
         "CrossSection",
+        "ModulationModel",
+        "Electrodes",
         "PDKComponent",
         "PDK",
         "Task",
@@ -1584,7 +1596,8 @@
           "enum": [
             "ideal_coupler",
             "waveguide",
-            "phase_shifter"
+            "phase_shifter",
+            "electro_optic_line"
           ]
         },
         "ports": {
@@ -1624,6 +1637,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/PhaseControl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "voltage_control": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VoltageControl"
             },
             {
               "type": "null"
@@ -1684,6 +1708,23 @@
       },
       "required": [
         "phase_rad"
+      ],
+      "additionalProperties": false
+    },
+    "VoltageControl": {
+      "type": "object",
+      "properties": {
+        "voltage_v": {
+          "type": "number"
+        },
+        "electrodes": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        }
+      },
+      "required": [
+        "voltage_v",
+        "electrodes"
       ],
       "additionalProperties": false
     },
@@ -2523,6 +2564,73 @@
             "source"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "const": "complex_index"
+            },
+            "n": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "k": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "validity_wavelength_um": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "resistivity_ohm_m": {
+              "default": null,
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "source": {
+                      "$ref": "#/$defs/Source"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "source"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            }
+          },
+          "required": [
+            "model",
+            "n",
+            "k",
+            "validity_wavelength_um",
+            "source"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -2705,6 +2813,30 @@
             }
           ]
         },
+        "slab_width_um": {
+          "default": null,
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slab_layer": {
+          "default": null,
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "sidewall_angle_deg": {
           "default": 90,
           "type": "number",
@@ -2788,6 +2920,116 @@
       "required": [
         "layer",
         "width_um"
+      ],
+      "additionalProperties": false
+    },
+    "ModulationModel": {
+      "type": "object",
+      "properties": {
+        "reference_wavelength_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "single_arm_vpi_length_v_cm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "microwave_index": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "impedance_ohm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "reference_wavelength_um",
+        "single_arm_vpi_length_v_cm",
+        "microwave_index",
+        "impedance_ohm",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "Electrodes": {
+      "type": "object",
+      "properties": {
+        "cross_section": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "layer": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "material": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "signal_width_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ground_width_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gap_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height_um": {
+          "type": "number",
+          "minimum": 0
+        },
+        "thickness_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "upper_cladding_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "lower_cladding_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "substrate_permittivity": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "geometry_source": {
+          "$ref": "#/$defs/Source"
+        },
+        "modulation": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModulationModel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "cross_section",
+        "layer",
+        "material",
+        "signal_width_um",
+        "ground_width_um",
+        "gap_um",
+        "height_um",
+        "thickness_um",
+        "upper_cladding_um",
+        "lower_cladding_um",
+        "substrate_permittivity",
+        "geometry_source"
       ],
       "additionalProperties": false
     },
@@ -3055,6 +3297,17 @@
             "$ref": "#/$defs/CrossSection"
           }
         },
+        "electrodes": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Electrodes"
+          }
+        },
         "components": {
           "type": "object",
           "propertyNames": {
@@ -3062,7 +3315,8 @@
             "enum": [
               "ideal_coupler",
               "waveguide",
-              "phase_shifter"
+              "phase_shifter",
+              "electro_optic_line"
             ]
           },
           "additionalProperties": {
@@ -3360,6 +3614,28 @@
               "auto",
               "bundle"
             ]
+          }
+        },
+        "electrode_layers": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
           }
         }
       },

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/ModulationModel",
+  "$defs": {
+    "ModulationModel": {
+      "type": "object",
+      "properties": {
+        "reference_wavelength_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "single_arm_vpi_length_v_cm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "microwave_index": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "impedance_ohm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "reference_wavelength_um",
+        "single_arm_vpi_length_v_cm",
+        "microwave_index",
+        "impedance_ohm",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "Source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "assumption",
+            "literature",
+            "characterization",
+            "measurement",
+            "foundry"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibrated": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "reference",
+        "calibrated"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -24,12 +24,14 @@ These are software support ranges, not calibrated physical validity ranges.
 
 ### Circuit primitives
 
-- **Component:** instance name, kind (`ideal_coupler`, `waveguide`, `phase_shifter`), typed ports, optional `length_um`, `coupling_ratio` and `phase_control`. Couplers have ports `o1..o4` and no length; waveguides `o1,o2` and a length; phase shifters `o1,o2` (optical), `e1,e2` (electrical), a length and `phase_control`.
+- **Component:** instance name, kind (`ideal_coupler`, `waveguide`, `phase_shifter`, `electro_optic_line`), typed ports, optional `length_um`, `coupling_ratio` and `phase_control`. Couplers have ports `o1..o4` and no length; waveguides `o1,o2` and a length; phase shifters `o1,o2` (optical), `e1,e2` (electrical), a length and `phase_control`.
 - **Port:** name, `optical` or `electrical` domain, direction (ideal models require `bidirectional`).
 - **Connection:** two `{instance, port}` endpoints. Every port occurs exactly once, either in one connection or as an external port.
 - **Hierarchy:** `definitions` with primitives, module instances, connections and port aliases; `top` names the root. Flattened names encode source paths without collisions; `instance_paths` maps each flat name back to its path.
 
 `phase_control` holds a commanded optical phase in −4π…+4π rad at the PDK reference wavelength and an `active_length_um` of 20–200 µm. Electrical terminals appear in IR and layout, are excluded from the optical S-matrix, and have no electrical solver. Voltage/power fields are rejected rather than interpreted as phase.
+
+`voltage_control` belongs to an `electro_optic_line`: a steady signal `voltage_v` and the PDK `electrodes` that form the line. Ports `o1`→`o4` and `o2`→`o3` are its two guides, which shift by equal and opposite phase; `e1` and `e2` are the signal pads, and `length_um` is the uniform modulated length. The line is a fixed cell: it is placed, never routed. `controls.json` reports its push-pull half-wave voltage and what kind of evidence maps voltage to phase.
 
 ### Layout plan
 
@@ -40,6 +42,7 @@ Instances are addressed by source path: `top_arm` in a flat design, `second/top_
 - **`bundles`**: `{routes: [path, ...], separation_um}` routes two or more step-less routes together with GDSFactory's `route_bundle`, keeping their edge-to-edge separation (default 5 µm).
 
 Every backbone, whatever produced it, is checked by one validator (no backwards entry or exit, no reversal, room for each bend), smoothed with circular PDK-radius bends and extruded by the engine, so measured lengths and bend radii always come from the same representation. `layout.json` records which router produced each path (`steps`, `auto` or `bundle`).
+
 - **`constraints`**: `{kind: "length", instance, value_um}` (default tolerance 0.001 µm) and `{kind: "length_difference", a, b, value_um}` (default 0.002 µm), checked against measured centerline lengths.
 
 Actuators sit centred on the longest straight section of a phase shifter's path. The semantic check `layout_plan` reports every unresolved path, double or missing placement, routed coupler, unplaced route end, anchor error or invalid constraint.

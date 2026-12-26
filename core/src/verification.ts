@@ -11,7 +11,7 @@ import {
   backannotate,
 } from './compiler.js';
 import { pathIndex } from './design.js';
-import { componentMode, uncalibratedSources } from './pdk.js';
+import { componentMode, hasFixedCell, uncalibratedSources } from './pdk.js';
 import { applyOperatingPoint, resolveVariables } from './tuning.js';
 import { verifyTuning } from './tuning-verification.js';
 import {
@@ -37,17 +37,35 @@ const limitations = (ir: EngineeringIR | null) => [
 export const readJSON = async (file: string) => JSON.parse(await readFile(file, 'utf8')) as unknown;
 export const controlSettings = (ir: EngineeringIR) =>
   Object.fromEntries(
-    ir.netlist.instances
-      .filter((i) => i.phase_control !== null)
-      .map((i) => [
-        i.name,
-        {
-          ...i.phase_control,
-          reference_wavelength_um: componentMode(ir.technology, 'phase_shifter')!
-            .reference_wavelength_um,
-          electrical_mapping: 'not_calibrated',
-        },
-      ]),
+    ir.netlist.instances.flatMap((i): [string, Record<string, unknown>][] => {
+      if (i.voltage_control) {
+        const model = ir.technology.electrodes[i.voltage_control.electrodes]!.modulation!;
+        const half = (model.single_arm_vpi_length_v_cm * 1e4) / (2 * i.length_um!);
+        return [
+          [
+            i.name,
+            {
+              ...i.voltage_control,
+              reference_wavelength_um: model.reference_wavelength_um,
+              push_pull_half_wave_voltage_v: half,
+              electrical_mapping: model.source.kind,
+            },
+          ],
+        ];
+      }
+      if (!i.phase_control) return [];
+      return [
+        [
+          i.name,
+          {
+            ...i.phase_control,
+            reference_wavelength_um: componentMode(ir.technology, 'phase_shifter')!
+              .reference_wavelength_um,
+            electrical_mapping: 'not_calibrated',
+          },
+        ],
+      ];
+    }),
   );
 function physicalChecks(ir: EngineeringIR, layout: LayoutResult): CheckResult[] {
   const edgeKey = (e: {
@@ -95,8 +113,9 @@ function physicalChecks(ir: EngineeringIR, layout: LayoutResult): CheckResult[] 
     ]),
   );
   const lengthError = Math.max(
+    0,
     ...ir.netlist.instances
-      .filter((i) => i.kind !== 'ideal_coupler')
+      .filter((i) => !hasFixedCell(i.kind))
       .map((i) => Math.abs(lengths[i.name] - (i.length_um ?? NaN))),
   );
   const index = pathIndex(ir);

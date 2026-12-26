@@ -2,7 +2,7 @@ import { canonical } from './json.js';
 import { check } from './check.js';
 import { designChecks, sourceCircuit } from './design.js';
 import { tuningSemantics } from './tuning.js';
-import { loadPDK, pdkChecks, uncalibratedSources } from './pdk.js';
+import { hasFixedCell, loadPDK, pdkChecks, uncalibratedSources } from './pdk.js';
 import { createHash } from 'node:crypto';
 import {
   DesignSpecSchema,
@@ -176,7 +176,7 @@ export function compile(input: unknown): EngineeringIR {
 export function backannotate(input: EngineeringIR, layout: LayoutResult): EngineeringIR {
   const ir = structuredClone(input);
   for (const instance of ir.netlist.instances)
-    if (instance.kind !== 'ideal_coupler') instance.length_um = layout.lengths_um[instance.name];
+    if (!hasFixedCell(instance.kind)) instance.length_um = layout.lengths_um[instance.name];
   ir.layout_resolved = true;
   ir.length_source = 'layout';
   return validateIR(ir);

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/VoltageControl",
+  "$defs": {
+    "VoltageControl": {
+      "type": "object",
+      "properties": {
+        "voltage_v": {
+          "type": "number"
+        },
+        "electrodes": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        }
+      },
+      "required": [
+        "voltage_v",
+        "electrodes"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

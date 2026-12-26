@@ -158,7 +158,8 @@
           "enum": [
             "ideal_coupler",
             "waveguide",
-            "phase_shifter"
+            "phase_shifter",
+            "electro_optic_line"
           ]
         },
         "ports": {
@@ -198,6 +199,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/PhaseControl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "voltage_control": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VoltageControl"
             },
             {
               "type": "null"
@@ -258,6 +270,23 @@
       },
       "required": [
         "phase_rad"
+      ],
+      "additionalProperties": false
+    },
+    "VoltageControl": {
+      "type": "object",
+      "properties": {
+        "voltage_v": {
+          "type": "number"
+        },
+        "electrodes": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        }
+      },
+      "required": [
+        "voltage_v",
+        "electrodes"
       ],
       "additionalProperties": false
     },

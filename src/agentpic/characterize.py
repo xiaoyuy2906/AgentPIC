@@ -25,6 +25,7 @@ from scipy.optimize import brentq
 from agentpic.backends.fdtd import frame, propagation_index
 from agentpic.backends.planar_modes import solve
 from agentpic.ir import PhysicsConfiguration
+from agentpic.materials import sellmeier_index
 
 ROOT = Path(__file__).resolve().parents[2]
 GRIDS_UM = (0.05, 0.04, 0.025)
@@ -51,22 +52,6 @@ CRITERIA = {
 
 def evidence_path(pdk: str, section: str) -> Path:
     return ROOT / "pdks" / f"{pdk}.{section}.characterization.json"
-
-
-def sellmeier_index(terms: list[dict], wavelength_um: float) -> float:
-    w2 = wavelength_um**2
-    return math.sqrt(1 + sum(t["b"] * w2 / (w2 - t["c_um"] ** 2) for t in terms))
-
-
-def principal_indices(material: dict, wavelength_um: float) -> tuple[float, float]:
-    """Ordinary and extraordinary index; an isotropic material gives its one index twice."""
-    if material["model"] == "uniaxial_sellmeier":
-        return tuple(
-            sellmeier_index(material[f"{axis}_terms"], wavelength_um)
-            for axis in ("ordinary", "extraordinary")
-        )
-    index = sellmeier_index(material["terms"], wavelength_um)
-    return index, index
 
 
 def sellmeier(material: dict, wavelength_um: float) -> float:

@@ -15,7 +15,7 @@ import numpy as np
 from agentpic.circuit_reference import circuit_reference
 from agentpic.ir import CheckResult, EngineeringIR
 from agentpic.lvs import verify_lvs
-from agentpic.pdk import actuator_section, optical_section
+from agentpic.pdk import actuator_section, electrode_layers, optical_section
 from agentpic.pdk import layer as pdk_layer
 from agentpic.spectral import sampling_adequacy, verify_measurements
 
@@ -46,13 +46,27 @@ def verify_models(ir: EngineeringIR) -> list[CheckResult]:
     """
     tech = ir.technology
     characterized, uncharacterized, records, problems = [], [], [], []
+    extruded = []
     for kind in sorted({i.kind for i in ir.netlist.instances}):
         component = tech.components[kind]
         name = component.cell.cross_section
+        if component.cell.factory == "push_pull_line":
+            # Backed by both of its guides; verify_modulation checks the electrodes' evidence.
+            for i in ir.netlist.instances:
+                if i.kind == kind:
+                    guide = tech.electrodes[i.voltage_control.electrodes].cross_section
+                    extruded += [(name, kind), (guide, kind)]
+            continue
+        if component.cell.factory == "extrusion":
+            extruded.append((name, kind))
+        elif component.source.kind in EVIDENCE_KINDS:
+            characterized.append(kind)
+        else:
+            uncharacterized.append(kind)
+    for name, kind in dict.fromkeys(extruded):
         mode = tech.cross_sections[name].mode
-        backed = mode if component.cell.factory == "extrusion" else component
-        (characterized if backed.source.kind in EVIDENCE_KINDS else uncharacterized).append(kind)
-        if component.cell.factory != "extrusion" or mode.source.kind != "characterization":
+        (characterized if mode.source.kind in EVIDENCE_KINDS else uncharacterized).append(kind)
+        if mode.source.kind != "characterization":
             continue
         if any(r["cross_section"] == name for r in records):
             continue
@@ -86,6 +100,8 @@ def verify_models(ir: EngineeringIR) -> list[CheckResult]:
         except (OSError, ValueError, KeyError, TypeError) as exc:
             problems.append(f"{name}: {exc}")
             records.append({"cross_section": name, "evidence": mode.source.evidence})
+    characterized = sorted(set(characterized) - set(uncharacterized))
+    uncharacterized = sorted(set(uncharacterized))
     checks = []
     if records:
         checks.append(
@@ -114,6 +130,72 @@ def verify_models(ir: EngineeringIR) -> list[CheckResult]:
     return checks
 
 
+def verify_modulation(ir: EngineeringIR) -> list[CheckResult]:
+    """Each used electrode's modulation model must be what its accepted evidence states, for the
+    geometry and materials the PDK now has."""
+    tech = ir.technology
+    used = sorted({i.voltage_control.electrodes for i in ir.netlist.instances if i.voltage_control})
+    if not used:
+        return []
+    records, problems = [], []
+    pdk = tech.model_dump(mode="json")
+    for name in used:
+        line = pdk["electrodes"][name]
+        model = line.pop("modulation")
+        source = model.pop("source")
+        records.append({"electrodes": name, "evidence": source["evidence"], **model})
+        if source["kind"] != "characterization":
+            problems.append(f"{name}: modulation model is not characterized")
+            continue
+        path = (ROOT / (source["evidence"] or "")).resolve()
+        try:
+            if ROOT not in path.parents or not path.is_file():
+                raise ValueError("evidence file missing")
+            evidence = json.loads(path.read_text())
+            # The evidence records PDK data as written; the contract adds defaults to it.
+            inputs = evidence["inputs"]
+            section = tech.cross_sections[line["cross_section"]]
+            stated = [
+                (type(tech.electrodes[name]), {**inputs["line"]}, line, {"modulation"}),
+                (
+                    type(section),
+                    inputs["cross_section"],
+                    pdk["cross_sections"][line["cross_section"]],
+                    {"mode"},
+                ),
+                *(
+                    (type(tech.materials[n]), m, pdk["materials"][n], set())
+                    for n, m in inputs["materials"].items()
+                ),
+            ]
+            same = all(
+                kind.model_validate_json(json.dumps(found)).model_dump(mode="json", exclude=skip)
+                == {k: v for k, v in now.items() if k not in skip}
+                for kind, found, now, skip in stated
+            )
+            if not (
+                evidence["pdk"] == tech.name
+                and evidence["electrodes"] == name
+                and evidence["accepted"] is True
+                and all(evidence["passed"].values())
+                and evidence["modulation"] == model
+                and same
+            ):
+                problems.append(f"{name}: evidence and PDK disagree or evidence was not accepted")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            problems.append(f"{name}: {exc}")
+    return [
+        _check(
+            "modulation_characterization",
+            not problems,
+            "Modulation models match accepted simulation evidence for the PDK's geometry and "
+            "materials; they are not calibrated against a fabricated device.",
+            records=records,
+            problems=problems,
+        )
+    ]
+
+
 def verify_simulation(ir: EngineeringIR, simulation: dict) -> list[CheckResult]:
     wavelengths = np.asarray(simulation["wavelength_nm"], dtype=float)
     spec = ir.specification
@@ -126,17 +208,21 @@ def verify_simulation(ir: EngineeringIR, simulation: dict) -> list[CheckResult]:
     except ValueError:
         return [_check("simulation_shape_and_finiteness", False, "Malformed complex matrix.")]
     controlled = any(i.phase_control is not None for i in ir.netlist.instances)
-    calibration = verify_models(ir) + (
-        [
-            CheckResult(
-                id="phase_actuation_calibration",
-                status="not_run",
-                detail="Optical phase is specified directly; voltage, current, power and temperature-to-phase mapping is not calibrated.",
-                evidence={},
-            )
-        ]
-        if controlled
-        else []
+    calibration = (
+        verify_models(ir)
+        + verify_modulation(ir)
+        + (
+            [
+                CheckResult(
+                    id="phase_actuation_calibration",
+                    status="not_run",
+                    detail="Optical phase is specified directly; voltage, current, power and temperature-to-phase mapping is not calibrated.",
+                    evidence={},
+                )
+            ]
+            if controlled
+            else []
+        )
     )
     expected_grid = np.linspace(
         spec.wavelength_nm - spec.sweep_span_nm / 2,
@@ -213,11 +299,33 @@ def verify_simulation(ir: EngineeringIR, simulation: dict) -> list[CheckResult]:
                 unitary_error < 1e-10,
                 "All optical inputs satisfy S†S=I for the stated lossless model.",
                 max_error=unitary_error,
+            )
+            if lossless(ir)
+            else CheckResult(
+                id="lossless_power_balance",
+                status="not_run",
+                detail="The guides have propagation loss, so power is not conserved; passivity "
+                "and the independent network still bound it.",
+                evidence={"max_error": unitary_error},
             ),
             sampling,
         ]
         + verify_measurements(ir, wavelengths, matrix)
     )
+
+
+def lossless(ir: EngineeringIR) -> bool:
+    tech = ir.technology
+    used = {
+        optical_section(ir, i.kind).mode.loss_db_per_cm for i in ir.netlist.instances if i.length_um
+    } | {
+        tech.cross_sections[
+            tech.electrodes[i.voltage_control.electrodes].cross_section
+        ].mode.loss_db_per_cm
+        for i in ir.netlist.instances
+        if i.voltage_control
+    }
+    return used <= {0}
 
 
 def verify_geometry(ir: EngineeringIR, metadata: dict, gds_path: Path) -> list[CheckResult]:
@@ -262,6 +370,8 @@ def verify_geometry(ir: EngineeringIR, metadata: dict, gds_path: Path) -> list[C
     return (
         verify_lvs(ir, metadata, layout, top, region)
         + verify_actuators(ir, metadata, layout, top, region)
+        + verify_etched_film(ir, layout, top, region)
+        + verify_lines(ir, metadata, layout, top, region)
         + [
             _check(
                 "gds_readback",
@@ -304,6 +414,146 @@ def verify_geometry(ir: EngineeringIR, metadata: dict, gds_path: Path) -> list[C
             ),
         ]
     )
+
+
+def verify_etched_film(ir, layout, top, core):
+    """A rib needs its unetched film drawn under and beside every ridge."""
+    import klayout.db as kdb
+
+    section = optical_section(ir)
+    if section.slab_layer is None:
+        return []
+    index = layout.find_layer(*ir.technology.layers[section.slab_layer])
+    film = kdb.Region(top.begin_shapes_rec(index)).merged() if index is not None else kdb.Region()
+    # Ridge ends at the external ports have nothing beyond them, so look beside the ridge only.
+    margin = round(1.0 / layout.dbu)
+    missing = core.sized(margin) - film
+    ends = kdb.Region()
+    for x in (core.bbox().left, core.bbox().right):
+        ends += kdb.Region(
+            kdb.Box(x - margin, core.bbox().bottom - margin, x + margin, core.bbox().top + margin)
+        )
+    exposed = float((missing - ends).area() * layout.dbu**2)
+    return [
+        _check(
+            "etched_film_coverage",
+            not film.is_empty() and exposed == 0,
+            "The unetched film extends at least 1 µm beyond every ridge edge.",
+            uncovered_area_um2=exposed,
+        )
+    ]
+
+
+def verify_lines(ir, metadata, layout, top, core):
+    """Electro-optic lines, rebuilt from their port positions, PDK electrodes and cell settings."""
+    import klayout.db as kdb
+
+    lines = [i for i in ir.netlist.instances if i.kind == "electro_optic_line"]
+    if not lines:
+        return []
+    dbu, rules = layout.dbu, ir.technology.rules
+    metal = kdb.Region()
+    for found in electrode_layers(ir):
+        index = layout.find_layer(*found)
+        if index is not None:
+            metal += kdb.Region(top.begin_shapes_rec(index))
+    metal.merge()
+    s = ir.technology.components["electro_optic_line"].cell.settings
+    access = s["fan_out_um"] + s["pad_straight_um"] + s["pad_taper_um"]
+    uniform_error, terminals, radii = 0.0, True, []
+    for instance in lines:
+        e = ir.technology.electrodes[instance.voltage_control.electrodes]
+        guide = ir.technology.cross_sections[e.cross_section]
+        ports = metadata["ports"][instance.name]
+        at = {name: np.asarray(p["center_um"], float) for name, p in ports.items()}
+        origin = (at["o1"] + at["o2"]) / 2
+        across = (at["o2"] - at["o1"]) / np.linalg.norm(at["o2"] - at["o1"])
+        along = np.array([across[1], -across[0]])
+        length = instance.length_um + 2 * access
+        for name, x, y in (
+            ("o1", 0, -s["port_pitch_um"] / 2),
+            ("o2", 0, s["port_pitch_um"] / 2),
+            ("o3", length, s["port_pitch_um"] / 2),
+            ("o4", length, -s["port_pitch_um"] / 2),
+            ("e1", s["fan_out_um"], 0),
+            ("e2", length - s["fan_out_um"], 0),
+        ):
+            terminals &= bool(np.linalg.norm(origin + along * x + across * y - at[name]) <= 0.001)
+
+        def box(x0, x1, y0, y1, origin=origin, along=along, across=across):
+            a, b = (origin + along * x + across * y for x, y in ((x0, y0), (x1, y1)))
+            return kdb.Region(kdb.Box(*(round(v / dbu) for v in (*a, *b))))
+
+        x0, x1 = access, access + instance.length_um
+        half, gap = e.signal_width_um / 2, e.gap_um
+        edge = half + gap + e.ground_width_um
+        window = box(x0, x1, -edge - 5, edge + 5)
+        conductors = (
+            box(x0, x1, -half, half)
+            + box(x0, x1, half + gap, edge)
+            + box(x0, x1, -edge, -half - gap)
+        )
+        middle, w = half + gap / 2, guide.width_um / 2
+        guides = box(x0, x1, middle - w, middle + w) + box(x0, x1, -middle - w, -middle + w)
+        uniform_error += ((metal & window) ^ conductors).area() * dbu**2
+        uniform_error += ((core & window) ^ guides).area() * dbu**2
+        # Tightest curvature of a raised-cosine step of height h over length l is π²h/2l².
+        pad = middle * s["pad_signal_um"] / e.signal_width_um
+        for height, run in (
+            (pad - s["port_pitch_um"] / 2, s["fan_out_um"]),
+            (pad - middle, s["pad_taper_um"]),
+        ):
+            radii.append(float(2 * run**2 / (np.pi**2 * abs(height))))
+    covered = float((core & metal).area() * dbu**2)
+    vertices = max(
+        shape.polygon.num_points()
+        for index in layout.layer_indexes()
+        for cell in layout.each_cell()
+        for shape in cell.shapes(index).each(kdb.Shapes.SPolygons)
+    )
+    violations = (
+        metal.width_check(round(rules.minimum_width_um / dbu)).count()
+        + metal.space_check(round(rules.minimum_spacing_um / dbu)).count()
+    )
+    return [
+        _check(
+            "electrode_line_geometry",
+            uniform_error < 1e-6 and metal.count() == 3 * len(lines),
+            "Along the modulated length, GDS metal and guides equal the characterized electrodes "
+            "with a guide in the middle of each gap; signal and grounds are separate conductors.",
+            symmetric_difference_area_um2=float(uniform_error),
+            conductors=metal.count(),
+        ),
+        _check(
+            "electrode_line_terminals",
+            terminals,
+            "Optical ports and signal pads sit where the cell settings and line length put them.",
+        ),
+        _check(
+            "guides_clear_of_electrodes",
+            covered == 0,
+            "No guide passes under or over electrode metal, pads and tapers included.",
+            overlap_area_um2=covered,
+        ),
+        _check(
+            "electrode_line_bends",
+            min(radii) >= rules.bend_radius_um,
+            "Fan-out and taper curves stay above the PDK bend radius.",
+            minimum_radius_um=min(radii),
+        ),
+        _check(
+            "gds_polygon_size",
+            vertices <= 4095,
+            "Every stored polygon fits in a classic GDS record.",
+            maximum_vertices=vertices,
+        ),
+        _check(
+            "electrode_metal_rules",
+            violations == 0,
+            "Electrode metal satisfies the PDK's width and spacing rules.",
+            violations=violations,
+        ),
+    ]
 
 
 def verify_actuators(ir, metadata, layout, top, core):

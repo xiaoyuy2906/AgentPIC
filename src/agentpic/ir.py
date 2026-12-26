@@ -410,6 +410,14 @@ class PhaseControl(ContractModel):
     active_length_um: Annotated[float, Field(gt=0.0)] = 100
 
 
+class VoltageControl(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    voltage_v: float
+    electrodes: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+
+
 class Endpoint(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -644,6 +652,26 @@ class Material2(ContractModel):
     source: Source
 
 
+class ResistivityOhmM(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    value: Annotated[float, Field(gt=0.0)]
+    source: Source
+
+
+class Material3(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    model: Literal["complex_index"]
+    n: Annotated[float, Field(gt=0.0)]
+    k: Annotated[float, Field(gt=0.0)]
+    validity_wavelength_um: tuple[float, float]
+    resistivity_ohm_m: ResistivityOhmM | None = None
+    source: Source
+
+
 class ModeModel(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -689,6 +717,12 @@ type ThicknessUm = Annotated[float, Field(gt=0.0)]
 type SlabThicknessUm = Annotated[float, Field(gt=0.0)]
 
 
+type SlabWidthUm = Annotated[float, Field(gt=0.0)]
+
+
+type SlabLayer = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+
+
 type CoreMaterial = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
 
 
@@ -704,6 +738,8 @@ class CrossSection(ContractModel):
     drawn_width_at: Literal["mid_height", "top", "bottom"] = "mid_height"
     thickness_um: ThicknessUm | None = None
     slab_thickness_um: SlabThicknessUm | None = None
+    slab_width_um: SlabWidthUm | None = None
+    slab_layer: SlabLayer | None = None
     sidewall_angle_deg: Annotated[float, Field(gt=0.0, lt=180.0)] = 90
     core_material: CoreMaterial | None = None
     cladding_material: CladdingMaterial | None = None
@@ -711,6 +747,36 @@ class CrossSection(ContractModel):
     mode: ModeModel | None = None
     geometry_source: Source | None = None
     variation: CrossSectionVariation | None = None
+
+
+class ModulationModel(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    reference_wavelength_um: Annotated[float, Field(gt=0.0)]
+    single_arm_vpi_length_v_cm: Annotated[float, Field(gt=0.0)]
+    microwave_index: Annotated[float, Field(gt=0.0)]
+    impedance_ohm: Annotated[float, Field(gt=0.0)]
+    source: Source
+
+
+class Electrodes(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    cross_section: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    layer: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    material: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    signal_width_um: Annotated[float, Field(gt=0.0)]
+    ground_width_um: Annotated[float, Field(gt=0.0)]
+    gap_um: Annotated[float, Field(gt=0.0)]
+    height_um: Annotated[float, Field(ge=0.0)]
+    thickness_um: Annotated[float, Field(gt=0.0)]
+    upper_cladding_um: Annotated[float, Field(gt=0.0)]
+    lower_cladding_um: Annotated[float, Field(gt=0.0)]
+    substrate_permittivity: Annotated[float, Field(gt=0.0)]
+    geometry_source: Source
+    modulation: ModulationModel | None = None
 
 
 type PositionUm = Annotated[tuple[float, float], Field(max_length=2, min_length=2)]
@@ -797,9 +863,14 @@ class PDK(ContractModel):
     database_unit_um: Annotated[float, Field(gt=0.0)]
     layers: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), LayersAdditionalProperty]
     rules: Rules
-    materials: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), Material1 | Material2]
+    materials: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), Material1 | Material2 | Material3]
     cross_sections: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), CrossSection]
-    components: dict[Literal["ideal_coupler", "waveguide", "phase_shifter"], PDKComponent]
+    electrodes: Annotated[
+        dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), Electrodes], Field(validate_default=True)
+    ] = {}
+    components: dict[
+        Literal["ideal_coupler", "waveguide", "phase_shifter", "electro_optic_line"], PDKComponent
+    ]
 
 
 type DependsOnItem = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
@@ -856,6 +927,14 @@ CenterlinesUmAdditionalProperty = TypeAliasType(
     "CenterlinesUmAdditionalProperty",
     Annotated[list[CenterlinesUmAdditionalPropertyItem], Field(min_length=2)],
 )
+
+
+type ElectrodeLayerItem = Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]
+
+
+type ElectrodeLayer = Annotated[
+    tuple[ElectrodeLayerItem, ElectrodeLayerItem], Field(max_length=2, min_length=2)
+]
 
 
 type WavelengthNmItem = Annotated[float, Field(gt=0.0)]
@@ -1246,11 +1325,12 @@ class Component(ContractModel):
         extra="forbid",
     )
     name: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
-    kind: Literal["ideal_coupler", "waveguide", "phase_shifter"]
+    kind: Literal["ideal_coupler", "waveguide", "phase_shifter", "electro_optic_line"]
     ports: Annotated[list[Port], Field(min_length=1)]
     length_um: LengthUm | None = None
     coupling_ratio: CouplingRatio | None = None
     phase_control: PhaseControl | None = None
+    voltage_control: VoltageControl | None = None
 
 
 class Connection(ContractModel):
@@ -1342,6 +1422,7 @@ class LayoutResult(ContractModel):
     bend_radius_um: Annotated[float, Field(gt=0.0)]
     actuators: Annotated[dict[str, ActuatorLayout], Field(validate_default=True)] = {}
     routers: dict[str, Literal["steps", "auto", "bundle"]] = {}
+    electrode_layers: list[ElectrodeLayer] = []
 
 
 class DesignSpec(ContractModel):
@@ -1419,6 +1500,7 @@ class Contracts(ContractModel):
     PhysicsReport_1: Annotated[PhysicsReport, Field(alias="PhysicsReport")]
     DesignSpec_1: Annotated[DesignSpec, Field(alias="DesignSpec")]
     PhaseControl_1: Annotated[PhaseControl, Field(alias="PhaseControl")]
+    VoltageControl_1: Annotated[VoltageControl, Field(alias="VoltageControl")]
     ActuatorLayout_1: Annotated[ActuatorLayout, Field(alias="ActuatorLayout")]
     Placement_1: Annotated[Placement, Field(alias="Placement")]
     RouteStep: RouteStep1 | RouteStep2 | RouteStep3 | RouteStep4 | RouteStep5 | RouteStep6
@@ -1438,11 +1520,13 @@ class Contracts(ContractModel):
     FlattenedCircuit_1: Annotated[FlattenedCircuit, Field(alias="FlattenedCircuit")]
     Source_1: Annotated[Source, Field(alias="Source")]
     ElectroOptic_1: Annotated[ElectroOptic, Field(alias="ElectroOptic")]
-    Material: Material1 | Material2
+    Material: Material1 | Material2 | Material3
     ModeModel_1: Annotated[ModeModel, Field(alias="ModeModel")]
     Variation_1: Annotated[Variation, Field(alias="Variation")]
     CrossSectionVariation_1: Annotated[CrossSectionVariation, Field(alias="CrossSectionVariation")]
     CrossSection_1: Annotated[CrossSection, Field(alias="CrossSection")]
+    ModulationModel_1: Annotated[ModulationModel, Field(alias="ModulationModel")]
+    Electrodes_1: Annotated[Electrodes, Field(alias="Electrodes")]
     PDKComponent_1: Annotated[PDKComponent, Field(alias="PDKComponent")]
     PDK_1: Annotated[PDK, Field(alias="PDK")]
     Task_1: Annotated[Task, Field(alias="Task")]

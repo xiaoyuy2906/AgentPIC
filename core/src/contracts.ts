@@ -73,6 +73,15 @@ export const PhaseControlSchema = z
     active_length_um: positive().default(100),
   })
   .meta({ id: 'PhaseControl' });
+// Push-pull drive of two guides in the opposite gaps of one coplanar line.
+export const VoltageControlSchema = z
+  .strictObject({
+    // Steady voltage on the signal conductor; the grounds are at zero.
+    voltage_v: z.number(),
+    // The PDK electrodes that form the line.
+    electrodes: name,
+  })
+  .meta({ id: 'VoltageControl' });
 export const PortSchema = z
   .strictObject({
     name,
@@ -83,11 +92,12 @@ export const PortSchema = z
 export const ComponentSchema = z
   .strictObject({
     name,
-    kind: z.enum(['ideal_coupler', 'waveguide', 'phase_shifter']),
+    kind: z.enum(['ideal_coupler', 'waveguide', 'phase_shifter', 'electro_optic_line']),
     ports: z.array(PortSchema).min(1),
     length_um: positive().nullable().default(null),
     coupling_ratio: z.number().min(0).max(1).nullable().default(null),
     phase_control: PhaseControlSchema.nullable().default(null),
+    voltage_control: VoltageControlSchema.nullable().default(null),
   })
   .meta({ id: 'Component' });
 export const EndpointSchema = z
@@ -274,6 +284,19 @@ export const MaterialSchema = z
       electro_optic: ElectroOpticSchema.nullable().default(null),
       source: SourceSchema,
     }),
+    z.strictObject({
+      // An absorbing conductor at one wavelength: refractive index n + ik.
+      model: z.literal('complex_index'),
+      n: positive(),
+      k: positive(),
+      validity_wavelength_um: range(),
+      // Direct-current resistivity, for microwave conductor loss.
+      resistivity_ohm_m: z
+        .strictObject({ value: positive(), source: SourceSchema })
+        .nullable()
+        .default(null),
+      source: SourceSchema,
+    }),
   ])
   .meta({ id: 'Material' });
 export const ModeModelSchema = z
@@ -319,6 +342,10 @@ export const CrossSectionSchema = z
     // Full core height; for a rib, the unetched film beside it is slab_thickness_um thick.
     thickness_um: positive().nullable().default(null),
     slab_thickness_um: positive().nullable().default(null),
+    // Full width of the unetched film, beyond which it is removed; null if it is unbounded.
+    slab_width_um: positive().nullable().default(null),
+    // Drawn layer of the unetched film.
+    slab_layer: name.nullable().default(null),
     // Angle between sidewall and substrate; below 90 the core narrows upward.
     sidewall_angle_deg: z.number().gt(0).lt(180).default(90),
     core_material: name.nullable().default(null),
@@ -333,6 +360,38 @@ export const CrossSectionSchema = z
     variation: CrossSectionVariationSchema.nullable().default(null),
   })
   .meta({ id: 'CrossSection' });
+export const ModulationModelSchema = z
+  .strictObject({
+    reference_wavelength_um: positive(),
+    // Voltage-length product for a phase of pi in one guide with the full voltage across one gap.
+    // Two guides in opposite gaps of one line (push-pull) need half of it.
+    single_arm_vpi_length_v_cm: positive(),
+    // Quasi-static line constants of the lossless electrodes.
+    microwave_index: positive(),
+    impedance_ohm: positive(),
+    source: SourceSchema,
+  })
+  .meta({ id: 'ModulationModel' });
+export const ElectrodesSchema = z
+  .strictObject({
+    // A ground-signal-ground line with one guide of `cross_section` centred in each gap.
+    cross_section: name,
+    layer: name,
+    material: name,
+    signal_width_um: positive(),
+    ground_width_um: positive(),
+    gap_um: positive(),
+    // Height of the metal's lower face above the lower face of the guide's film.
+    height_um: z.number().nonnegative(),
+    thickness_um: positive(),
+    // Cladding above the lower face of the film, and the lower cladding down to the substrate.
+    upper_cladding_um: positive(),
+    lower_cladding_um: positive(),
+    substrate_permittivity: positive(),
+    geometry_source: SourceSchema,
+    modulation: ModulationModelSchema.nullable().default(null),
+  })
+  .meta({ id: 'Electrodes' });
 export const PDKComponentSchema = z
   .strictObject({
     // Fixed cells declare local port positions; path-extruded cells have none.
@@ -347,7 +406,8 @@ export const PDKComponentSchema = z
       )
       .min(1),
     cell: z.strictObject({
-      // A GDSFactory component name, or "extrusion" for a path along the cross-section.
+      // A GDSFactory component name, "extrusion" for a path along the cross-section, or
+      // "push_pull_line" for the engine's own cell of two guides between coplanar electrodes.
       factory: z.string().min(1),
       cross_section: name,
       settings: record(z.number()).default({}),
@@ -379,8 +439,9 @@ export const PDKSchema = z
     }),
     materials: z.record(name, MaterialSchema),
     cross_sections: z.record(name, CrossSectionSchema),
+    electrodes: z.record(name, ElectrodesSchema).default({}),
     components: z.partialRecord(
-      z.enum(['ideal_coupler', 'waveguide', 'phase_shifter']),
+      z.enum(['ideal_coupler', 'waveguide', 'phase_shifter', 'electro_optic_line']),
       PDKComponentSchema,
     ),
   })
@@ -432,6 +493,8 @@ export const LayoutResultSchema = z
     bend_radius_um: positive(),
     actuators: record(ActuatorLayoutSchema).default({}),
     routers: record(z.enum(['steps', 'auto', 'bundle'])).default({}),
+    // Layers of the electrodes drawn by electro-optic lines.
+    electrode_layers: z.array(z.tuple([z.number().int(), z.number().int()])).default([]),
   })
   .meta({ id: 'LayoutResult' });
 export const SimulationResultSchema = z
@@ -709,6 +772,7 @@ export const Contracts = {
   ...PhysicsContracts,
   DesignSpec: DesignSpecSchema,
   PhaseControl: PhaseControlSchema,
+  VoltageControl: VoltageControlSchema,
   ActuatorLayout: ActuatorLayoutSchema,
   Placement: PlacementSchema,
   RouteStep: RouteStepSchema,
@@ -733,6 +797,8 @@ export const Contracts = {
   Variation: VariationSchema,
   CrossSectionVariation: CrossSectionVariationSchema,
   CrossSection: CrossSectionSchema,
+  ModulationModel: ModulationModelSchema,
+  Electrodes: ElectrodesSchema,
   PDKComponent: PDKComponentSchema,
   PDK: PDKSchema,
   Task: TaskSchema,

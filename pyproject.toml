@@ -23,6 +23,7 @@ dev = [
 # imports tidy3d or uses FDTDX's tidy3d-backed mode sources, detectors or mode solver.
 em = [
     "fdtdx==0.6.3",
+    "meow-sim==0.16.0",
 ]
 
 [build-system]

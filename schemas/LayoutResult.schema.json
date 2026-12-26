@@ -113,6 +113,28 @@
               "bundle"
             ]
           }
+        },
+        "electrode_layers": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
         }
       },
       "required": [
@@ -213,7 +235,8 @@
           "enum": [
             "ideal_coupler",
             "waveguide",
-            "phase_shifter"
+            "phase_shifter",
+            "electro_optic_line"
           ]
         },
         "ports": {
@@ -253,6 +276,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/PhaseControl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "voltage_control": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VoltageControl"
             },
             {
               "type": "null"
@@ -313,6 +347,23 @@
       },
       "required": [
         "phase_rad"
+      ],
+      "additionalProperties": false
+    },
+    "VoltageControl": {
+      "type": "object",
+      "properties": {
+        "voltage_v": {
+          "type": "number"
+        },
+        "electrodes": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        }
+      },
+      "required": [
+        "voltage_v",
+        "electrodes"
       ],
       "additionalProperties": false
     },

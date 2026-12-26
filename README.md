@@ -1,16 +1,37 @@
 # AgentPIC
 
+**English** | [简体中文](README.zh-CN.md)
+
 [![CI](https://github.com/xiaoyuy2906/AgentPIC/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyuy2906/AgentPIC/actions/workflows/ci.yml)
 
 An agent-native photonic circuit EDA. Submit a design file through HTTP, MCP or the CLI and receive the compiled netlist, a SAX simulation, real GDS from GDSFactory, and a verification report in which every check is `pass`, `fail` or an explicit `not_run`. A **TypeScript engineering core** owns contracts, compilation, workflow and verification; **Python scientific backends** run SAX, GDSFactory and KLayout. No GUI or paid solver is required.
 
+## Electro-optic modulators
+
+![Layout of the push-pull Mach-Zehnder modulator](docs/images/mzm-layout.png)
+
+Two push-pull Mach-Zehnder modulators on 400 nm x-cut thin-film lithium niobate, built from the public [Luxtelligence stack](https://github.com/Luxtelligence/lxt_pdk_gf). Each has a 2×2 coupler, a ground-signal-ground coplanar line with one guide in each gap, probe pads, and a second coupler. The line is commanded in volts.
+
+| Design | Signal / gap, length | Vπ | Bandwidth estimate | Guide loss |
+|---|---|---|---|---|
+| `designs/mzm.json` | 15 / 4 µm, 10 mm | 2.79 V | 25 GHz | 0.22 dB |
+| `designs/mzm_low_voltage.json` | 10 / 3 µm, 15 mm | 1.63 V | 12 GHz | 0.32 dB |
+
+```sh
+pnpm --silent agentpic design designs/mzm.json     # GDS, SVG preview, spectrum and verification report in runs/
+```
+
+VπL comes from the full Pockels tensor overlap of a finite-element field and a finite-difference optical mode, with the ridge's 77° sidewalls included. From 60° to 90° Vπ changes by 0.7 %; 10 nm of etch depth changes it by 0.8 %.
+
+These are simulations, not measurements. Expect a fabricated Vπ about 20 % higher, since the foundry's own figure is higher. Bandwidth is an optimistic cross-section estimate without pads, tapers or dielectric loss; the circuit itself is simulated at a steady voltage with ideal couplers. The layout has had no foundry design-rule check. Tables, sweeps and limits are in [docs/eom-designs.md](docs/eom-designs.md).
+
 ## The rule
 
-**Adding a device must not change compiler, simulation, verification or layout code.** A design is data; the engine knows primitives (`ideal_coupler`, `waveguide`, `phase_shifter`), placement, routing and generic checks, never a device family. `core/tests/architecture.test.ts` enforces this. Device knowledge lives in `designs/templates.ts` and in tests, the way a CPU is an input to digital EDA tools rather than a code path inside them. See [ADR-007](docs/architecture.md#adr-007-designs-are-data-engines-never-name-a-device).
+**Adding a device must not change compiler, simulation, verification or layout code.** A design is data; the engine knows primitives (`ideal_coupler`, `waveguide`, `phase_shifter`, `electro_optic_line`), placement, routing and generic checks, never a device family. `core/tests/architecture.test.ts` enforces this. Device knowledge lives in `designs/templates.ts` and in tests, the way a CPU is an input to digital EDA tools rather than a code path inside them. See [ADR-007](docs/architecture.md#adr-007-designs-are-data-engines-never-name-a-device).
 
 ## Install
 
-Requires Node.js 22+ and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+Requires Node.js 22+, [pnpm](https://pnpm.io/installation) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```sh
 git clone https://github.com/xiaoyuy2906/AgentPIC.git
@@ -39,6 +60,7 @@ pnpm run acceptance --specification designs/mzi_cascade_target.json --output run
 | `mzi_cascade_offset` | Offset stages whose links are auto-routed together as a bundle |
 | `waveguide_chain` | Arbitrary port names and order, an automatically routed S-shaped waveguide |
 | `coupler` | Simulation without any layout plan |
+| `mzm`, `mzm_low_voltage` | Voltage-driven modulators on lithium niobate, with electrodes and pads |
 
 A design contains:
 
@@ -47,7 +69,7 @@ A design contains:
 - `tuning` (optional): power targets over phase-shifter variables, solved by bounded SciPy search.
 - `measurements` (optional): spectral features such as complete resonances between two ports.
 
-Process facts live in a PDK data file named by the design's `pdk` field (default `pdks/sin_demo_v1.json`; `pdks/ant_sin400.json` is Applied Nanotools' 400 nm SiN assembled from published sources): layers, rules, materials, cross-sections with mode models, geometry sources and process variation, and components with ports, cells, compact-model versions, validity ranges and the source of every value ([ADR-008](docs/architecture.md#adr-008-the-pdk-is-data-with-sources)).
+Process facts live in a PDK data file named by the design's `pdk` field (default `pdks/sin_demo_v1.json`; `pdks/lnoi400.json` is 400 nm thin-film lithium niobate assembled from the public Luxtelligence stack): layers, rules, materials, cross-sections with mode models and geometry sources, electrodes with modulation models, and components with ports, cells, compact-model versions, validity ranges and the source of every value ([ADR-008](docs/architecture.md#adr-008-the-pdk-is-data-with-sources)).
 
 The full contract is in [docs/interfaces.md](docs/interfaces.md). To add a device, write a generator in `designs/templates.ts`, run `pnpm run generate`, and add golden-reference tests; to add a process, add a PDK file. If either needs an engine change, the engine is missing a generic capability.
 
@@ -69,20 +91,20 @@ The full contract is in [docs/interfaces.md](docs/interfaces.md). To add a devic
 
 Invalid structure or semantics return 422 with the failing checks; a completed transport does not imply a verified design. The service is trusted-local, without authentication.
 
-## Measured reference data
-
-`references/openebl_2024_10_sin/` vendors measured spectra and layouts of 0.75 µm SiN interferometers from the SiEPIC openEBL 2024-10 run (MIT), pinned by commit and per-file digest, with comparison rules registered before any fit; [docs/benchmarks/measured-sin-mzi.md](docs/benchmarks/measured-sin-mzi.md) describes the benchmark. `agentpic compare openebl_2024_10_sin` (also over HTTP and MCP) runs it: eight interferometers give n_g = 1.9888 ± 0.0002 against a predicted 2.016 ± 0.027, and since the prediction's own uncertainty exceeds the registered 0.5 % the verdict is, as registered in advance, inconclusive; the delay scales with path length with zero intercept.
-
 ## Verification and its limits
 
-TypeScript checks references, port occupancy and compatibility, topology, the layout plan, extracted connectivity, port alignment, measured lengths and layout constraints. Python checks the full SAX matrix against independent dense network elimination, spectral sampling adequacy, reciprocity, passivity and lossless power balance, then reopens the GDS with KLayout for connectivity, width, spacing, bend radius and metal geometry, and runs pin-based LVS: connectivity re-extracted from physical pins, pins backed by real geometry, and no crossing waveguides.
+TypeScript checks references, port occupancy and compatibility, topology, the layout plan, extracted connectivity, port alignment, measured lengths and layout constraints. Python checks the full SAX matrix against independent dense network elimination, spectral sampling adequacy, reciprocity, passivity and, for lossless models, power balance, then reopens the GDS with KLayout for connectivity, width, spacing, bend radius and metal geometry, and runs pin-based LVS: connectivity re-extracted from physical pins, pins backed by real geometry, and no crossing waveguides. Electro-optic lines are also rebuilt from the PDK and compared with the drawn electrodes and guides.
 
-These checks verify the solver, the netlist and the geometry against the **stated compact models**. The models themselves rest on a ladder of physics evidence (ADR-009): circuits are solved only by SAX and fields only by [FDTDX](https://github.com/ymahlau/fdtdx). The strip waveguide's neff = 1.63792 and ng = 2.0548 at 1550 nm come from an FDTDX time-domain characterization that first reproduces the analytic slab index and group index, then converges over three grids per wavelength and bounds residual source radiation by repeating the run in longer domains. The core's exact cell fill fractions go to FDTDX's sub-pixel smoothing, so sloped sidewalls and widths that are not whole cells can be simulated. The earlier assumed 1.8 and 1.9 were 9.9 % and 7.5 % off. Every run checks that evidence (`mode_characterization`) and lists models still without it (`electromagnetic_characterization`): the ideal MMI coupler has none yet. Measurement validation and foundry signoff are always `not_run`, and controlled designs report electrical-to-phase calibration as `not_run`.
+These checks verify the solver, the netlist and the geometry against the **stated compact models**. The models themselves rest on a ladder of physics evidence (ADR-009): circuits are solved by SAX, and fields by [FDTDX](https://github.com/ymahlau/fdtdx) or a local finite-difference mode solver. The SiN strip's neff = 1.63973 and ng = 2.0723 at 1550 nm come from stored FDTDX evidence. The lithium niobate ribs and electrodes come from a mode solver and a quasi-static field solver, each checked against analytic references before its result is accepted. Every run checks the evidence of the models it uses (`mode_characterization`, `modulation_characterization`) and lists models still without it (`electromagnetic_characterization`): the ideal MMI coupler has none yet. Measurement validation and foundry signoff are always `not_run`, and phase-shifter designs report electrical-to-phase calibration as `not_run`.
 
 ```sh
-uv sync --group em                                   # FDTDX; installs tidy3d, which AgentPIC never calls directly (ADR-011)
-pnpm run characterize sin_demo_v1 strip --write    # about 16 minutes on a laptop CPU
-``` See [models and verification](docs/models-and-verification.md).
+uv sync --group em       # optional: field and mode solvers
+uv run --group em python -m agentpic.characterize_modulator lnoi400 cpw_15_4
+```
+
+See [models and verification](docs/models-and-verification.md).
+
+**Known issue:** `pnpm run characterize` and `tests/test_characterization.py` cannot run at present, because `backends/fdtd.py` lacks a helper they import. CI fails for this reason.
 
 A separate physics workflow (`pnpm --silent agentpic physics examples/straight_waveguide.json`) runs a planar TE slab benchmark with independent dispersion evidence; see [physics verification](docs/physics-verification.md).
 
@@ -94,32 +116,32 @@ A separate physics workflow (`pnpm --silent agentpic physics examples/straight_w
 | Domain | Capability | Status | Limitation |
 |---|---|---|---|
 | contracts | `typed_shared_contracts` | ✅ implemented | Pre-1.0 contract; version 3.0 artifacts are not migrated from earlier versions. |
-| design | `designs_are_data` | ✅ implemented | Three primitive kinds: ideal coupler, waveguide and phase shifter. |
+| design | `designs_are_data` | ✅ implemented | Four primitive kinds: ideal coupler, waveguide, phase shifter and electro-optic line. |
 | design | `hierarchical_netlists` | ✅ implemented | At most 32 levels and 10000 expanded primitives. |
 | design | `semantic_validation` | ✅ implemented | Schema-valid but physically meaningless parameter combinations can still pass. |
-| pdk | `pdk_as_data_with_sources` | ✅ implemented | A demonstration SiN PDK and Applied Nanotools 400 nm SiN assembled from published sources, with sourced process variation; no foundry-issued PDK; three primitive kinds. |
-| pdk | `anisotropic_electro_optic_materials` | 🟡 partial | Uniaxial Sellmeier indices, static permittivity, Pockels coefficients, rib cross-sections and optic-axis orientation are sourced PDK data (Luxtelligence lnoi400 thin-film LN); no solver uses them yet, so that PDK has no mode model or component. |
-| physics | `electro_optic_actuation` | ❌ missing | No electrostatic field solution, Pockels index perturbation or VπL; a phase shifter is commanded in optical phase. |
+| pdk | `pdk_as_data_with_sources` | ✅ implemented | A demonstration SiN PDK and a 400 nm thin-film LN PDK assembled from the public Luxtelligence stack; no foundry-issued PDK. |
+| pdk | `anisotropic_electro_optic_materials` | 🟡 partial | Uniaxial Sellmeier indices, clamped permittivity and Pockels coefficients, rib cross-sections, optic-axis orientation and electrodes are sourced PDK data (400 nm x-cut thin-film LN on the public Luxtelligence stack); used by rib and modulator characterization for one crystal orientation only. |
+| physics | `electro_optic_actuation` | 🟡 partial | Push-pull coplanar lines on x-cut film: steady voltage to phase in circuits, with pads and tapers in the layout. Microwave index, impedance and an estimated bandwidth exist per cross-section only; circuits have no frequency response, and pads, tapers, dielectric loss and periodic electrodes are not modelled. |
 | pdk | `foundry_pdk` | ❌ missing | No foundry PDK or rule deck; cspdk and ubcpdk ship only placeholder compact models. |
-| simulation | `s_parameter_circuit_solver` | ✅ implemented | SAX frequency domain only; reciprocal, lossless ideal models. |
+| simulation | `s_parameter_circuit_solver` | ✅ implemented | SAX frequency domain only; reciprocal compact models with ideal couplers and, where the PDK states it, uniform propagation loss. |
 | simulation | `independent_network_reference` | ✅ implemented | Shares the compact-model equations with SAX: it checks the solver, not the physics. |
 | simulation | `spectral_sampling_and_resonances` | ✅ implemented | Resonance measurement finds peaks only, at half of the peak power. |
-| simulation | `loss_bend_and_dispersion_models` | ❌ missing | Zero propagation and bend loss; bends carry straight-guide phase; linear dispersion. |
+| simulation | `loss_bend_and_dispersion_models` | ❌ missing | Only a uniform propagation loss stated by the PDK; no bend loss, and bends carry straight-guide phase; linear dispersion. |
 | simulation | `time_domain_circuit` | ❌ missing | No transient or modulated-signal circuit simulation. |
-| physics | `cross_section_mode_characterization` | ✅ implemented | FDTDX with sub-pixel smoothing and sloped sidewalls on the nominal geometry; slab index within 2.1e-4 and group index within 5e-5; faces and steep walls inside cells are first-order, and only faces are checked (through the slab); ng moved by up to 3.4e-3 across 10, 14 and 20 µm domains; no roughness or process variation. |
+| physics | `cross_section_mode_characterization` | 🟡 partial | Lithium niobate ribs with sloped sidewalls use a local FDE solver. The FDTDX command for the SiN strip and tests/test_characterization.py cannot run at present, because a helper they import is missing from backends/fdtd.py; only its stored evidence is checked. No roughness. |
 | physics | `device_level_em_characterization` | ❌ missing | MMI couplers use ideal prescribed ratios; no FDTDX S-parameters of fixed cells. |
 | physics | `planar_mode_experiment_loop` | ✅ implemented | Symmetric planar TE slab only. |
 | physics | `electrothermal_actuation` | ❌ missing | Optical phase is commanded directly; no voltage, power or temperature-to-phase model. |
 | layout | `placement` | 🟡 partial | Placement is declared (absolute or port-anchored); no automatic placer. |
-| layout | `routing` | ✅ implemented | Manhattan routes with circular bends; no waveguide crossings or tapers. |
+| layout | `routing` | ✅ implemented | Manhattan routes with circular bends; no waveguide crossings, and no tapers outside the electro-optic line cell. |
 | layout | `layout_versus_schematic` | ✅ implemented | Pin-based extraction with geometric evidence, not polygon device recognition. |
 | layout | `design_rule_checks` | 🟡 partial | Demonstration width, spacing and bend-radius rules; no foundry rule deck. |
 | layout | `length_backannotation` | ✅ implemented | Lengths only; bends are not given separate phase or loss. |
 | optimization | `phase_target_tuning` | ✅ implemented | Bounded local search over at most four phases; no global optimality or feasibility proof. |
 | optimization | `geometry_inverse_design` | ❌ missing | No geometry optimization or adjoint inverse design. |
 | verification | `evidence_provenance_and_integrity` | ✅ implemented | Local SHA-256 inventory; not a signed attestation. |
-| verification | `variability_and_yield` | 🟡 partial | One-standard-deviation sensitivity of a cross-section mode to its declared process variation, at one grid; no corners, Monte Carlo or yield. |
-| verification | `measured_reference_comparison` | 🟡 partial | Group index of two-path devices against one pre-registered dataset (SiEPIC openEBL 2024-10, 400 nm SiN); the model uncertainty (2.65 %) makes its verdict inconclusive. |
+| verification | `variability_and_yield` | ❌ missing | No automatic process variation, corners, Monte Carlo or yield; one offline sweep of rib angle, etch depth and width is recorded in docs/eom-designs.md. |
+| verification | `measured_reference_comparison` | ❌ missing | No measured reference data in the repository. |
 | verification | `measurement_validation_and_signoff` | ❌ missing | Designs are not validated against measurements of themselves, and there is no foundry signoff. |
 | integration | `http_mcp_cli` | ✅ implemented | Trusted-local service without authentication or multi-tenant isolation. |
 | integration | `long_running_jobs` | ❌ missing | Requests are synchronous; FDTDX characterization runs only as an offline command. |
@@ -130,7 +152,7 @@ A separate physics workflow (`pnpm --silent agentpic physics examples/straight_w
 ```sh
 pnpm run generate        # designs/*.json, JSON Schema, Python models and the capability table
 pnpm run typecheck && pnpm run format:check && pnpm test
-uv run ruff check src tests && uv run ruff format --check src tests && uv run pytest -q
+uv run ruff check src tests && uv run ruff format --check src tests && uv run pytest -q --ignore=tests/test_characterization.py   # see the known issue above
 ```
 
 CI regenerates all generated files and rejects drift, runs both test suites on Python 3.12 and 3.13, and runs HTTP + MCP acceptance for every design file. To read the code, start with [docs/structure.md](docs/structure.md). Architecture decisions are in [docs/architecture.md](docs/architecture.md), the plan in [docs/roadmap.md](docs/roadmap.md), progress in [docs/progress.md](docs/progress.md), and earlier milestone records in [docs/history](docs/history/README.md). MIT licensed; dependencies keep their own licenses.

@@ -12,8 +12,9 @@ from pathlib import Path
 import numpy as np
 
 from agentpic.ir import EngineeringIR
-from agentpic.pdk import actuator_section, layer, optical_section
+from agentpic.pdk import FIXED_CELLS, actuator_section, electrode_layers, layer, optical_section
 from agentpic.pdk import component as declared
+from agentpic.push_pull import PushPullLine, ribbon
 
 
 class GDSFactoryBackend:
@@ -118,6 +119,11 @@ def build_layout(ir: EngineeringIR, directory: Path) -> dict:
             width=optical_section(ir, kind).width_um,
             layer=layer(ir, optical_section(ir, kind)),
             radius=radius,
+            sections=tuple(
+                gf.Section(width=x.slab_width_um, layer=tuple(tech.layers[x.slab_layer]))
+                for x in (optical_section(ir, kind),)
+                if x.slab_layer
+            ),
         )
         for kind in kinds
     }
@@ -131,7 +137,7 @@ def build_layout(ir: EngineeringIR, directory: Path) -> dict:
     cells = {}
     for kind in kinds:
         definition = declared(ir, kind)
-        if definition.cell.factory == "extrusion":
+        if definition.cell.factory in ("extrusion", "push_pull_line"):
             continue
         factory = getattr(gf.components, definition.cell.factory)
         cell = factory(cross_section=sections[kind], **definition.cell.settings)
@@ -172,11 +178,57 @@ def build_layout(ir: EngineeringIR, directory: Path) -> dict:
         cell.add_ports(heater.ports)
         return cell
 
+    def push_pull_cell(name: str) -> gf.Component:
+        """Two guides and their electrodes, drawn from the shared cell geometry."""
+        line = PushPullLine(ir, instances[name])
+        cell = gf.Component(f"{name}_{ir.design_id}")
+        path = line.centerline()
+        core, slab = layer(ir, line.access), line.access.slab_layer
+        for side in (1, -1):
+            guide = path * (1, side)
+            cell.add_polygon(ribbon(guide, line.guide_widths(path[:, 0])), layer=core)
+            if slab:
+                cell.add_polygon(
+                    ribbon(guide, line.access.slab_width_um), layer=tuple(tech.layers[slab])
+                )
+        for outline in line.conductors().values():
+            cell.add_polygon(outline, layer=layer(ir, line.electrodes))
+        half = line.settings["port_pitch_um"] / 2
+        for port, x, y, turn in (
+            ("o1", 0.0, -half, 180),
+            ("o2", 0.0, half, 180),
+            ("o3", line.length, half, 0),
+            ("o4", line.length, -half, 0),
+        ):
+            cell.add_port(
+                name=port,
+                center=(x, y),
+                width=line.access.width_um,
+                orientation=turn,
+                layer=core,
+                port_type="optical",
+            )
+        for port, x, turn in (
+            ("e1", line.pad_start, 180),
+            ("e2", line.length - line.pad_start, 0),
+        ):
+            cell.add_port(
+                name=port,
+                center=(x, 0.0),
+                width=line.settings["pad_signal_um"],
+                orientation=turn,
+                layer=layer(ir, line.electrodes),
+                port_type="electrical",
+            )
+        return cell
+
     def place(name: str) -> None:
         placement = placements[name]
         instance = instances[name]
         if instance.kind in cells:
             cell = cells[instance.kind]
+        elif instance.kind == "electro_optic_line":
+            cell = push_pull_cell(name)
         else:
             straight = gf.Path(np.array([(0.0, 0.0), (instance.length_um, 0.0)]))
             cell = waveguide_cell(name, straight)
@@ -195,7 +247,7 @@ def build_layout(ir: EngineeringIR, directory: Path) -> dict:
                 )
             )
         references[name] = reference
-        if instance.kind not in cells:
+        if instance.kind not in FIXED_CELLS:
             ends = [reference.ports[p].center for p in ("o1", "o2")]
             centerlines[name] = [list(map(float, point)) for point in ends]
             lengths[name] = float(instance.length_um)
@@ -354,4 +406,5 @@ def build_layout(ir: EngineeringIR, directory: Path) -> dict:
         "bend_radius_um": radius,
         "actuators": actuators,
         "routers": routers,
+        "electrode_layers": [list(x) for x in electrode_layers(ir)],
     }
