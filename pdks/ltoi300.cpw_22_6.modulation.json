@@ -189,9 +189,9 @@
     },
     "fdtdx": {
       "cross_section": "sin_demo_v1 strip",
-      "fdtdx": 1.63973,
+      "fdtdx": 1.63804,
       "fde": 1.6377753621323408,
-      "difference": -0.001954637867659148
+      "difference": -0.00026463786765917874
     },
     "perturbation": {
       "solved_again": -0.005546300458583953,

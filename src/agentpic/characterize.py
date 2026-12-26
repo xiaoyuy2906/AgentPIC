@@ -30,7 +30,7 @@ from agentpic.materials import sellmeier_index
 ROOT = Path(__file__).resolve().parents[2]
 GRIDS_UM = (0.05, 0.04, 0.025)
 WAVELENGTH_OFFSETS_UM = (-0.05, 0.0, 0.05)
-DOMAIN_CHECK_LENGTHS_UM = (14.0, 20.0)
+DOMAIN_CHECK_LENGTHS_UM = (20.0, 26.0)
 # The slab checks bound the method error after extrapolation. 1e-3 (0.06 %) is below the
 # index shift of a 10 nm width change. The group index multiplies any wavelength trend in the
 # index error by λ/Δλ = 15.5, so it is checked separately against the same bound.

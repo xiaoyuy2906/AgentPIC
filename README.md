@@ -98,7 +98,7 @@ Invalid structure or semantics return 422 with the failing checks; a completed t
 
 TypeScript checks references, port occupancy and compatibility, topology, the layout plan, extracted connectivity, port alignment, measured lengths and layout constraints. Python checks the full SAX matrix against independent dense network elimination, spectral sampling adequacy, reciprocity, passivity and, for lossless models, power balance, then reopens the GDS with KLayout for connectivity, width, spacing, bend radius and metal geometry, and runs pin-based LVS: connectivity re-extracted from physical pins, pins backed by real geometry, and no crossing waveguides. Electro-optic lines are also rebuilt from the PDK and compared with the drawn electrodes and guides.
 
-These checks verify the solver, the netlist and the geometry against the **stated compact models**. The models themselves rest on a ladder of physics evidence (ADR-009): circuits are solved by SAX, and fields by [FDTDX](https://github.com/ymahlau/fdtdx) or a local finite-difference mode solver. The SiN strip's neff = 1.63973 and ng = 2.0723 at 1550 nm come from stored FDTDX evidence. The lithium niobate ribs and electrodes come from a mode solver and a quasi-static field solver, each checked against analytic references before its result is accepted. Every run checks the evidence of the models it uses (`mode_characterization`, `modulation_characterization`) and lists models still without it (`electromagnetic_characterization`): the ideal MMI coupler has none yet. Measurement validation and foundry signoff are always `not_run`, and phase-shifter designs report electrical-to-phase calibration as `not_run`.
+These checks verify the solver, the netlist and the geometry against the **stated compact models**. The models themselves rest on a ladder of physics evidence (ADR-009): circuits are solved by SAX, and fields by [FDTDX](https://github.com/ymahlau/fdtdx) or a local finite-difference mode solver. The SiN strip's neff = 1.63804 and ng = 2.0552 at 1550 nm come from stored FDTDX evidence. The lithium niobate ribs and electrodes come from a mode solver and a quasi-static field solver, each checked against analytic references before its result is accepted. Every run checks the evidence of the models it uses (`mode_characterization`, `modulation_characterization`) and lists models still without it (`electromagnetic_characterization`): the ideal MMI coupler has none yet. Measurement validation and foundry signoff are always `not_run`, and phase-shifter designs report electrical-to-phase calibration as `not_run`.
 
 ```sh
 uv sync --group em       # optional: field and mode solvers
@@ -106,8 +106,6 @@ uv run --group em python -m agentpic.characterize_modulator lnoi400 cpw_15_4
 ```
 
 See [models and verification](docs/models-and-verification.md).
-
-**Known issue:** `pnpm run characterize` and `tests/test_characterization.py` cannot run at present, because `backends/fdtd.py` lacks a helper they import. CI fails for this reason.
 
 A separate physics workflow (`pnpm --silent agentpic physics examples/straight_waveguide.json`) runs a planar TE slab benchmark with independent dispersion evidence; see [physics verification](docs/physics-verification.md).
 
@@ -131,7 +129,7 @@ A separate physics workflow (`pnpm --silent agentpic physics examples/straight_w
 | simulation | `spectral_sampling_and_resonances` | ✅ implemented | Resonance measurement finds peaks only, at half of the peak power. |
 | simulation | `loss_bend_and_dispersion_models` | ❌ missing | Only a uniform propagation loss stated by the PDK; no bend loss, and bends carry straight-guide phase; linear dispersion. |
 | simulation | `time_domain_circuit` | ❌ missing | No transient or modulated-signal circuit simulation. |
-| physics | `cross_section_mode_characterization` | 🟡 partial | Lithium niobate ribs with sloped sidewalls use a local FDE solver. The FDTDX command for the SiN strip and tests/test_characterization.py cannot run at present, because a helper they import is missing from backends/fdtd.py; only its stored evidence is checked. No roughness. |
+| physics | `cross_section_mode_characterization` | 🟡 partial | The SiN strip is characterized by FDTDX with exact cell fill fractions; lithium niobate and tantalate ribs with sloped sidewalls use a local FDE solver checked against it. No bends and no roughness. |
 | physics | `device_level_em_characterization` | ❌ missing | MMI couplers use ideal prescribed ratios; no FDTDX S-parameters of fixed cells. |
 | physics | `planar_mode_experiment_loop` | ✅ implemented | Symmetric planar TE slab only. |
 | physics | `electrothermal_actuation` | ❌ missing | Optical phase is commanded directly; no voltage, power or temperature-to-phase model. |
@@ -155,7 +153,7 @@ A separate physics workflow (`pnpm --silent agentpic physics examples/straight_w
 ```sh
 pnpm run generate        # designs/*.json, JSON Schema, Python models and the capability table
 pnpm run typecheck && pnpm run format:check && pnpm test
-uv run ruff check src tests && uv run ruff format --check src tests && uv run pytest -q --ignore=tests/test_characterization.py   # see the known issue above
+uv run ruff check src tests && uv run ruff format --check src tests && uv run pytest -q
 ```
 
 CI regenerates all generated files and rejects drift, runs both test suites on Python 3.12 and 3.13, and runs HTTP + MCP acceptance for every design file. To read the code, start with [docs/structure.md](docs/structure.md). Architecture decisions are in [docs/architecture.md](docs/architecture.md), the plan in [docs/roadmap.md](docs/roadmap.md), progress in [docs/progress.md](docs/progress.md), and earlier milestone records in [docs/history](docs/history/README.md). MIT licensed; dependencies keep their own licenses.

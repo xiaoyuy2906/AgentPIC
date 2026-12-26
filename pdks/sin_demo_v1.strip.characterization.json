@@ -1,13 +1,50 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.2",
   "pdk": "sin_demo_v1",
   "cross_section": "strip",
-  "method": "FDTDX continuous-wave time-domain propagation; effective index from the phase of cross-section field projections; three grids per wavelength with Richardson extrapolation at the observed order; group index by central difference.",
+  "method": "FDTDX continuous-wave time-domain propagation; effective index from the phase of cross-section field projections; three grids per wavelength with Richardson extrapolation at the observed order; group index by central difference. The slab validation runs the same pipeline at every wavelength; the channel is repeated in longer domains at the coarsest grid to bound residual source radiation.",
   "versions": {
     "fdtdx": "0.6.3",
     "jax": "0.9.2",
     "numpy": "2.4.6",
     "scipy": "1.18.1"
+  },
+  "geometry": {
+    "width_um": 1,
+    "thickness_um": 0.4,
+    "sidewall_angle_deg": 90.0
+  },
+  "materials": {
+    "core": {
+      "name": "silicon_nitride",
+      "terms": [
+        {
+          "b": 3.0249,
+          "c_um": 0.1353406
+        },
+        {
+          "b": 40314,
+          "c_um": 1239.842
+        }
+      ]
+    },
+    "cladding": {
+      "name": "silicon_dioxide",
+      "terms": [
+        {
+          "b": 0.6961663,
+          "c_um": 0.0684043
+        },
+        {
+          "b": 0.4079426,
+          "c_um": 0.1162414
+        },
+        {
+          "b": 0.8974794,
+          "c_um": 9.896161
+        }
+      ]
+    }
   },
   "grids_um": [
     0.05,
@@ -16,6 +53,9 @@
   ],
   "criteria": {
     "slab_validation_error": 0.001,
+    "slab_group_index_error": 0.001,
+    "domain_length_effective_index": 0.001,
+    "domain_length_group_index": 0.005,
     "phase_residual_rad": 0.05,
     "amplitude_spread": 0.1,
     "observed_order": [
@@ -27,72 +67,165 @@
   "validation": {
     "case": "symmetric slab, TE, same materials and thickness",
     "analytic_effective_index": 1.7436317191546977,
-    "fdtd_extrapolated_effective_index": 1.7444630409014081,
-    "error": 0.0008313217467104117
+    "fdtd_extrapolated_effective_index": 1.7437291691925763,
+    "error": 9.745003787853257e-05,
+    "analytic_group_index": 2.023265488598652,
+    "fdtd_group_index": 2.023110646036508,
+    "group_index_error": -0.00015484256214426395,
+    "stencil_truncation_error": 2.168409549918593e-05,
+    "slab": [
+      {
+        "wavelength_um": 1.5,
+        "core_index": 1.9976787068600748,
+        "cladding_index": 1.4446176596495854,
+        "observed_order": 2.0411047852755373,
+        "extrapolated": 1.7528465141184986,
+        "correction": 0.002591089803929414,
+        "analytic": 1.7527596888914423,
+        "error": 8.682522705627527e-05
+      },
+      {
+        "wavelength_um": 1.55,
+        "core_index": 1.9962797317138814,
+        "cladding_index": 1.4440236217032607,
+        "observed_order": 2.0408464855491366,
+        "extrapolated": 1.7437291691925763,
+        "correction": 0.0024020397820434525,
+        "analytic": 1.7436317191546977,
+        "error": 9.745003787853257e-05
+      },
+      {
+        "wavelength_um": 1.6,
+        "core_index": 1.9948839972336818,
+        "cladding_index": 1.4434190019685604,
+        "observed_order": 2.0426208601386007,
+        "extrapolated": 1.7348219027092127,
+        "correction": 0.0022278361003702507,
+        "analytic": 1.7347174015663163,
+        "error": 0.000104501142896396
+      }
+    ]
   },
   "convergence": [
     {
       "case": "slab_validation",
-      "observed_order": 2.0361457954764335,
-      "richardson_correction": 0.0024203432634157807,
-      "worst_phase_residual_rad": 0.005740027915685175,
-      "worst_amplitude_spread": 0.015454956330358982
+      "wavelength_um": 1.5,
+      "observed_order": 2.0411047852755373,
+      "richardson_correction": 0.002591089803929414,
+      "worst_phase_residual_rad": 0.002980532450453932,
+      "worst_amplitude_spread": 0.005215935409069061
+    },
+    {
+      "case": "slab_validation",
+      "wavelength_um": 1.55,
+      "observed_order": 2.0408464855491366,
+      "richardson_correction": 0.0024020397820434525,
+      "worst_phase_residual_rad": 0.002248547264072087,
+      "worst_amplitude_spread": 0.0051602525636553764
+    },
+    {
+      "case": "slab_validation",
+      "wavelength_um": 1.6,
+      "observed_order": 2.0426208601386007,
+      "richardson_correction": 0.0022278361003702507,
+      "worst_phase_residual_rad": 0.0021175031145332923,
+      "worst_amplitude_spread": 0.004497862886637449
     },
     {
       "case": "channel",
-      "observed_order": 2.0370685752619364,
-      "richardson_correction": 0.002264749224216489,
-      "worst_phase_residual_rad": 0.01629618808184574,
-      "worst_amplitude_spread": 0.030675671994686127
+      "wavelength_um": 1.5,
+      "observed_order": 2.044188664711003,
+      "richardson_correction": 0.0022325256308157737,
+      "worst_phase_residual_rad": 0.010164136686431763,
+      "worst_amplitude_spread": 0.014179058372974396
     },
     {
       "case": "channel",
-      "observed_order": 2.0208222268855676,
-      "richardson_correction": 0.002120414806877857,
-      "worst_phase_residual_rad": 0.014652266532731772,
-      "worst_amplitude_spread": 0.02729743905365467
+      "wavelength_um": 1.55,
+      "observed_order": 2.0394766463393816,
+      "richardson_correction": 0.0020583376407250498,
+      "worst_phase_residual_rad": 0.005216074252382796,
+      "worst_amplitude_spread": 0.007963371463119984
     },
     {
       "case": "channel",
-      "observed_order": 2.019459508913634,
-      "richardson_correction": 0.001961472159868416,
-      "worst_phase_residual_rad": 0.012316582377955854,
-      "worst_amplitude_spread": 0.027317676693201065
+      "wavelength_um": 1.6,
+      "observed_order": 2.0405220986826524,
+      "richardson_correction": 0.001889900433446945,
+      "worst_phase_residual_rad": 0.0026950368210947317,
+      "worst_amplitude_spread": 0.007620560936629772
     }
   ],
+  "domain_length": {
+    "grid_um": 0.05,
+    "lengths": [
+      {
+        "length_um": 14.0,
+        "effective_indices": [
+          1.6609346849489646,
+          1.6465002527106782,
+          1.6325856489825286
+        ],
+        "group_index": 2.085910310190436
+      },
+      {
+        "length_um": 20.0,
+        "effective_indices": [
+          1.660923060759398,
+          1.6465344377244975,
+          1.6326147038938343
+        ],
+        "group_index": 2.085313969140736
+      },
+      {
+        "length_um": 26.0,
+        "effective_indices": [
+          1.6609245228175553,
+          1.6465259342703014,
+          1.63256464963862
+        ],
+        "group_index": 2.0861039685438003
+      }
+    ],
+    "effective_index_spread": 3.418501381924344e-05,
+    "group_index_spread": 0.0005963410497002997
+  },
   "channel": [
     {
       "wavelength_um": 1.5,
       "core_index": 1.9976787068600748,
       "cladding_index": 1.4446176596495854,
-      "observed_order": 2.0370685752619364,
-      "extrapolated": 1.653791280022584,
-      "correction": 0.002264749224216489
+      "observed_order": 2.044188664711003,
+      "extrapolated": 1.6517268281089688,
+      "correction": 0.0022325256308157737
     },
     {
       "wavelength_um": 1.55,
       "core_index": 1.9962797317138814,
       "cladding_index": 1.4440236217032607,
-      "observed_order": 2.0208222268855676,
-      "extrapolated": 1.6397340310917126,
-      "correction": 0.002120414806877857
+      "observed_order": 2.0394766463393816,
+      "extrapolated": 1.6380385013084542,
+      "correction": 0.0020583376407250498
     },
     {
       "wavelength_um": 1.6,
       "core_index": 1.9948839972336818,
       "cladding_index": 1.4434190019685604,
-      "observed_order": 2.019459508913634,
-      "extrapolated": 1.6258824558135354,
-      "correction": 0.001961472159868416
+      "observed_order": 2.0405220986826524,
+      "extrapolated": 1.6248107047409373,
+      "correction": 0.001889900433446945
     }
   ],
   "mode": {
     "reference_wavelength_um": 1.55,
-    "effective_index": 1.63973,
-    "group_index": 2.0723
+    "effective_index": 1.63804,
+    "group_index": 2.0552
   },
   "passed": {
     "slab_validation": true,
+    "slab_group_index": true,
+    "domain_length_effective_index": true,
+    "domain_length_group_index": true,
     "convergence_order": true,
     "richardson_correction": true,
     "phase_residual": true,
@@ -102,159 +235,339 @@
   "runs": [
     {
       "case": "slab_validation",
+      "wavelength_um": 1.5,
+      "grid_um": 0.05,
+      "length_um": 14.0,
+      "core_index": 1.9976787068600748,
+      "cladding_index": 1.4446176596495854,
+      "effective_index": 1.7635104181983152,
+      "phase_residual_rad": 0.002980532450453932,
+      "amplitude_spread": 0.005215935409069061,
+      "cross_sections_fitted": 200,
+      "time_steps": 2169,
+      "elapsed_seconds": 1.9539918749360368
+    },
+    {
+      "case": "slab_validation",
+      "wavelength_um": 1.5,
+      "grid_um": 0.04,
+      "length_um": 14.0,
+      "core_index": 1.9976787068600748,
+      "cladding_index": 1.4446176596495854,
+      "effective_index": 1.759609099147372,
+      "phase_residual_rad": 0.002226690375938256,
+      "amplitude_spread": 0.003277307143434882,
+      "cross_sections_fitted": 250,
+      "time_steps": 2712,
+      "elapsed_seconds": 3.745892082923092
+    },
+    {
+      "case": "slab_validation",
+      "wavelength_um": 1.5,
+      "grid_um": 0.025,
+      "length_um": 14.0,
+      "core_index": 1.9976787068600748,
+      "cladding_index": 1.4446176596495854,
+      "effective_index": 1.755437603922428,
+      "phase_residual_rad": 0.0027034097924798495,
+      "amplitude_spread": 0.0037613429594784975,
+      "cross_sections_fitted": 400,
+      "time_steps": 4339,
+      "elapsed_seconds": 19.446258625015616
+    },
+    {
+      "case": "slab_validation",
       "wavelength_um": 1.55,
       "grid_um": 0.05,
+      "length_um": 14.0,
       "core_index": 1.9962797317138814,
       "cladding_index": 1.4440236217032607,
-      "effective_index": 1.7543900386602111,
-      "phase_residual_rad": 0.005498207332905736,
-      "amplitude_spread": 0.015454956330358982,
-      "cross_sections_fitted": 80,
-      "time_steps": 1589,
-      "elapsed_seconds": 1.0394432909997704
+      "effective_index": 1.753613248115228,
+      "phase_residual_rad": 0.002248547264072087,
+      "amplitude_spread": 0.0051602525636553764,
+      "cross_sections_fitted": 200,
+      "time_steps": 2201,
+      "elapsed_seconds": 2.400576874963008
     },
     {
       "case": "slab_validation",
       "wavelength_um": 1.55,
       "grid_um": 0.04,
+      "length_um": 14.0,
       "core_index": 1.9962797317138814,
       "cladding_index": 1.4440236217032607,
-      "effective_index": 1.7507652819241706,
-      "phase_residual_rad": 0.005685026364350421,
-      "amplitude_spread": 0.014868982136249542,
-      "cross_sections_fitted": 100,
-      "time_steps": 1986,
-      "elapsed_seconds": 1.4640369580001789
+      "effective_index": 1.749997584248319,
+      "phase_residual_rad": 0.0016220046542123612,
+      "amplitude_spread": 0.003934850450605154,
+      "cross_sections_fitted": 250,
+      "time_steps": 2751,
+      "elapsed_seconds": 4.250992208952084
     },
     {
       "case": "slab_validation",
       "wavelength_um": 1.55,
       "grid_um": 0.025,
+      "length_um": 14.0,
       "core_index": 1.9962797317138814,
       "cladding_index": 1.4440236217032607,
-      "effective_index": 1.746883384164824,
-      "phase_residual_rad": 0.005740027915685175,
-      "amplitude_spread": 0.014927752315998077,
-      "cross_sections_fitted": 160,
-      "time_steps": 3177,
-      "elapsed_seconds": 4.820375750000494
+      "effective_index": 1.7461312089746197,
+      "phase_residual_rad": 0.0015224493021381846,
+      "amplitude_spread": 0.0038304247427731752,
+      "cross_sections_fitted": 400,
+      "time_steps": 4402,
+      "elapsed_seconds": 20.352497334009968
+    },
+    {
+      "case": "slab_validation",
+      "wavelength_um": 1.6,
+      "grid_um": 0.05,
+      "length_um": 14.0,
+      "core_index": 1.9948839972336818,
+      "cladding_index": 1.4434190019685604,
+      "effective_index": 1.7440004380773495,
+      "phase_residual_rad": 0.0021175031145332923,
+      "amplitude_spread": 0.004497862886637449,
+      "cross_sections_fitted": 200,
+      "time_steps": 2232,
+      "elapsed_seconds": 2.493507416918874
+    },
+    {
+      "case": "slab_validation",
+      "wavelength_um": 1.6,
+      "grid_um": 0.04,
+      "length_um": 14.0,
+      "core_index": 1.9948839972336818,
+      "cladding_index": 1.4434190019685604,
+      "effective_index": 1.740640562584374,
+      "phase_residual_rad": 0.0011182212116764845,
+      "amplitude_spread": 0.002876768819987774,
+      "cross_sections_fitted": 250,
+      "time_steps": 2791,
+      "elapsed_seconds": 4.226425165892579
+    },
+    {
+      "case": "slab_validation",
+      "wavelength_um": 1.6,
+      "grid_um": 0.025,
+      "length_um": 14.0,
+      "core_index": 1.9948839972336818,
+      "cladding_index": 1.4434190019685604,
+      "effective_index": 1.737049738809583,
+      "phase_residual_rad": 0.0014340973186222072,
+      "amplitude_spread": 0.003140762448310852,
+      "cross_sections_fitted": 400,
+      "time_steps": 4465,
+      "elapsed_seconds": 20.945268291980028
     },
     {
       "case": "channel",
       "wavelength_um": 1.5,
       "grid_um": 0.05,
+      "length_um": 14.0,
       "core_index": 1.9976787068600748,
       "cladding_index": 1.4446176596495854,
-      "effective_index": 1.6630860546531392,
-      "phase_residual_rad": 0.01593473655067612,
-      "amplitude_spread": 0.029936818405985832,
-      "cross_sections_fitted": 80,
-      "time_steps": 1557,
-      "elapsed_seconds": 7.673595291999845
+      "effective_index": 1.6609346849489646,
+      "phase_residual_rad": 0.010164136686431763,
+      "amplitude_spread": 0.014179058372974396,
+      "cross_sections_fitted": 200,
+      "time_steps": 2169,
+      "elapsed_seconds": 34.02607245801482
     },
     {
       "case": "channel",
       "wavelength_um": 1.5,
       "grid_um": 0.04,
+      "length_um": 14.0,
       "core_index": 1.9976787068600748,
       "cladding_index": 1.4446176596495854,
-      "effective_index": 1.6596909337470196,
-      "phase_residual_rad": 0.01629618808184574,
-      "amplitude_spread": 0.030675671994686127,
-      "cross_sections_fitted": 100,
-      "time_steps": 1946,
-      "elapsed_seconds": 20.34396066700083
+      "effective_index": 1.6575620343215696,
+      "phase_residual_rad": 0.009502710348586511,
+      "amplitude_spread": 0.011770041659474373,
+      "cross_sections_fitted": 250,
+      "time_steps": 2712,
+      "elapsed_seconds": 72.69399895798415
     },
     {
       "case": "channel",
       "wavelength_um": 1.5,
       "grid_um": 0.025,
+      "length_um": 14.0,
       "core_index": 1.9976787068600748,
       "cladding_index": 1.4446176596495854,
-      "effective_index": 1.6560560292468005,
-      "phase_residual_rad": 0.01604927277296042,
-      "amplitude_spread": 0.028632277622818947,
-      "cross_sections_fitted": 160,
-      "time_steps": 3114,
-      "elapsed_seconds": 127.65675787500004
+      "effective_index": 1.6539593537397845,
+      "phase_residual_rad": 0.009560218391877129,
+      "amplitude_spread": 0.01180905569344759,
+      "cross_sections_fitted": 400,
+      "time_steps": 4339,
+      "elapsed_seconds": 322.98495937499683
     },
     {
       "case": "channel",
       "wavelength_um": 1.55,
       "grid_um": 0.05,
+      "length_um": 14.0,
       "core_index": 1.9962797317138814,
       "cladding_index": 1.4440236217032607,
-      "effective_index": 1.6483389926487975,
-      "phase_residual_rad": 0.014652266532731772,
-      "amplitude_spread": 0.026926029473543167,
-      "cross_sections_fitted": 80,
-      "time_steps": 1589,
-      "elapsed_seconds": 14.98886549999952
+      "effective_index": 1.6465002527106782,
+      "phase_residual_rad": 0.005216074252382796,
+      "amplitude_spread": 0.007963371463119984,
+      "cross_sections_fitted": 200,
+      "time_steps": 2201,
+      "elapsed_seconds": 30.75225391704589
     },
     {
       "case": "channel",
       "wavelength_um": 1.55,
       "grid_um": 0.04,
+      "length_um": 14.0,
       "core_index": 1.9962797317138814,
       "cladding_index": 1.4440236217032607,
-      "effective_index": 1.6452156776017233,
-      "phase_residual_rad": 0.013990093344215637,
-      "amplitude_spread": 0.02729743905365467,
-      "cross_sections_fitted": 100,
-      "time_steps": 1986,
-      "elapsed_seconds": 30.977220082999338
+      "effective_index": 1.6434065266045466,
+      "phase_residual_rad": 0.004489757407201811,
+      "amplitude_spread": 0.006359554361552,
+      "cross_sections_fitted": 250,
+      "time_steps": 2751,
+      "elapsed_seconds": 62.9456351660192
     },
     {
       "case": "channel",
       "wavelength_um": 1.55,
       "grid_um": 0.025,
+      "length_um": 14.0,
       "core_index": 1.9962797317138814,
       "cladding_index": 1.4440236217032607,
-      "effective_index": 1.6418544458985904,
-      "phase_residual_rad": 0.014214354442131594,
-      "amplitude_spread": 0.027215076610445976,
-      "cross_sections_fitted": 160,
-      "time_steps": 3177,
-      "elapsed_seconds": 125.49992474999999
+      "effective_index": 1.6400968389491792,
+      "phase_residual_rad": 0.0037114395385478005,
+      "amplitude_spread": 0.005586239043623209,
+      "cross_sections_fitted": 400,
+      "time_steps": 4402,
+      "elapsed_seconds": 293.56932249991223
     },
     {
       "case": "channel",
       "wavelength_um": 1.6,
       "grid_um": 0.05,
+      "length_um": 14.0,
       "core_index": 1.9948839972336818,
       "cladding_index": 1.4434190019685604,
-      "effective_index": 1.6338348891201537,
-      "phase_residual_rad": 0.011782760428328487,
-      "amplitude_spread": 0.027317676693201065,
-      "cross_sections_fitted": 80,
-      "time_steps": 1620,
-      "elapsed_seconds": 12.760209875000328
+      "effective_index": 1.6325856489825286,
+      "phase_residual_rad": 0.0026950368210947317,
+      "amplitude_spread": 0.007620560936629772,
+      "cross_sections_fitted": 200,
+      "time_steps": 2232,
+      "elapsed_seconds": 31.31991516693961
     },
     {
       "case": "channel",
       "wavelength_um": 1.6,
       "grid_um": 0.04,
+      "length_um": 14.0,
       "core_index": 1.9948839972336818,
       "cladding_index": 1.4434190019685604,
-      "effective_index": 1.6309499608417162,
-      "phase_residual_rad": 0.011956524799881407,
-      "amplitude_spread": 0.02706407941877842,
-      "cross_sections_fitted": 100,
-      "time_steps": 2025,
-      "elapsed_seconds": 26.83197520900012
+      "effective_index": 1.6297418779782102,
+      "phase_residual_rad": 0.0016220691506916296,
+      "amplitude_spread": 0.005363374017179012,
+      "cross_sections_fitted": 250,
+      "time_steps": 2791,
+      "elapsed_seconds": 63.5225714170374
     },
     {
       "case": "channel",
       "wavelength_um": 1.6,
       "grid_um": 0.025,
+      "length_um": 14.0,
       "core_index": 1.9948839972336818,
       "cladding_index": 1.4434190019685604,
-      "effective_index": 1.6278439279734038,
-      "phase_residual_rad": 0.012316582377955854,
-      "amplitude_spread": 0.02653529867529869,
-      "cross_sections_fitted": 160,
-      "time_steps": 3240,
-      "elapsed_seconds": 125.21321095799976
+      "effective_index": 1.6267006051743842,
+      "phase_residual_rad": 0.002336480372733263,
+      "amplitude_spread": 0.006968569941818714,
+      "cross_sections_fitted": 400,
+      "time_steps": 4465,
+      "elapsed_seconds": 296.01891029207036
+    },
+    {
+      "case": "domain_length",
+      "wavelength_um": 1.5,
+      "grid_um": 0.05,
+      "length_um": 20.0,
+      "core_index": 1.9976787068600748,
+      "cladding_index": 1.4446176596495854,
+      "effective_index": 1.660923060759398,
+      "phase_residual_rad": 0.006427473365648417,
+      "amplitude_spread": 0.008096052333712578,
+      "cross_sections_fitted": 320,
+      "time_steps": 2694,
+      "elapsed_seconds": 52.09493529191241
+    },
+    {
+      "case": "domain_length",
+      "wavelength_um": 1.55,
+      "grid_um": 0.05,
+      "length_um": 20.0,
+      "core_index": 1.9962797317138814,
+      "cladding_index": 1.4440236217032607,
+      "effective_index": 1.6465344377244975,
+      "phase_residual_rad": 0.0034502821318893595,
+      "amplitude_spread": 0.008170653134584427,
+      "cross_sections_fitted": 320,
+      "time_steps": 2726,
+      "elapsed_seconds": 52.14668620808516
+    },
+    {
+      "case": "domain_length",
+      "wavelength_um": 1.6,
+      "grid_um": 0.05,
+      "length_um": 20.0,
+      "core_index": 1.9948839972336818,
+      "cladding_index": 1.4434190019685604,
+      "effective_index": 1.6326147038938343,
+      "phase_residual_rad": 0.007187507325053133,
+      "amplitude_spread": 0.016969267278909683,
+      "cross_sections_fitted": 320,
+      "time_steps": 2757,
+      "elapsed_seconds": 52.74649445794057
+    },
+    {
+      "case": "domain_length",
+      "wavelength_um": 1.5,
+      "grid_um": 0.05,
+      "length_um": 26.0,
+      "core_index": 1.9976787068600748,
+      "cladding_index": 1.4446176596495854,
+      "effective_index": 1.6609245228175553,
+      "phase_residual_rad": 0.006042903437894598,
+      "amplitude_spread": 0.006734772119671106,
+      "cross_sections_fitted": 440,
+      "time_steps": 3219,
+      "elapsed_seconds": 76.49608641606756
+    },
+    {
+      "case": "domain_length",
+      "wavelength_um": 1.55,
+      "grid_um": 0.05,
+      "length_um": 26.0,
+      "core_index": 1.9962797317138814,
+      "cladding_index": 1.4440236217032607,
+      "effective_index": 1.6465259342703014,
+      "phase_residual_rad": 0.007302540668034485,
+      "amplitude_spread": 0.012882338836789131,
+      "cross_sections_fitted": 440,
+      "time_steps": 3251,
+      "elapsed_seconds": 77.20791041606572
+    },
+    {
+      "case": "domain_length",
+      "wavelength_um": 1.6,
+      "grid_um": 0.05,
+      "length_um": 26.0,
+      "core_index": 1.9948839972336818,
+      "cladding_index": 1.4434190019685604,
+      "effective_index": 1.63256464963862,
+      "phase_residual_rad": 0.009613072027231162,
+      "amplitude_spread": 0.012492528185248375,
+      "cross_sections_fitted": 440,
+      "time_steps": 3282,
+      "elapsed_seconds": 77.870071250014
     }
   ]
 }

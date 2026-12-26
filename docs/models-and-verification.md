@@ -4,7 +4,7 @@ All lengths inside the compact models are in µm. Input wavelengths use nm and a
 
 ## Waveguide
 
-For reference wavelength λ₀ = 1.55 µm, effective index n₀ = 1.63973 and group index n_g = 2.0723 from the FDTDX characterization of the 1.0 × 0.4 µm strip (`pdks/sin_demo_v1.strip.characterization.json`, ADR-009). These replaced assumed values of 1.8 and 1.9, which were 9.8 % and 8.3 % off:
+For reference wavelength λ₀ = 1.55 µm, effective index n₀ = 1.63804 and group index n_g = 2.0552 from the FDTDX characterization of the 1.0 × 0.4 µm strip (`pdks/sin_demo_v1.strip.characterization.json`, ADR-009). These replaced assumed values of 1.8 and 1.9, which were 9.9 % and 7.6 % off:
 
 ```text
 n_eff(λ) = n₀ + (n₀ − n_g) (λ − λ₀) / λ₀
@@ -72,12 +72,14 @@ The builder's own extracted port netlist is also compared with compiler intent. 
 
 | Case | Grids (nm) | Observed order | Extrapolated n_eff | Check |
 |---|---|---|---|---|
-| Slab, 0.4 µm, TE, 1550 nm | 50, 40, 25 | 2.04 | 1.744463 | analytic 1.743632; error 8.3 × 10⁻⁴ ≤ 1 × 10⁻³ |
-| Strip, 1500 nm | 50, 40, 25 | 2.04 | 1.653791 | |
-| Strip, 1550 nm | 50, 40, 25 | 2.02 | 1.639734 | |
-| Strip, 1600 nm | 50, 40, 25 | 2.02 | 1.625882 | |
+| Slab, 0.4 µm, TE, 1550 nm | 50, 40, 25 | 2.04 | 1.743729 | analytic 1.743632; error 1.0 × 10⁻⁴ ≤ 1 × 10⁻³ |
+| Strip, 1500 nm | 50, 40, 25 | 2.04 | 1.651727 | |
+| Strip, 1550 nm | 50, 40, 25 | 2.04 | 1.638039 | |
+| Strip, 1600 nm | 50, 40, 25 | 2.04 | 1.624811 | |
 
-The group index 2.0723 is the central difference of the extrapolated values. Worst phase-fit residual is 0.016 rad and worst projection amplitude spread 3.1 %, against criteria of 0.05 rad and 10 %. The slab criterion of 1 × 10⁻³ (0.06 %) sits below the index shift of a 10 nm width change; at 25 nm the slab result is still pre-asymptotic because of interface staircasing, which finer grids would reduce at higher cost. The twelve FDTD runs took 499 s on one laptop CPU. These are simulations of the nominal cross-section, not measurements: sidewall angle, roughness and process variation are absent.
+The group index 2.0552 is the central difference of the extrapolated values; the slab's is 1.5 × 10⁻⁴ below the analytic one, against a criterion of 1 × 10⁻³. Worst phase-fit residual is 0.010 rad and worst projection amplitude spread 1.4 %, against criteria of 0.05 rad and 10 %. Cells cut by the core's boundary carry its exact fill fraction, so there is no interface staircasing.
+
+The guide simulated is 14 µm long. At 7 and 10 µm, source radiation left in the detector shifted the slab index by up to 9.5 × 10⁻⁴ or its group index by 1.06 × 10⁻³; the length was chosen on the analytic slab alone. Repeating the strip at 20 and 26 µm moves its index by 3 × 10⁻⁵ and its group index by 6 × 10⁻⁴. These are simulations of the nominal cross-section, not measurements: sidewall angle, roughness and process variation are absent.
 
 ## Evidence interpretation
 

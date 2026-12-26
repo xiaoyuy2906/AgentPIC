@@ -166,7 +166,7 @@ export const CAPABILITIES: Capability[] = [
       'engine code reaches FDTDX only through time stepping, never its tidy3d-backed mode features',
     ],
     limitation:
-      'Lithium niobate ribs with sloped sidewalls use a local FDE solver. The FDTDX command for the SiN strip and tests/test_characterization.py cannot run at present, because a helper they import is missing from backends/fdtd.py; only its stored evidence is checked. No roughness.',
+      'The SiN strip is characterized by FDTDX with exact cell fill fractions; lithium niobate and tantalate ribs with sloped sidewalls use a local FDE solver checked against it. No bends and no roughness.',
   },
   {
     domain: 'physics',

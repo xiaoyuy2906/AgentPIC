@@ -138,6 +138,7 @@
     "perturbation_relative_error": 0.01,
     "voltage_length_relative_change": 0.01,
     "line_constants_relative_change": 0.002,
+    "metal_loss_change_db_per_cm": 0.05,
     "grid_changes": {
       "effective_index": 0.001,
       "group_index": 0.005
@@ -150,9 +151,9 @@
   },
   "fdtdx": {
     "cross_section": "sin_demo_v1 strip",
-    "fdtdx": 1.63973,
+    "fdtdx": 1.63804,
     "fde": 1.6377753621323408,
-    "difference": -0.001954637867659148
+    "difference": -0.00026463786765917874
   },
   "grids": [
     {

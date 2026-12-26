@@ -101,15 +101,13 @@ pnpm --silent agentpic mcp                            # 启动 MCP 服务
 
 完整清单见[英文版 README](README.md#capabilities)，它由代码自动生成。
 
-**已知问题：** `backends/fdtd.py` 缺少一个辅助函数，所以 `pnpm run characterize` 和 `tests/test_characterization.py` 目前无法运行，CI 也因此失败。
-
 ## 开发
 
 ```sh
 pnpm run generate        # 重新生成设计文件、JSON Schema、Python 模型和能力表
 pnpm run typecheck && pnpm run format:check && pnpm test
 uv run ruff check src tests && uv run ruff format --check src tests
-uv run pytest -q --ignore=tests/test_characterization.py   # 见上方已知问题
+uv run pytest -q
 ```
 
 阅读代码请从 [docs/structure.md](docs/structure.md) 开始；架构决策见 [docs/architecture.md](docs/architecture.md)，计划见 [docs/roadmap.md](docs/roadmap.md)（均为英文）。本项目采用 MIT 许可证，各依赖保留各自的许可证。

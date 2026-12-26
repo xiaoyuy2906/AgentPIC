@@ -80,8 +80,8 @@
       "cladding_material": "silicon_dioxide",
       "mode": {
         "reference_wavelength_um": 1.55,
-        "effective_index": 1.63973,
-        "group_index": 2.0723,
+        "effective_index": 1.63804,
+        "group_index": 2.0552,
         "loss_db_per_cm": 0,
         "source": {
           "kind": "characterization",
