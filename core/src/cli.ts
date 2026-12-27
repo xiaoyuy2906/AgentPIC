@@ -1,6 +1,7 @@
 import { PhysicsRuntime } from './physics/runtime.js';
 import { readFile } from 'node:fs/promises';
 import { compile, validateIR } from './compiler.js';
+import { compileLineGoal, compileLineCandidates } from './line-goal.js';
 import { flattenCircuit } from './hierarchy.js';
 import { capabilityReport, missingCapabilities } from './capabilities.js';
 import { Runtime } from './runtime.js';
@@ -38,6 +39,14 @@ try {
       print(result);
       if (result.status === 'failed') process.exitCode = 1;
     }
+  } else if (command === 'line-goal') {
+    print(compileLineGoal(JSON.parse(await readFile(args[1], 'utf8'))));
+  } else if (command === 'line-candidates') {
+    // The goal is a file; candidates arrive on standard input, one batch per search round.
+    const goal = JSON.parse(await readFile(args[1], 'utf8'));
+    let text = '';
+    for await (const chunk of process.stdin) text += chunk;
+    print(compileLineCandidates(goal, JSON.parse(text)));
   } else if (command === 'verify') {
     const result = await runtime.verifyRun(args[1]);
     print(result);
@@ -57,7 +66,7 @@ try {
     );
   } else {
     console.error(
-      'Usage: agentpic physics GOAL; compile|flatten|validate|simulate|design FILE; verify RUN_ID; serve; mcp; capabilities [--missing]; schema [--runs-dir DIR]',
+      'Usage: agentpic physics GOAL; compile|flatten|validate|simulate|design FILE; line-goal|line-candidates GOAL; verify RUN_ID; serve; mcp; capabilities [--missing]; schema [--runs-dir DIR]',
     );
     process.exitCode = command === '--help' ? 0 : 2;
   }

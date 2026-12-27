@@ -191,6 +191,12 @@
         "ElectromagneticResult": {
           "$ref": "#/$defs/ElectromagneticResult"
         },
+        "LineGoal": {
+          "$ref": "#/$defs/LineGoal"
+        },
+        "LineCandidate": {
+          "$ref": "#/$defs/LineCandidate"
+        },
         "ReferenceFile": {
           "$ref": "#/$defs/ReferenceFile"
         },
@@ -279,6 +285,8 @@
         "CircuitSimulation",
         "ElectromagneticRequest",
         "ElectromagneticResult",
+        "LineGoal",
+        "LineCandidate",
         "ReferenceFile",
         "ReferencePath",
         "ReferenceDevice",
@@ -3969,6 +3977,128 @@
         "backend",
         "model_artifact",
         "verification_artifact"
+      ],
+      "additionalProperties": false
+    },
+    "LineGoal": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "design": {
+          "$ref": "#/$defs/DesignSpec"
+        },
+        "signal_width_um": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "gap_um": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "length_um": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "minimum_metal_to_guide_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "minimum_bandwidth_ghz": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maximum_line_loss_db": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maximum_reflection_db": {
+          "type": "number",
+          "exclusiveMaximum": 0
+        },
+        "source_ohm": {
+          "default": 50,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "load_ohm": {
+          "default": 50,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_evaluations": {
+          "default": 60,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "name",
+        "design",
+        "signal_width_um",
+        "gap_um",
+        "length_um",
+        "minimum_metal_to_guide_um",
+        "minimum_bandwidth_ghz",
+        "maximum_line_loss_db",
+        "maximum_reflection_db"
+      ],
+      "additionalProperties": false
+    },
+    "LineCandidate": {
+      "type": "object",
+      "properties": {
+        "signal_width_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gap_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "signal_width_um",
+        "gap_um"
       ],
       "additionalProperties": false
     },

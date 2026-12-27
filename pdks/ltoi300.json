@@ -257,6 +257,38 @@
           "evidence": "pdks/ltoi300.cpw_22_6.modulation.json"
         }
       }
+    },
+    "cpw_15_5p85": {
+      "cross_section": "rwg2500",
+      "layer": "m1",
+      "material": "gold",
+      "signal_width_um": 15,
+      "ground_width_um": 50,
+      "gap_um": 5.85,
+      "height_um": 0.12,
+      "thickness_um": 0.8,
+      "upper_cladding_um": 2.0,
+      "lower_cladding_um": 7.0,
+      "substrate_permittivity": 11.7,
+      "geometry_source": {
+        "kind": "assumption",
+        "reference": "AgentPIC search result (goals/ltoi_100_gbaud.json): lowest half-wave voltage for 73 GHz between 50 ohm ends with reflection below -15 dB and at most 0.6 dB of line loss. The foundry states that this first metal touches the slab but not its thickness or metal: 0.8 µm of gold is an assumption, as in the published lithium tantalate modulator arXiv:2604.14836",
+        "calibrated": false,
+        "evidence": null
+      },
+      "modulation": {
+        "reference_wavelength_um": 1.55,
+        "single_arm_vpi_length_v_cm": 6.34,
+        "microwave_index": 1.9821,
+        "impedance_ohm": 51.87,
+        "metal_loss_db_per_cm": 0.4209,
+        "source": {
+          "kind": "characterization",
+          "reference": "Quasi-static finite elements and meow 0.16.0 FDE modes with a first-order Pockels overlap, from the PDK geometry and materials. A simulation, not a measurement.",
+          "calibrated": false,
+          "evidence": "pdks/ltoi300.cpw_15_5p85.modulation.json"
+        }
+      }
     }
   },
   "components": {

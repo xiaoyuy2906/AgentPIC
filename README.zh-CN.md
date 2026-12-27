@@ -4,22 +4,46 @@
 
 [![CI](https://github.com/xiaoyuy2906/AgentPIC/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyuy2906/AgentPIC/actions/workflows/ci.yml)
 
-面向 AI 智能体的光子芯片设计工具（EDA）。通过命令行、HTTP 或 MCP 提交一份设计文件，即可得到编译后的网表、SAX 仿真结果、GDSFactory 生成的真实 GDS 版图，以及一份验证报告。报告中每项检查都明确标为 `pass`（通过）、`fail`（失败）或 `not_run`（未执行）。
+**开源的光子器件智能体工具链，以 TypeScript 和 Zod 为核心。** 告诉 AI 你想要什么，AI 写出有严格格式的设计，AgentPIC 负责编译、仿真、画版图和检查。目标是通用：支持各种光子器件，而不只是某一类。
 
-**TypeScript 核心**负责数据格式、编译、流程和验证，**Python 后端**负责运行 SAX、GDSFactory 和 KLayout。不需要图形界面，也不需要付费求解器。
+- **Zod 优先。** 设计、工艺文件和搜索方案都由同一套 Zod 格式检查，再经过编译。通不过的方案绝不进入仿真。JSON Schema 和 Python 模型也由它自动生成。
+- **开源，本地运行。** 采用 MIT 许可证。仿真、版图和检查都在你自己的电脑上完成，不需要付费求解器、API 密钥或图形界面。
+- **器件就是数据。** 引擎不认识任何具体器件，并有测试强制检查。用已支持的基本元件组成新器件时，不需要修改引擎。
+- **检查结果明确。** 每项检查都标为 `pass`（通过）、`fail`（失败）或 `not_run`（未执行），每个工艺数值都注明来源。
+
+```
+需求 → AI 智能体 → JSON 设计 → Zod → 编译 → 仿真 + GDS → 独立检查
+```
+
+TypeScript 核心负责格式、编译、流程和验证，Python 后端运行 SAX、GDSFactory 和 KLayout。智能体可通过 MCP、HTTP 或命令行接入。
+
+### 目前进展
+
+通用是目标，现在还没有完全做到。目前支持四种基本元件：耦合器、波导、移相器和电光调制段，可以组成干涉仪、环形谐振器、滤波器和调制器。接下来是带真实损耗的耦合器、光纤耦合器、交叉波导和三维场仿真。项目还没有流片或实测。
+
+与 [Flexcompute 的智能体框架](https://github.com/flexcompute/autophotonicdesign)对比（2026 年 12 月查看）：
+
+| | AgentPIC | autophotonicdesign |
+|---|---|---|
+| 设计格式 | JSON，经 Zod 检查并编译 | 由智能体直接修改的 Python 脚本 |
+| 场求解器 | 本地运行 | Tidy3D，付费云服务 |
+| 框架许可证 | MIT | MIT |
+| 自动搜索 | 仅调制器电极 | 弯曲、分束器、锥形过渡、交叉、光栅耦合器等 |
+| 三维器件仿真 | 尚未接入设计流程 | 有，使用云端 GPU |
 
 ## 电光调制器
 
 ![推挽式马赫-曾德尔调制器版图](docs/images/mzm-layout.png)
 
-四个推挽式马赫-曾德尔调制器，两个采用 400 nm x 切薄膜铌酸锂（LN），两个采用 300 nm x 切薄膜钽酸锂（LT），工艺参数来自公开的 [Luxtelligence 工艺](https://github.com/Luxtelligence/lxt_pdk_gf)。每个器件依次为：2×2 耦合器、地-信号-地（GSG）共面传输线（两个间隙中各有一条光波导，两端有探针焊盘）、第二个耦合器。调制器直接用电压驱动。
+五个推挽式马赫-曾德尔调制器，两个采用 400 nm x 切薄膜铌酸锂（LN），三个采用 300 nm x 切薄膜钽酸锂（LT），工艺参数来自公开的 [Luxtelligence 工艺](https://github.com/Luxtelligence/lxt_pdk_gf)。每个器件依次为：2×2 耦合器、地-信号-地（GSG）共面传输线（两个间隙中各有一条光波导，两端有探针焊盘）、第二个耦合器。调制器直接用电压驱动。
 
 | 设计 | 信号线宽 / 间隙，长度 | Vπ | 带宽（两端 50 Ω） | 波导损耗 |
 |---|---|---|---|---|
-| `designs/mzm.json` | 铌酸锂，15 / 4 µm，10 mm | 2.79 V | 25 GHz | 0.22 dB |
-| `designs/mzm_low_voltage.json` | 铌酸锂，10 / 3 µm，15 mm | 1.63 V | 14 GHz | 0.32 dB |
-| `designs/mzm_ltoi.json` | 钽酸锂，22 / 6 µm，10 mm | 3.27 V | 58 GHz | 0.50 dB |
-| `designs/mzm_ltoi_fast.json` | 钽酸锂，22 / 6 µm，5 mm | 6.53 V | 137 GHz | 0.27 dB |
+| `designs/mzm.json` | 铌酸锂，15 / 4 µm，10 mm | 2.79 V | 24 GHz | 0.22 dB |
+| `designs/mzm_low_voltage.json` | 铌酸锂，10 / 3 µm，15 mm | 1.63 V | 12 GHz | 0.32 dB |
+| `designs/mzm_ltoi.json` | 钽酸锂，22 / 6 µm，10 mm | 3.27 V | 56 GHz | 0.50 dB |
+| `designs/mzm_ltoi_100g.json` | 钽酸锂，15 / 5.85 µm，8.5 mm | 3.73 V | **73 GHz** | 0.58 dB |
+| `designs/mzm_ltoi_fast.json` | 钽酸锂，22 / 6 µm，5 mm | 6.53 V | 135 GHz | 0.27 dB |
 
 ```sh
 pnpm --silent agentpic design designs/mzm.json     # 在 runs/ 中生成 GDS、SVG 预览、光谱和验证报告
@@ -37,10 +61,16 @@ VπL 由有限元电场与有限差分光模式的重叠积分得到，使用完
 - 钽酸锂：代工厂没有公开金属种类和厚度，这里假设为 0.8 µm 厚的金；光损耗和带宽都与此有关。
 - 带宽已计入版图中的焊盘和过渡段，以及 50 Ω 信号源和负载；没有计入介质损耗、辐射损耗和探针，所以仍偏乐观，100 GHz 以上属于外推。
 
-![四个调制器的仿真电光频率响应](docs/images/mzm-frequency-response.png)
+`mzm_ltoi_100g` 由自动搜索得到：目标文件写明带宽、反射和损耗要求，每个方案必须先通过格式检查和编译才能仿真，最优方案还要通过与其他电极相同的精度验收才能写入工艺文件：
 
-- 电路仿真使用恒定电压和理想耦合器。
-- 四个版图都通过了代工厂的 KLayout DRC 规则（0 处违规），但这不等于代工厂签核。规则文件需向代工厂申请，运行方法：`uv run python scripts/drc.py <规则文件.lydrc> runs/<run>/design.gds`。
+```sh
+uv run --group em python -m agentpic.optimize_line goals/ltoi_100_gbaud.json
+```
+
+![五个调制器的仿真电光频率响应](docs/images/mzm-frequency-response.png)
+
+- 电路仿真使用恒定电压和理想耦合器，损耗一栏不含耦合器。按代工厂公开的仿真数据，钽酸锂的 2×2 耦合器每个约损失 0.45 dB，因此整个器件要再加约 0.9 dB。
+- 五个版图都通过了代工厂的 KLayout DRC 规则（0 处违规），但这不等于代工厂签核。规则文件需向代工厂申请，运行方法：`uv run python scripts/drc.py <规则文件.lydrc> runs/<run>/design.gds`。
 
 完整数据、参数扫描和局限见 [docs/eom-designs.md](docs/eom-designs.md)（英文）。
 
@@ -77,7 +107,7 @@ pnpm --silent agentpic mcp                            # 启动 MCP 服务
 | `waveguide_chain` | 波导链：自动布线 |
 | `coupler` | 单个耦合器：只仿真，不生成版图 |
 | `mzm`、`mzm_low_voltage` | 电压驱动的铌酸锂调制器，含电极和焊盘 |
-| `mzm_ltoi`、`mzm_ltoi_fast` | 同样结构的钽酸锂调制器 |
+| `mzm_ltoi`、`mzm_ltoi_100g`、`mzm_ltoi_fast` | 同样结构的钽酸锂调制器 |
 
 一份设计主要包括：
 
@@ -103,7 +133,7 @@ pnpm --silent agentpic mcp                            # 启动 MCP 服务
 | 状态 | 内容 |
 |---|---|
 | ✅ 已实现 | 电路编译、S 参数仿真、自动布线、版图与电路核对、相位调节、HTTP / MCP / 命令行 |
-| 🟡 部分实现 | 电光调制（仅恒定电压）、截面模式仿真、设计规则检查、元件摆放 |
+| 🟡 部分实现 | 电光调制（含频率响应和电极搜索；电路仿真仅支持恒定电压）、截面模式仿真、设计规则检查、元件摆放 |
 | ❌ 未实现 | 时域仿真、热调模型、耦合器电磁仿真、弯曲损耗、逆向设计、良率分析、实测验证、代工厂 PDK |
 
 完整清单见[英文版 README](README.md#capabilities)，它由代码自动生成。

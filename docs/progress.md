@@ -4,6 +4,10 @@
 
 `core/src/capabilities.ts` now holds 27 capabilities: 16 implemented, 2 partial and 9 missing, each with the tests that prove it and its limitation (ADR-010). A test rejects evidence that names no existing test, and the README table is generated from the registry. The registry replaced the hand-written capability object behind `GET /v1/capabilities` and MCP `get_capabilities`; `agentpic capabilities --missing` lists what to build next. Writing it caught one violation of the freeze rule in the registry itself (evidence titles naming a device), which the architecture test reported. `docs/structure.md` gives a reading order for the whole code base, and the planar TE plugin moved from `core/src/capabilities/` to `core/src/physics/` so the two meanings of "capabilities" no longer share a name.
 
+## Electrode search loop (2026-12-28)
+
+`agentpic.optimize_line` searches a line's electrodes for a goal file; the core gates every candidate before simulation. It found `mzm_ltoi_100g`: 73 GHz and 3.73 V in 8.5 mm. Its first answer exposed a gap in the model, the direct-current resistance of the metal; with it the other bandwidths are 24, 12, 56 and 135 GHz.
+
 ## Modulator frequency response and probe pads (2026-12-27)
 
 Bandwidth now includes the drawn pads and tapers between 50 Ω ends: 25, 14, 58 and 137 GHz instead of the matched-line 25, 12, 64 and 154 GHz. The work exposed a layout error: on lithium tantalate the ground pads were only 5 µm wide, too narrow to probe, which the foundry runset does not report. They are 100 µm now, and `electrode_probe_pads` checks every line for it.

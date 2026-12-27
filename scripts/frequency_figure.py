@@ -16,6 +16,7 @@ DESIGNS = (
     ("mzm", "LN, 10 mm", "#2a6fb0"),
     ("mzm_low_voltage", "LN, 15 mm", "#7fb0dc"),
     ("mzm_ltoi", "LT, 10 mm", "#b5472f"),
+    ("mzm_ltoi_100g", "LT, 8.5 mm, searched", "#2f8f5b"),
     ("mzm_ltoi_fast", "LT, 5 mm", "#e09a85"),
 )
 
@@ -39,7 +40,7 @@ def main() -> None:
     ax.set_title("Simulated modulators with pads and tapers, 50 Ω source and load", fontsize=11)
     ax.grid(color="#e4e4e4", lw=0.7)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(title="3 dB bandwidth", frameon=False, loc="lower center")
+    ax.legend(title="3 dB bandwidth", frameon=False, loc="lower center", bbox_to_anchor=(0.6, 0))
     figure.savefig(ROOT / "docs/images/mzm-frequency-response.png", bbox_inches="tight")
 
 

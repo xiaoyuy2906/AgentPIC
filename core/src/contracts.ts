@@ -423,6 +423,31 @@ export const PDKComponentSchema = z
     source: SourceSchema,
   })
   .meta({ id: 'PDKComponent' });
+const orderedSpan = () =>
+  z.tuple([positive(), positive()]).refine(([a, b]) => a < b, 'must be ordered');
+/** What a search over the electrodes of one voltage-driven line may change and must reach. */
+export const LineGoalSchema = z
+  .strictObject({
+    name,
+    // The design whose line is replaced; its PDK, guide and pads stay as they are.
+    design: DesignSpecSchema,
+    signal_width_um: orderedSpan(),
+    gap_um: orderedSpan(),
+    length_um: orderedSpan(),
+    minimum_metal_to_guide_um: positive(),
+    minimum_bandwidth_ghz: positive(),
+    // Light lost in the guides and electrodes of the uniform line.
+    maximum_line_loss_db: positive(),
+    // Electrical reflection at the source, from 1 GHz up to the bandwidth.
+    maximum_reflection_db: z.number().negative(),
+    source_ohm: positive().default(50),
+    load_ohm: positive().default(50),
+    max_evaluations: z.number().int().min(1).max(200).default(60),
+  })
+  .meta({ id: 'LineGoal' });
+export const LineCandidateSchema = z
+  .strictObject({ signal_width_um: positive(), gap_um: positive() })
+  .meta({ id: 'LineCandidate' });
 export const PDKSchema = z
   .strictObject({
     schema_version: z.literal('1.0'),
@@ -815,6 +840,8 @@ export const Contracts = {
   CircuitSimulation: CircuitSimulationSchema,
   ElectromagneticRequest: ElectromagneticRequestSchema,
   ElectromagneticResult: ElectromagneticResultSchema,
+  LineGoal: LineGoalSchema,
+  LineCandidate: LineCandidateSchema,
   ReferenceFile: ReferenceFileSchema,
   ReferencePath: ReferencePathSchema,
   ReferenceDevice: ReferenceDeviceSchema,
@@ -830,6 +857,8 @@ export type PhaseControl = z.infer<typeof PhaseControlSchema>;
 export type TuningResult = z.infer<typeof TuningResultSchema>;
 export type ResolvedTuningVariable = z.infer<typeof ResolvedTuningVariableSchema>;
 export type EngineeringIR = z.infer<typeof EngineeringIRSchema>;
+export type LineGoal = z.infer<typeof LineGoalSchema>;
+export type LineCandidate = z.infer<typeof LineCandidateSchema>;
 export type PDK = z.infer<typeof PDKSchema>;
 export type Circuit = z.infer<typeof CircuitSchema>;
 export type CircuitHierarchy = z.infer<typeof CircuitHierarchySchema>;

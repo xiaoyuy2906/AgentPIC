@@ -4,7 +4,8 @@
 
 The electrodes are short quasi-TEM lines joined end to end between a source and a load. Impedance,
 microwave index, conductor loss and phase per volt are solved on cross-sections along the pad
-taper and interpolated in between. The phase collected by light that travels with the wave is
+taper and interpolated in between. Skin-effect and direct-current resistance add as a root sum
+of squares, which bridges the range where the metal is about a skin depth thick. The phase collected by light that travels with the wave is
 integrated over the forward and backward voltage. Not included: dielectric and radiation loss,
 the probe itself, and three-dimensional fields at the pad ends and in the taper.
 """
@@ -33,7 +34,14 @@ LINE_KEYS = (
     "microwave_index",
     "single_arm_vpi_length_v_cm",
     "root_hertz_loss",
+    "dc_resistance_ohm_per_m",
 )
+
+
+def dc_resistance_ohm_per_m(line: dict, resistivity_ohm_m: float) -> float:
+    """Signal conductor in series with the two grounds in parallel."""
+    widths = 1 / line["signal_width_um"] + 1 / (2 * line["ground_width_um"])
+    return resistivity_ohm_m * widths / (line["thickness_um"] * 1e-12)
 
 
 def line_response(
@@ -110,7 +118,11 @@ def solve_station(job: tuple) -> dict:
         pdk["materials"][line["material"]]["resistivity_ohm_m"]["value"],
         1.0,
     )
-    return {k: result[k] for k in LINE_KEYS[:3]} | {"root_hertz_loss": loss}
+    resistivity = pdk["materials"][line["material"]]["resistivity_ohm_m"]["value"]
+    return {k: result[k] for k in LINE_KEYS[:3]} | {
+        "root_hertz_loss": loss,
+        "dc_resistance_ohm_per_m": dc_resistance_ohm_per_m(line, resistivity),
+    }
 
 
 def taper_stations(line: PushPullLine, count: int) -> list[dict]:
@@ -172,16 +184,18 @@ class DrawnLine:
         self.uniform = len(self.lengths) // 2
 
     def at(self, frequency: float, *, only_uniform: bool = False, matched: bool = False, **ends):
-        """Response with the conductor's internal inductance, as in `loaded_line`."""
+        """Response with the resistance and internal inductance of the metal; where it is many
+        skin depths thick this is `loaded_line`."""
         pick = slice(self.uniform, self.uniform + 1) if only_uniform else slice(None)
-        z, n, vpi, loss = (self.values[k][pick] for k in LINE_KEYS)
+        z, n, vpi, loss, steady = (self.values[k][pick] for k in LINE_KEYS)
         omega = 2 * math.pi * frequency
-        resistance = 2 * loss * math.sqrt(frequency) * z
-        raised = np.sqrt(1 + resistance / (omega * z * n / C_M_PER_S))
-        z = z * raised
-        gamma = loss * math.sqrt(frequency) / raised + 1j * omega * n * raised / C_M_PER_S
+        skin = 2 * loss * math.sqrt(frequency) * z
+        resistance = np.hypot(skin, steady)
+        series = resistance + 1j * (omega * z * n / C_M_PER_S + skin**2 / resistance)
+        shunt = 1j * omega * n / (C_M_PER_S * z)
+        z, gamma = np.sqrt(series / shunt), np.sqrt(series * shunt)
         if matched:
-            ends = {"source_ohm": float(z[0]), "load_ohm": float(z[-1])}
+            ends = {"source_ohm": float(z[0].real), "load_ohm": float(z[-1].real)}
         return line_response(
             frequency, self.lengths[pick], z, gamma, 1 / vpi, self.group_index[pick], **ends
         )

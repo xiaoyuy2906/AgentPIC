@@ -490,6 +490,12 @@ export const designs: Record<string, DesignInput> = {
     electrodes: 'cpw_22_6',
     length_um: 5000,
   }),
+  mzm_ltoi_100g: modulator({
+    name: 'mzm_ltoi_100g',
+    pdk: 'ltoi300',
+    electrodes: 'cpw_15_5p85',
+    length_um: 8500,
+  }),
   waveguide_chain: {
     name: 'waveguide_chain',
     circuit: {

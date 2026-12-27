@@ -26,8 +26,8 @@ Vπ and 3 dB electro-optic bandwidth against electrode length, for the uniform l
 
 | Design | Electrodes, length | Vπ | Bandwidth, 50 Ω ends | Insertion loss | Chip length |
 |---|---|---|---|---|---|
-| `designs/mzm.json` | `cpw_15_4`, 10 mm | 2.79 V | 25 GHz | 0.22 dB | 11.2 mm |
-| `designs/mzm_low_voltage.json` | `cpw_10_3`, 15 mm | 1.63 V | 14 GHz | 0.32 dB | 16.2 mm |
+| `designs/mzm.json` | `cpw_15_4`, 10 mm | 2.79 V | 24 GHz | 0.22 dB | 11.2 mm |
+| `designs/mzm_low_voltage.json` | `cpw_10_3`, 15 mm | 1.63 V | 12 GHz | 0.32 dB | 16.2 mm |
 
 Each is a foundry 2×2 MMI, a GSG line with a guide in each gap, probe pads at both ends, and a second MMI. The checked-in voltage is half of Vπ, so the light splits evenly between `out0` and `out1`; at 0 V it leaves at `out1`, at Vπ at `out0`. `modulator()` in `designs/templates.ts` takes other electrodes, lengths and voltages.
 
@@ -92,12 +92,14 @@ The same modulator on Luxtelligence's 300 nm x-cut lithium tantalate stack (`pdk
 | Electrodes | Signal / gap (µm) | Push-pull VπL (V·cm) | Impedance at 50 GHz (Ω) | Microwave / optical group index | Optical metal loss (dB/cm) | Status |
 |---|---|---|---|---|---|---|
 | `cpw_22_6` | 22 / 6 | 3.27 | 48.8 | 2.04 / 2.12 | 0.26 | **Recommended** |
+| `cpw_15_5p85` | 15 / 5.85 | 3.17 | 53.4 | 2.04 / 2.12 | 0.42 | Found by search for 73 GHz |
 | `cpw_16_5p5` | 16 / 5.5 | 2.94 | 51.3 | 2.05 / 2.12 | about 1.4 | Foundry default; refused, metal loss not converged to 0.05 dB/cm |
 
 | Design | Electrodes, length | Vπ | Bandwidth, 50 Ω ends | Insertion loss | Chip length |
 |---|---|---|---|---|---|
-| `designs/mzm_ltoi.json` | `cpw_22_6`, 10 mm | 3.27 V | 58 GHz | 0.50 dB | 11.2 mm |
-| `designs/mzm_ltoi_fast.json` | `cpw_22_6`, 5 mm | 6.53 V | 137 GHz | 0.27 dB | 6.2 mm |
+| `designs/mzm_ltoi.json` | `cpw_22_6`, 10 mm | 3.27 V | 56 GHz | 0.50 dB | 11.2 mm |
+| `designs/mzm_ltoi_100g.json` | `cpw_15_5p85`, 8.5 mm | 3.73 V | 73 GHz | 0.58 dB | 9.7 mm |
+| `designs/mzm_ltoi_fast.json` | `cpw_22_6`, 5 mm | 6.53 V | 135 GHz | 0.27 dB | 6.2 mm |
 
 Against `mzm` on lithium niobate at the same 10 mm, tantalate needs 17 % more voltage for about 2.3 times the bandwidth. The gain comes from velocity matching: the microwave index lies 0.08 below the optical group index instead of 0.35. That follows from the two stacks (thinner film, metal on the slab) as much as from the crystals.
 
@@ -119,7 +121,7 @@ Limits particular to this process:
 
 ## Frequency response
 
-`src/agentpic/frequency_response.py` treats the drawn electrodes as short lines in cascade: pad, taper, uniform line, taper, pad, between a source and a load. Impedance, microwave index, conductor loss and phase per volt are solved on nine cross-sections along the taper. The phase is integrated along the light's path over the forward and the reflected wave.
+`src/agentpic/frequency_response.py` treats the drawn electrodes as short lines in cascade: pad, taper, uniform line, taper, pad, between a source and a load. Impedance, microwave index, conductor loss and phase per volt are solved on nine cross-sections along the taper. Skin-effect and direct-current resistance of the metal add as a root sum of squares; the length tables above leave the latter out. The phase is integrated along the light's path over the forward and the reflected wave.
 
 ![Simulated electro-optic response](images/mzm-frequency-response.png)
 
@@ -127,20 +129,33 @@ Limits particular to this process:
 
 | Design | Uniform line, matched ends | With pads, 50 Ω load | With pads, 45 Ω load | With pads, 40 Ω load | Highest reflection to 67 GHz (50 Ω) |
 |---|---|---|---|---|---|
-| `mzm` | 24.8 | **25.0** | 28.1 | 31.2 | −19.7 dB |
-| `mzm_low_voltage` | 12.0 | **13.6** | 15.6 | 17.9 | −15.8 dB |
-| `mzm_ltoi` | 63.9 | **58.3** | 69.9 | 82.6 | −25.8 dB |
-| `mzm_ltoi_fast` | 154 | **137** | 157 | 179 | −30.0 dB |
+| `mzm` | 23.9 | **24.2** | 27.4 | 30.6 | −15.2 dB |
+| `mzm_low_voltage` | 10.1 | **11.8** | 14.2 | 16.4 | −10.8 dB |
+| `mzm_ltoi` | 61.6 | **55.7** | 67.9 | 80.7 | −16.8 dB |
+| `mzm_ltoi_100g` | 68.8 | **73.4** | 85.9 | 99.8 | −15.2 dB |
+| `mzm_ltoi_fast` | 153 | **135** | 156 | 178 | −21.0 dB |
 
 A lower load flattens the curve by lowering its start: from a 50 Ω source, 45 Ω gives 5 % and 40 Ω gives 11 % less voltage at low frequency, so Vπ seen by the driver rises by as much. Pads and tapers would add 2 to 5 % to the steady phase; the quoted Vπ leaves that out.
 
-Twice the stations, three times the slices or finer meshes move the 50 Ω bandwidths of `mzm` and `mzm_ltoi` by less than 0.1 %. The model reproduces the closed form of a matched line, conserves power without loss, and agrees with direct integration of a standing wave. Left out: dielectric and radiation loss, the probe, and three-dimensional fields where the pads end. Full curves are in `docs/data/<design>.frequency.json`:
+Twice the stations, three times the slices or finer meshes move the 50 Ω bandwidth of `mzm_ltoi_100g` by less than 0.1 %. The model reproduces the closed form of a matched line, conserves power without loss, and agrees with direct integration of a standing wave. Left out: dielectric and radiation loss, the probe, and three-dimensional fields where the pads end. Full curves are in `docs/data/<design>.frequency.json`:
 
     uv run --group em python -m agentpic.frequency_response runs/<run>
 
+## Search for electrodes
+
+`src/agentpic/optimize_line.py` looks for the lowest half-wave voltage that meets a goal file. `goals/ltoi_100_gbaud.json` asks for 73 GHz between 50 Ω ends, reflection below −15 dB and at most 0.6 dB of line loss. 73 GHz is 0.73 of the symbol rate, the ratio used for 50 GBd PAM-4 in [arXiv:2606.00915](https://arxiv.org/abs/2606.00915).
+
+    uv run --group em python -m agentpic.optimize_line goals/ltoi_100_gbaud.json
+
+Each round proposes signal widths and gaps around the best so far. The TypeScript core parses and compiles every candidate; what it rejects is recorded and never simulated. The length is the longest that meets the goal. The winner is solved again on a finer mesh with its drawn pads. It is only a proposal: `cpw_15_5p85` entered the PDK through `characterize_modulator` and all seven of its criteria. The journal is in `docs/data/ltoi_100_gbaud.search.json`.
+
+The first search exploited the evaluation: it chose an 8 µm signal with about 33 Ω of direct-current resistance, which the model ignored, and a 61 Ω impedance, which the goal did not forbid. The resistance is now in the model and the reflection in the goal.
+
+The optimum sits close to the metal, where absorption changes quickly: 0.42 dB/cm at a 5.85 µm gap, 0.26 at 6 µm. It depends on the assumed gold.
+
 ## Foundry design-rule check
 
-All four modulators pass Luxtelligence's KLayout runsets, version 2.0, with no violation (18 rules for lithium niobate, 46 for lithium tantalate) once placed in a die outline. The runsets are available from the foundry on request and are not in this repository:
+All five modulators pass Luxtelligence's KLayout runsets, version 2.0, with no violation (18 rules for lithium niobate, 46 for lithium tantalate) once placed in a die outline. The runsets are available from the foundry on request and are not in this repository:
 
     uv run python scripts/drc.py LT_PRO_ltoi300.lydrc runs/<run>/design.gds
 

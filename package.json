@@ -1,7 +1,7 @@
 {
   "name": "agentpic",
   "version": "0.2.0",
-  "description": "TypeScript engineering core with Python scientific adapters",
+  "description": "Open-source agent toolchain for photonic devices, built on TypeScript and Zod",
   "scripts": {
     "agentpic": "tsx core/src/cli.ts",
     "typecheck": "tsc --noEmit",

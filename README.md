@@ -4,20 +4,46 @@
 
 [![CI](https://github.com/xiaoyuy2906/AgentPIC/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyuy2906/AgentPIC/actions/workflows/ci.yml)
 
-An agent-native photonic circuit EDA. Submit a design file through HTTP, MCP or the CLI and receive the compiled netlist, a SAX simulation, real GDS from GDSFactory, and a verification report in which every check is `pass`, `fail` or an explicit `not_run`. A **TypeScript engineering core** owns contracts, compilation, workflow and verification; **Python scientific backends** run SAX, GDSFactory and KLayout. No GUI or paid solver is required.
+**An open-source agent toolchain for photonic devices, built on TypeScript and Zod.** Tell an AI agent what you need; it writes a typed design, and AgentPIC compiles, simulates, lays out and checks it. The aim is universal: any photonic device, not one special family.
+
+- **Zod first.** Every design, process file and search candidate is parsed by one set of Zod contracts and then compiled. What does not parse or compile is never simulated. JSON Schemas and Python models are generated from the same source.
+- **Open source, local.** MIT licensed. Simulation, layout and checks run on your own computer, with no paid solver, API key or GUI.
+- **Devices are data.** The engine never names a device, and a test enforces it. A new device made from supported primitives needs no engine change.
+- **Checked, not assumed.** Every check reports `pass`, `fail` or an explicit `not_run`, and every process value names its source.
+
+```
+request → agent → JSON design → Zod → compiler → simulation + GDS → independent checks
+```
+
+A TypeScript core owns contracts, compilation, workflow and verification; Python backends run SAX, GDSFactory and KLayout. Agents connect through MCP, HTTP or the CLI.
+
+### Where it stands
+
+Universal is the goal, not yet the state. Four primitives work today (couplers, waveguides, phase shifters, electro-optic lines); they build interferometers, rings, filters and modulators. Next are couplers with real loss, fibre couplers, crossings and 3D field simulation. Nothing has been fabricated or measured yet.
+
+Compared with [Flexcompute's agent framework](https://github.com/flexcompute/autophotonicdesign), as read in December 2026:
+
+| | AgentPIC | autophotonicdesign |
+|---|---|---|
+| Design format | JSON, checked by Zod and compiled | Python script edited by the agent |
+| Field solver | Local | Tidy3D, a paid cloud service |
+| Framework license | MIT | MIT |
+| Automatic search | Modulator electrodes only | Bends, splitters, tapers, crossings, grating couplers and more |
+| 3D device simulation | Not yet in the design loop | Yes, on cloud GPUs |
 
 ## Electro-optic modulators
 
 ![Layout of the push-pull Mach-Zehnder modulator](docs/images/mzm-layout.png)
 
-Four push-pull Mach-Zehnder modulators, two on 400 nm x-cut thin-film lithium niobate (LN) and two on 300 nm lithium tantalate (LT), built from the public [Luxtelligence stacks](https://github.com/Luxtelligence/lxt_pdk_gf). Each has a 2×2 coupler, a ground-signal-ground coplanar line with one guide in each gap, probe pads, and a second coupler. The line is commanded in volts.
+Five push-pull Mach-Zehnder modulators, two on 400 nm x-cut thin-film lithium niobate (LN) and three on 300 nm lithium tantalate (LT), built from the public [Luxtelligence stacks](https://github.com/Luxtelligence/lxt_pdk_gf). Each has a 2×2 coupler, a ground-signal-ground coplanar line with one guide in each gap, probe pads, and a second coupler. The line is commanded in volts.
 
 | Design | Signal / gap, length | Vπ | Bandwidth, 50 Ω ends | Guide loss |
 |---|---|---|---|---|
-| `designs/mzm.json` | LN, 15 / 4 µm, 10 mm | 2.79 V | 25 GHz | 0.22 dB |
-| `designs/mzm_low_voltage.json` | LN, 10 / 3 µm, 15 mm | 1.63 V | 14 GHz | 0.32 dB |
-| `designs/mzm_ltoi.json` | LT, 22 / 6 µm, 10 mm | 3.27 V | 58 GHz | 0.50 dB |
-| `designs/mzm_ltoi_fast.json` | LT, 22 / 6 µm, 5 mm | 6.53 V | 137 GHz | 0.27 dB |
+| `designs/mzm.json` | LN, 15 / 4 µm, 10 mm | 2.79 V | 24 GHz | 0.22 dB |
+| `designs/mzm_low_voltage.json` | LN, 10 / 3 µm, 15 mm | 1.63 V | 12 GHz | 0.32 dB |
+| `designs/mzm_ltoi.json` | LT, 22 / 6 µm, 10 mm | 3.27 V | 56 GHz | 0.50 dB |
+| `designs/mzm_ltoi_100g.json` | LT, 15 / 5.85 µm, 8.5 mm | 3.73 V | **73 GHz** | 0.58 dB |
+| `designs/mzm_ltoi_fast.json` | LT, 22 / 6 µm, 5 mm | 6.53 V | 135 GHz | 0.27 dB |
 
 ```sh
 pnpm --silent agentpic design designs/mzm.json     # GDS, SVG preview, spectrum and verification report in runs/
@@ -29,9 +55,15 @@ The film is x-cut: the crystal's Z axis lies across the guides, along the applie
 
 VπL comes from the full Pockels tensor overlap of a finite-element field and a finite-difference optical mode, with the ridge's 77° sidewalls included. From 60° to 90° Vπ changes by 0.7 %; 10 nm of etch depth changes it by 0.8 %.
 
-![Simulated electro-optic response of the four modulators](docs/images/mzm-frequency-response.png)
+`mzm_ltoi_100g` was found by a search loop. A goal file states the bandwidth, reflection and loss to meet; every candidate must parse and compile before it is simulated, and the winner enters the PDK only through the same acceptance criteria as any other electrode:
 
-These are simulations, not measurements. On lithium niobate expect a fabricated Vπ about 20 % higher, since the foundry's own figure is higher. On lithium tantalate the foundry does not publish its metal, so 0.8 µm of gold is assumed; loss and bandwidth depend on it. Bandwidth includes the drawn pads and tapers between a 50 Ω source and load, but no dielectric or radiation loss and no probe, so it is optimistic; above 100 GHz it is an extrapolation. The optical circuit is simulated at a steady voltage with ideal couplers. All four layouts pass the foundry's KLayout DRC runsets with no violation, which is not a foundry sign-off; the runsets come from the foundry on request, and `uv run python scripts/drc.py <runset.lydrc> runs/<run>/design.gds` runs them. Tables, sweeps and limits are in [docs/eom-designs.md](docs/eom-designs.md).
+```sh
+uv run --group em python -m agentpic.optimize_line goals/ltoi_100_gbaud.json
+```
+
+![Simulated electro-optic response of the five modulators](docs/images/mzm-frequency-response.png)
+
+These are simulations, not measurements. On lithium niobate expect a fabricated Vπ about 20 % higher, since the foundry's own figure is higher. On lithium tantalate the foundry does not publish its metal, so 0.8 µm of gold is assumed; loss and bandwidth depend on it. Bandwidth includes the drawn pads and tapers between a 50 Ω source and load, but no dielectric or radiation loss and no probe, so it is optimistic; above 100 GHz it is an extrapolation. The optical circuit is simulated at a steady voltage with ideal couplers. All five layouts pass the foundry's KLayout DRC runsets with no violation, which is not a foundry sign-off; the runsets come from the foundry on request, and `uv run python scripts/drc.py <runset.lydrc> runs/<run>/design.gds` runs them. Tables, sweeps and limits are in [docs/eom-designs.md](docs/eom-designs.md). The loss column leaves the couplers out: the foundry's published simulation gives about 0.45 dB for each lithium tantalate 2×2 coupler, so a whole device adds about 0.9 dB.
 
 ## The rule
 
@@ -69,7 +101,7 @@ pnpm run acceptance --specification designs/mzi_cascade_target.json --output run
 | `waveguide_chain` | Arbitrary port names and order, an automatically routed S-shaped waveguide |
 | `coupler` | Simulation without any layout plan |
 | `mzm`, `mzm_low_voltage` | Voltage-driven modulators on lithium niobate, with electrodes and pads |
-| `mzm_ltoi`, `mzm_ltoi_fast` | The same modulator on lithium tantalate |
+| `mzm_ltoi`, `mzm_ltoi_100g`, `mzm_ltoi_fast` | The same modulator on lithium tantalate |
 
 A design contains:
 
@@ -128,7 +160,7 @@ A separate physics workflow (`pnpm --silent agentpic physics examples/straight_w
 | design | `semantic_validation` | ✅ implemented | Schema-valid but physically meaningless parameter combinations can still pass. |
 | pdk | `pdk_as_data_with_sources` | ✅ implemented | A demonstration SiN PDK, and 400 nm thin-film LN and 300 nm thin-film LT PDKs assembled from the public Luxtelligence stacks; no foundry-issued PDK. |
 | pdk | `anisotropic_electro_optic_materials` | 🟡 partial | Uniaxial Sellmeier indices, clamped permittivity and Pockels coefficients, rib cross-sections, optic-axis orientation and electrodes are sourced PDK data (x-cut thin-film LN and LT on the public Luxtelligence stacks); used by rib and modulator characterization for one crystal orientation only. |
-| physics | `electro_optic_actuation` | 🟡 partial | Push-pull coplanar lines on x-cut film: steady voltage to phase and electrode absorption in circuits, with pads and tapers in the layout. A separate analysis gives the frequency response with pads, tapers and terminations; the circuit S-matrix itself is steady-state, and dielectric loss, probes and periodic electrodes are not modelled. |
+| physics | `electro_optic_actuation` | 🟡 partial | Push-pull coplanar lines on x-cut film: steady voltage to phase and electrode absorption in circuits, with pads and tapers in the layout. A separate analysis gives the frequency response with pads, tapers and terminations, and a search finds electrodes for a bandwidth, reflection and loss goal; the circuit S-matrix itself is steady-state, and dielectric loss, probes and periodic electrodes are not modelled. |
 | pdk | `foundry_pdk` | ❌ missing | No foundry PDK or rule deck; cspdk and ubcpdk ship only placeholder compact models. |
 | simulation | `s_parameter_circuit_solver` | ✅ implemented | SAX frequency domain only; reciprocal compact models with ideal couplers and, where the PDK states it, uniform propagation loss. |
 | simulation | `independent_network_reference` | ✅ implemented | Shares the compact-model equations with SAX: it checks the solver, not the physics. |

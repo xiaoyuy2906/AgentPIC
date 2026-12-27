@@ -1020,6 +1020,23 @@ class ElectromagneticResult(ContractModel):
     verification_artifact: str
 
 
+type SignalWidthUmItem = Annotated[float, Field(gt=0.0)]
+
+
+type GapUmItem = Annotated[float, Field(gt=0.0)]
+
+
+type LengthUmItem = Annotated[float, Field(gt=0.0)]
+
+
+class LineCandidate(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    signal_width_um: Annotated[float, Field(gt=0.0)]
+    gap_um: Annotated[float, Field(gt=0.0)]
+
+
 class ReferenceFile(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -1474,6 +1491,24 @@ class CircuitSimulation(ContractModel):
     verification: VerificationReport
 
 
+class LineGoal(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    name: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    design: DesignSpec
+    signal_width_um: tuple[SignalWidthUmItem, SignalWidthUmItem]
+    gap_um: tuple[GapUmItem, GapUmItem]
+    length_um: tuple[LengthUmItem, LengthUmItem]
+    minimum_metal_to_guide_um: Annotated[float, Field(gt=0.0)]
+    minimum_bandwidth_ghz: Annotated[float, Field(gt=0.0)]
+    maximum_line_loss_db: Annotated[float, Field(gt=0.0)]
+    maximum_reflection_db: Annotated[float, Field(lt=0.0)]
+    source_ohm: Annotated[float, Field(gt=0.0)] = 50
+    load_ohm: Annotated[float, Field(gt=0.0)] = 50
+    max_evaluations: Annotated[int, Field(ge=1, le=200)] = 60
+
+
 class Contracts(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -1544,6 +1579,8 @@ class Contracts(ContractModel):
         ElectromagneticRequest, Field(alias="ElectromagneticRequest")
     ]
     ElectromagneticResult_1: Annotated[ElectromagneticResult, Field(alias="ElectromagneticResult")]
+    LineGoal_1: Annotated[LineGoal, Field(alias="LineGoal")]
+    LineCandidate_1: Annotated[LineCandidate, Field(alias="LineCandidate")]
     ReferenceFile_1: Annotated[ReferenceFile, Field(alias="ReferenceFile")]
     ReferencePath_1: Annotated[ReferencePath, Field(alias="ReferencePath")]
     ReferenceDevice_1: Annotated[ReferenceDevice, Field(alias="ReferenceDevice")]

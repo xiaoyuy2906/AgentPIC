@@ -1,0 +1,176 @@
+{
+  "name": "mzm_ltoi_100g",
+  "pdk": "ltoi300",
+  "wavelength_nm": 1550,
+  "sweep_span_nm": 40,
+  "sweep_points": 201,
+  "circuit": {
+    "instances": [
+      {
+        "name": "splitter",
+        "kind": "ideal_coupler",
+        "ports": [
+          {
+            "name": "o1"
+          },
+          {
+            "name": "o2"
+          },
+          {
+            "name": "o3"
+          },
+          {
+            "name": "o4"
+          }
+        ],
+        "coupling_ratio": 0.5
+      },
+      {
+        "name": "line",
+        "kind": "electro_optic_line",
+        "ports": [
+          {
+            "name": "o1"
+          },
+          {
+            "name": "o2"
+          },
+          {
+            "name": "o3"
+          },
+          {
+            "name": "o4"
+          },
+          {
+            "name": "e1",
+            "domain": "electrical"
+          },
+          {
+            "name": "e2",
+            "domain": "electrical"
+          }
+        ],
+        "length_um": 8500,
+        "voltage_control": {
+          "voltage_v": 1.864706,
+          "electrodes": "cpw_15_5p85"
+        }
+      },
+      {
+        "name": "combiner",
+        "kind": "ideal_coupler",
+        "ports": [
+          {
+            "name": "o1"
+          },
+          {
+            "name": "o2"
+          },
+          {
+            "name": "o3"
+          },
+          {
+            "name": "o4"
+          }
+        ],
+        "coupling_ratio": 0.5
+      }
+    ],
+    "connections": [
+      {
+        "a": {
+          "instance": "splitter",
+          "port": "o3"
+        },
+        "b": {
+          "instance": "line",
+          "port": "o2"
+        }
+      },
+      {
+        "a": {
+          "instance": "splitter",
+          "port": "o4"
+        },
+        "b": {
+          "instance": "line",
+          "port": "o1"
+        }
+      },
+      {
+        "a": {
+          "instance": "line",
+          "port": "o3"
+        },
+        "b": {
+          "instance": "combiner",
+          "port": "o2"
+        }
+      },
+      {
+        "a": {
+          "instance": "line",
+          "port": "o4"
+        },
+        "b": {
+          "instance": "combiner",
+          "port": "o1"
+        }
+      }
+    ],
+    "ports": {
+      "in0": {
+        "instance": "splitter",
+        "port": "o1"
+      },
+      "in1": {
+        "instance": "splitter",
+        "port": "o2"
+      },
+      "out0": {
+        "instance": "combiner",
+        "port": "o4"
+      },
+      "out1": {
+        "instance": "combiner",
+        "port": "o3"
+      },
+      "signal_in": {
+        "instance": "line",
+        "port": "e1"
+      },
+      "signal_out": {
+        "instance": "line",
+        "port": "e2"
+      }
+    }
+  },
+  "port_order": [
+    "in0",
+    "in1",
+    "out0",
+    "out1"
+  ],
+  "layout": {
+    "placements": {
+      "splitter": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "line": {
+        "anchor": {
+          "instance": "splitter",
+          "port": "o4"
+        },
+        "port": "o1"
+      },
+      "combiner": {
+        "anchor": {
+          "instance": "line",
+          "port": "o4"
+        },
+        "port": "o1"
+      }
+    }
+  }
+}

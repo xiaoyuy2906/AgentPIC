@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/LineCandidate",
+  "$defs": {
+    "LineCandidate": {
+      "type": "object",
+      "properties": {
+        "signal_width_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gap_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "signal_width_um",
+        "gap_um"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
