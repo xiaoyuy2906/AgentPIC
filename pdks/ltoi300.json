@@ -405,6 +405,7 @@
           "port_pitch_um": 3.65,
           "fan_out_um": 150,
           "pad_signal_um": 80,
+          "pad_ground_um": 100,
           "pad_straight_um": 10,
           "pad_taper_um": 300,
           "width_taper_um": 100

@@ -12,7 +12,7 @@ Cross-sections to scale, with simulated light and field: [lithium niobate](image
 | `cpw_15_4` | 15 / 4 | 2.79 | 51.2 | 7 × 10⁻⁵ | **Recommended**: 50 Ω match, highest bandwidth |
 | `cpw_10_3` | 10 / 3 | 2.45 | 52.3 | 9 × 10⁻⁴ | Lowest drive voltage |
 
-Vπ and 3 dB electro-optic bandwidth against electrode length:
+Vπ and 3 dB electro-optic bandwidth against electrode length, for the uniform line ended in its own impedance:
 
 | Length (mm) | `cpw_10_4` | `cpw_15_4` | `cpw_10_3` |
 |---|---|---|---|
@@ -24,16 +24,16 @@ Vπ and 3 dB electro-optic bandwidth against electrode length:
 
 ## Complete modulators
 
-| Design | Electrodes, length | Vπ | Bandwidth estimate | Insertion loss | Chip length |
+| Design | Electrodes, length | Vπ | Bandwidth, 50 Ω ends | Insertion loss | Chip length |
 |---|---|---|---|---|---|
 | `designs/mzm.json` | `cpw_15_4`, 10 mm | 2.79 V | 25 GHz | 0.22 dB | 11.2 mm |
-| `designs/mzm_low_voltage.json` | `cpw_10_3`, 15 mm | 1.63 V | 12 GHz | 0.32 dB | 16.2 mm |
+| `designs/mzm_low_voltage.json` | `cpw_10_3`, 15 mm | 1.63 V | 14 GHz | 0.32 dB | 16.2 mm |
 
 Each is a foundry 2×2 MMI, a GSG line with a guide in each gap, probe pads at both ends, and a second MMI. The checked-in voltage is half of Vπ, so the light splits evenly between `out0` and `out1`; at 0 V it leaves at `out1`, at Vπ at `out0`. `modulator()` in `designs/templates.ts` takes other electrodes, lengths and voltages.
 
     pnpm agentpic design designs/mzm.json
 
-Bandwidth is the cross-section estimate above, not a circuit result: the circuit is simulated at a steady voltage. Insertion loss is guide loss only; the MMIs are ideal here, and the foundry's fit puts each at about 0.1 dB. The arms are equal, so extinction in the simulation is perfect and says nothing about a fabricated device. Modulation under the pads and tapers is left out. The pads taper along a curve, where the foundry's taper is straight.
+Bandwidth comes from the [frequency response](#frequency-response) of the drawn electrodes; the optical circuit is simulated at a steady voltage. Insertion loss is guide loss only; the MMIs are ideal here, and the foundry's fit puts each at about 0.1 dB. The arms are equal, so extinction in the simulation is perfect and says nothing about a fabricated device. Modulation under the pads and tapers is left out. The pads taper along a curve, where the foundry's taper is straight.
 
 ## Agreement with other sources for `cpw_10_4`
 
@@ -94,12 +94,12 @@ The same modulator on Luxtelligence's 300 nm x-cut lithium tantalate stack (`pdk
 | `cpw_22_6` | 22 / 6 | 3.27 | 48.8 | 2.04 / 2.12 | 0.26 | **Recommended** |
 | `cpw_16_5p5` | 16 / 5.5 | 2.94 | 51.3 | 2.05 / 2.12 | about 1.4 | Foundry default; refused, metal loss not converged to 0.05 dB/cm |
 
-| Design | Electrodes, length | Vπ | Bandwidth estimate | Insertion loss | Chip length |
+| Design | Electrodes, length | Vπ | Bandwidth, 50 Ω ends | Insertion loss | Chip length |
 |---|---|---|---|---|---|
-| `designs/mzm_ltoi.json` | `cpw_22_6`, 10 mm | 3.27 V | 64 GHz | 0.50 dB | 11.2 mm |
-| `designs/mzm_ltoi_fast.json` | `cpw_22_6`, 5 mm | 6.53 V | 154 GHz | 0.27 dB | 6.2 mm |
+| `designs/mzm_ltoi.json` | `cpw_22_6`, 10 mm | 3.27 V | 58 GHz | 0.50 dB | 11.2 mm |
+| `designs/mzm_ltoi_fast.json` | `cpw_22_6`, 5 mm | 6.53 V | 137 GHz | 0.27 dB | 6.2 mm |
 
-Against `mzm` on lithium niobate at the same 10 mm, tantalate needs 17 % more voltage for about 2.6 times the bandwidth. The gain comes from velocity matching: the microwave index lies 0.08 below the optical group index instead of 0.35. That follows from the two stacks (thinner film, metal on the slab) as much as from the crystals.
+Against `mzm` on lithium niobate at the same 10 mm, tantalate needs 17 % more voltage for about 2.3 times the bandwidth. The gain comes from velocity matching: the microwave index lies 0.08 below the optical group index instead of 0.35. That follows from the two stacks (thinner film, metal on the slab) as much as from the crystals.
 
 Agreement with other sources:
 
@@ -114,8 +114,29 @@ Limits particular to this process:
 
 - The metal and its thickness are assumed (0.8 µm of gold); the foundry does not publish them. Optical metal loss depends strongly on the gap and on this assumption, and the foundry's model gives 0.2 dB/cm in total for its 5.5 µm gap.
 - r33 = 30.3 pm/V is the clamped value at 633 nm, the same convention as for lithium niobate. The unclamped value measured at 1558 nm, 27.1 pm/V, would raise Vπ by 12 %.
-- Pads are drawn in the first metal; the foundry's own cells use a second one. Absorption under the pads and tapers is left out.
+- The line's own grounds are 50 µm wide; at the pads they widen to 100 µm so that a probe can land. Pads are drawn in the first metal; the foundry's own cells use a second one. Absorption under the pads and tapers is left out.
 - A bandwidth above 100 GHz is an extrapolation of a quasi-static model without dielectric or radiation loss.
+
+## Frequency response
+
+`src/agentpic/frequency_response.py` treats the drawn electrodes as short lines in cascade: pad, taper, uniform line, taper, pad, between a source and a load. Impedance, microwave index, conductor loss and phase per volt are solved on nine cross-sections along the taper. The phase is integrated along the light's path over the forward and the reflected wave.
+
+![Simulated electro-optic response](images/mzm-frequency-response.png)
+
+3 dB bandwidth in GHz, each curve relative to its own low-frequency response:
+
+| Design | Uniform line, matched ends | With pads, 50 Ω load | With pads, 45 Ω load | With pads, 40 Ω load | Highest reflection to 67 GHz (50 Ω) |
+|---|---|---|---|---|---|
+| `mzm` | 24.8 | **25.0** | 28.1 | 31.2 | −19.7 dB |
+| `mzm_low_voltage` | 12.0 | **13.6** | 15.6 | 17.9 | −15.8 dB |
+| `mzm_ltoi` | 63.9 | **58.3** | 69.9 | 82.6 | −25.8 dB |
+| `mzm_ltoi_fast` | 154 | **137** | 157 | 179 | −30.0 dB |
+
+A lower load flattens the curve by lowering its start: from a 50 Ω source, 45 Ω gives 5 % and 40 Ω gives 11 % less voltage at low frequency, so Vπ seen by the driver rises by as much. Pads and tapers would add 2 to 5 % to the steady phase; the quoted Vπ leaves that out.
+
+Twice the stations, three times the slices or finer meshes move the 50 Ω bandwidths of `mzm` and `mzm_ltoi` by less than 0.1 %. The model reproduces the closed form of a matched line, conserves power without loss, and agrees with direct integration of a standing wave. Left out: dielectric and radiation loss, the probe, and three-dimensional fields where the pads end. Full curves are in `docs/data/<design>.frequency.json`:
+
+    uv run --group em python -m agentpic.frequency_response runs/<run>
 
 ## Foundry design-rule check
 

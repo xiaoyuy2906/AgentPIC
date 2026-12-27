@@ -96,9 +96,10 @@ export const CAPABILITIES: Capability[] = [
       'tests/test_electro_optic.py::test_lithium_tantalate_model_reproduces_a_published_modulator',
       'the modulator layout completes and its light follows the voltage',
       'tests/test_line_layout.py::test_damaged_lines_fail_the_geometry_checks',
+      'tests/test_frequency_response.py::test_mismatched_ends_agree_with_direct_integration_of_the_standing_wave',
     ],
     limitation:
-      'Push-pull coplanar lines on x-cut film: steady voltage to phase and electrode absorption in circuits, with pads and tapers in the layout. Microwave index, impedance and an estimated bandwidth exist per cross-section only; circuits have no frequency response, and pads, tapers, dielectric loss and periodic electrodes are not modelled.',
+      'Push-pull coplanar lines on x-cut film: steady voltage to phase and electrode absorption in circuits, with pads and tapers in the layout. A separate analysis gives the frequency response with pads, tapers and terminations; the circuit S-matrix itself is steady-state, and dielectric loss, probes and periodic electrodes are not modelled.',
   },
   {
     domain: 'pdk',

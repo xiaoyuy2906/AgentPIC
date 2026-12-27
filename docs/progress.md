@@ -4,6 +4,10 @@
 
 `core/src/capabilities.ts` now holds 27 capabilities: 16 implemented, 2 partial and 9 missing, each with the tests that prove it and its limitation (ADR-010). A test rejects evidence that names no existing test, and the README table is generated from the registry. The registry replaced the hand-written capability object behind `GET /v1/capabilities` and MCP `get_capabilities`; `agentpic capabilities --missing` lists what to build next. Writing it caught one violation of the freeze rule in the registry itself (evidence titles naming a device), which the architecture test reported. `docs/structure.md` gives a reading order for the whole code base, and the planar TE plugin moved from `core/src/capabilities/` to `core/src/physics/` so the two meanings of "capabilities" no longer share a name.
 
+## Modulator frequency response and probe pads (2026-12-27)
+
+Bandwidth now includes the drawn pads and tapers between 50 Ω ends: 25, 14, 58 and 137 GHz instead of the matched-line 25, 12, 64 and 154 GHz. The work exposed a layout error: on lithium tantalate the ground pads were only 5 µm wide, too narrow to probe, which the foundry runset does not report. They are 100 µm now, and `electrode_probe_pads` checks every line for it.
+
 ## FDTDX strip characterization repaired (2026-12-27)
 
 `backends/fdtd.py` had lost the version its callers were written for, so `tests/test_characterization.py` could not load and CI failed from 2026-12-17. The adapter is rebuilt with exact cell fill fractions for a core with sloped walls, a common frame for guides compared with each other, and a 14 µm guide chosen on the analytic slab. The strip is characterized again: neff 1.63804 and ng 2.0552 replace 1.63973 and 2.0723. The finite-difference mode solver, which had stayed 1.9 × 10⁻³ below FDTDX without explanation, now agrees within 2.7 × 10⁻⁴: the difference was an error of the old FDTDX result.

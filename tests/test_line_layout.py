@@ -41,19 +41,38 @@ def remove_film(layout, top):
     top.shapes(layout.find_layer(*FILM)).clear()
 
 
+def narrow_ground(layout, top):
+    """Trim the grounds beyond 20 µm at the input pad."""
+    import klayout.db as kdb
+
+    index = layout.find_layer(*METAL)
+    metal = kdb.Region(top.shapes(index))
+    metal -= kdb.Region(kdb.Box(0, 81_000, 300_000, 400_000))
+    top.shapes(index).clear()
+    top.shapes(index).insert(metal)
+
+
 @pytest.mark.parametrize(
     ("damage", "expected"),
     [
         (lambda layout, top: None, set()),
-        (shift(METAL), {"electrode_line_geometry"}),
+        (shift(METAL), {"electrode_line_geometry", "electrode_probe_pads"}),
         (shift(CORE), {"electrode_line_geometry"}),
         (remove_film, {"etched_film_coverage"}),
+        (narrow_ground, {"electrode_probe_pads"}),
         (
             insert(METAL, 5_000_000, -20_000, 5_001_000, 20_000),
             {"electrode_line_geometry", "guides_clear_of_electrodes"},
         ),
     ],
-    ids=["intact", "metal_shifted", "guides_shifted", "film_missing", "signal_shorted"],
+    ids=[
+        "intact",
+        "metal_shifted",
+        "guides_shifted",
+        "film_missing",
+        "narrow_pad",
+        "signal_shorted",
+    ],
 )
 def test_damaged_lines_fail_the_geometry_checks(built, damage, expected):
     import klayout.db as kdb

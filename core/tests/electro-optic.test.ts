@@ -71,6 +71,7 @@ test('the modulator layout completes and its light follows the voltage', async (
     'mode_characterization',
     'electrode_line_geometry',
     'electrode_line_terminals',
+    'electrode_probe_pads',
     'guides_clear_of_electrodes',
     'etched_film_coverage',
     'gds_polygon_size',

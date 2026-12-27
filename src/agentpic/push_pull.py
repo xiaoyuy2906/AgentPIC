@@ -39,7 +39,12 @@ class PushPullLine:
         self.pad_start = s["fan_out_um"]
         self.active_start = self.pad_start + s["pad_straight_um"] + s["pad_taper_um"]
         self.length = self.active_length + 2 * self.active_start
-        self.ground_edge = e.signal_width_um / 2 + e.gap_um + e.ground_width_um
+        half = e.signal_width_um / 2 + e.gap_um
+        self.ground_edge = half + e.ground_width_um
+        # A probe needs a wide ground at the pad even where the line's own ground is narrow.
+        self.pad_ground_edge = max(
+            self.ground_edge, half * s["pad_signal_um"] / e.signal_width_um + s["pad_ground_um"]
+        )
 
     def access_centerline(self) -> np.ndarray:
         """Centre of the upper guide from its port to the start of the uniform line."""
@@ -97,7 +102,11 @@ class PushPullLine:
         x, centre = path[:, 0], path[:, 1]
         signal = centre * e.signal_width_um / (2 * self.offset)
         ground = centre * (e.signal_width_um / 2 + e.gap_um) / self.offset
-        outer = np.full_like(x, self.ground_edge)
+        from_end = np.minimum(x, self.length - x)
+        taper = self.settings["pad_taper_um"]
+        turn = np.pi * np.clip((self.active_start - from_end) / taper, 0, 1)
+        widening = self.pad_ground_edge - self.ground_edge
+        outer = self.ground_edge + widening * (1 - np.cos(turn)) / 2
 
         def band(low, high) -> np.ndarray:
             return np.vstack([np.column_stack([x, low]), np.column_stack([x, high])[::-1]])

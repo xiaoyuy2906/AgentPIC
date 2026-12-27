@@ -470,7 +470,7 @@ def verify_lines(ir, metadata, layout, top, core):
     metal.merge()
     s = ir.technology.components["electro_optic_line"].cell.settings
     access = s["fan_out_um"] + s["pad_straight_um"] + s["pad_taper_um"]
-    uniform_error, terminals, radii = 0.0, True, []
+    uniform_error, terminals, radii, uncovered = 0.0, True, [], 0.0
     for instance in lines:
         e = ir.technology.electrodes[instance.voltage_control.electrodes]
         guide = ir.technology.cross_sections[e.cross_section]
@@ -507,6 +507,14 @@ def verify_lines(ir, metadata, layout, top, core):
         guides = box(x0, x1, middle - w, middle + w) + box(x0, x1, -middle - w, -middle + w)
         uniform_error += ((metal & window) ^ conductors).area() * dbu**2
         uniform_error += ((core & window) ^ guides).area() * dbu**2
+        # What a ground-signal-ground probe lands on, at both ends.
+        scale = s["pad_signal_um"] / e.signal_width_um
+        inner, start, run = (half + gap) * scale, s["fan_out_um"], s["pad_straight_um"]
+        for a in (start, length - start - run):
+            pads = box(a, a + run, -half * scale, half * scale)
+            pads += box(a, a + run, inner, inner + s["pad_ground_um"])
+            pads += box(a, a + run, -inner - s["pad_ground_um"], -inner)
+            uncovered += (pads - metal).area() * dbu**2
         # Tightest curvature of a raised-cosine step of height h over length l is π²h/2l².
         pad = middle * s["pad_signal_um"] / e.signal_width_um
         for height, run in (
@@ -538,6 +546,12 @@ def verify_lines(ir, metadata, layout, top, core):
             "electrode_line_terminals",
             terminals,
             "Optical ports and signal pads sit where the cell settings and line length put them.",
+        ),
+        _check(
+            "electrode_probe_pads",
+            uncovered < 0.1,
+            "Signal and ground pads have their full declared width where a probe lands.",
+            missing_metal_um2=float(uncovered),
         ),
         _check(
             "guides_clear_of_electrodes",
