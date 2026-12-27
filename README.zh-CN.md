@@ -31,6 +31,8 @@ TypeScript 核心负责格式、编译、流程和验证，Python 后端运行 S
 | 自动搜索 | 仅调制器电极 | 弯曲、分束器、锥形过渡、交叉、光栅耦合器等 |
 | 三维器件仿真 | 尚未接入设计流程 | 有，使用云端 GPU |
 
+更多项目以及调制器的对比见 [docs/comparison.zh-CN.md](docs/comparison.zh-CN.md)。
+
 ## 电光调制器
 
 ![推挽式马赫-曾德尔调制器版图](docs/images/mzm-layout.png)

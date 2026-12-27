@@ -31,6 +31,8 @@ Compared with [Flexcompute's agent framework](https://github.com/flexcompute/aut
 | Automatic search | Modulator electrodes only | Bends, splitters, tapers, crossings, grating couplers and more |
 | 3D device simulation | Not yet in the design loop | Yes, on cloud GPUs |
 
+More projects and a modulator comparison: [docs/comparison.md](docs/comparison.md).
+
 ## Electro-optic modulators
 
 ![Layout of the push-pull Mach-Zehnder modulator](docs/images/mzm-layout.png)
