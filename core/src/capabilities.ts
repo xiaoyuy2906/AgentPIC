@@ -267,12 +267,14 @@ export const CAPABILITIES: Capability[] = [
     status: 'partial',
     evidence: [
       'a shape goal must be complete and consistent before anything is searched',
+      'a mirrored shape is drawn on both sides and keeps clear of itself',
+      'tests/test_optimize_shape.py::test_a_published_1x2_design_splits_the_light_evenly',
       'shape candidates are resolved to numbers or rejected with reasons',
       'tests/test_optimize_shape.py::test_the_shape_search_improves_on_its_start_and_never_simulates_a_rejected_shape',
       'tests/test_optimize_shape.py::test_fdtdx_passes_a_straight_guide_and_loses_light_at_a_gap',
     ],
     limitation:
-      'Local search over a few widths and positions with 3D FDTDX; scores only an output in line with the input. Results do not enter a PDK or a layout. No adjoint gradients.',
+      'Local search over a few widths and positions with 3D FDTDX; east-facing outputs only, vertical walls, no slab, about 0.02 dB accuracy. Results do not enter a PDK or a layout. No adjoint gradients.',
   },
   {
     domain: 'verification',

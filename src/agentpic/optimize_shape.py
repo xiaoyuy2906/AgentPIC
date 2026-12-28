@@ -4,7 +4,7 @@
 
 The device is data: strips whose widths and positions name parameters. The TypeScript core
 resolves and checks every candidate; what it rejects is recorded and never simulated. SciPy's
-Nelder-Mead proposes the next one. The start and the winner are solved again on a finer grid, and
+COBYQA proposes the next one. The start and the winner are solved again on a finer grid, and
 only that comparison says whether the search improved anything.
 """
 
@@ -21,7 +21,7 @@ from agentpic.optimize_line import core
 
 SEARCH_LAYERS = 6
 FINAL_LAYERS = 8
-REJECTED_DB = 100.0
+REJECTED_FACTOR = 1.5
 FIRST_STEP = 0.05  # of each parameter's range
 
 
@@ -53,42 +53,59 @@ def guide(port, region_um, far_um: float = 100.0) -> list[tuple[float, float]]:
 
 
 class Simulator:
-    """Mean loss of resolved strips; the reference guide is solved once per grid."""
+    """Mean loss of resolved strips; the reference guides are solved once per grid."""
 
     def __init__(self, goal: dict, layers: int):
-        self.goal, self.layers, self.reference = goal, layers, None
+        self.goal, self.layers, self.references = goal, layers, {}
 
-    def field(self, outlines: list) -> np.ndarray:
+    def field(self, outlines: list, port: dict) -> np.ndarray:
         from agentpic.backends.planar_fdtd import output_field
 
         goal = self.goal
         return output_field(
             outlines,
             **goal["stack"],
-            input_width_um=goal["input"]["width_um"],
+            input_width_um=port["width_um"],
+            input_centre_um=port["centre_um"],
             region_um=tuple(goal["region_um"]),
             wavelengths_um=goal["wavelengths_um"],
             layers=self.layers,
-            mirror_y=goal["mirror_y"],
         )["field"]
 
-    def __call__(self, strips: list[dict]) -> dict:
-        from agentpic.backends.planar_fdtd import mode_transmission
+    def reference(self, port: dict) -> np.ndarray:
+        """Field of a bare guide along the port's axis, on the grid of the device."""
+        key = (port["centre_um"], port["width_um"])
+        if key not in self.references:
+            low, high = key[0] - key[1] / 2, key[0] + key[1] / 2
+            self.references[key] = self.field(
+                [[(-100, low), (100, low), (100, high), (-100, high)]], port
+            )
+        return self.references[key]
 
-        goal = self.goal
-        if self.reference is None:
-            low, high = -goal["input"]["width_um"] / 2, goal["input"]["width_um"] / 2
-            self.reference = self.field([[(-100, low), (100, low), (100, high), (-100, high)]])
-        ports = [guide(p, goal["region_um"]) for p in (goal["input"], *goal["outputs"])]
-        found = mode_transmission(self.field([outline(s) for s in strips] + ports), self.reference)
+    def __call__(self, strips: list[dict]) -> dict:
+        from agentpic.backends.planar_fdtd import mode_power, mode_transmission
+
+        goal, source = self.goal, self.goal["input"]
+        launched = mode_power(self.reference(source))
+        ports = [guide(p, goal["region_um"]) for p in (source, *goal["outputs"])]
+        field = self.field([outline(s) for s in strips] + ports, source)
+        shares, amplitude = [], 0.0
+        for port in goal["outputs"]:
+            if not port["target"]:
+                continue
+            reference = self.reference(port)
+            share = mode_transmission(field, reference) * mode_power(reference) / launched
+            shares.append(share)
+            amplitude = amplitude + np.sqrt(port["target"] * share)
+        # Equals the total power when it is split as the targets ask, and less otherwise.
         return {
-            "loss_db": float(-10 * np.log10(np.mean(found))),
-            "transmission": np.round(found, 5).tolist(),
+            "loss_db": float(-10 * np.log10(np.mean(amplitude**2))),
+            "transmission": np.round(shares, 5).tolist(),
         }
 
 
 def search(goal: dict, check, simulate, report=lambda row: None) -> tuple[dict, list[dict]]:
-    """Nelder-Mead from the goal's start. `check` judges one candidate, `simulate` scores it."""
+    """COBYQA (derivative-free trust region) from the goal's start. `check` judges one candidate, `simulate` scores it."""
     from scipy.optimize import minimize
 
     names = list(goal["parameters"])
@@ -106,7 +123,8 @@ def search(goal: dict, check, simulate, report=lambda row: None) -> tuple[dict, 
         checked = check(values)
         if checked["problems"]:
             row = {**values, "rejected": checked["problems"]}
-            seen[key] = REJECTED_DB
+            # Worse than anything simulated, yet close enough to keep the model usable.
+            seen[key] = REJECTED_FACTOR * max(j["loss_db"] for j in journal if "loss_db" in j)
         else:
             if sum("loss_db" in j for j in journal) >= goal["max_evaluations"]:
                 raise Spent
@@ -116,17 +134,19 @@ def search(goal: dict, check, simulate, report=lambda row: None) -> tuple[dict, 
         report(row)
         return seen[key]
 
+    low, high = (np.array([goal["parameters"][k][i] for k in names]) for i in (0, 1))
     start = np.array([goal["start"][k] for k in names])
-    span = np.array([goal["parameters"][k][1] - goal["parameters"][k][0] for k in names])
-    high = np.array([goal["parameters"][k][1] for k in names])
-    step = np.where(start + FIRST_STEP * span > high, -1, 1) * FIRST_STEP * span
-    simplex = np.vstack([start, start + np.diag(step)])
+
+    def scaled(u) -> float:
+        return score(low + np.clip(u, 0, 1) * (high - low))
+
     try:
         minimize(
-            score,
-            start,
-            method="Nelder-Mead",
-            options={"initial_simplex": simplex, "xatol": 2e-3, "fatol": 2e-4, "maxiter": 10**4},
+            scaled,
+            (start - low) / (high - low),
+            method="COBYQA",
+            bounds=[(0, 1)] * len(names),
+            options={"initial_tr_radius": FIRST_STEP, "final_tr_radius": 1e-3, "maxfev": 10**4},
         )
     except Spent:
         pass

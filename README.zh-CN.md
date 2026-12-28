@@ -28,10 +28,10 @@ TypeScript 核心负责格式、编译、流程和验证，Python 后端运行 S
 | 设计格式 | JSON，经 Zod 检查并编译 | 由智能体直接修改的 Python 脚本 |
 | 场求解器 | 本地运行 | Tidy3D，付费云服务 |
 | 框架许可证 | MIT | MIT |
-| 自动搜索 | 调制器电极；输出与输入在同一直线上的平面器件 | 弯曲、分束器、锥形过渡、交叉、光栅耦合器等 |
+| 自动搜索 | 调制器电极；交叉波导等平面形状 | 弯曲、分束器、锥形过渡、交叉、光栅耦合器等 |
 | 三维器件仿真 | 已接入形状搜索，用 FDTDX 在本地运行 | 有，使用云端 GPU |
 
-第一次形状搜索做的是硅交叉波导，与他们公开的设计没有分出胜负：两个求解器对谁更好的结论相反（[docs/shape-search.md](docs/shape-search.md)，英文）。更多项目以及调制器的对比见 [docs/comparison.zh-CN.md](docs/comparison.zh-CN.md)。
+用 FDTDX 在本地仿真他们公开的交叉波导，得到 0.112 dB，他们公布的是 0.111 dB；我们的第一次形状搜索与它打平（[docs/shape-search.md](docs/shape-search.md)，英文）。更多项目以及调制器的对比见 [docs/comparison.zh-CN.md](docs/comparison.zh-CN.md)。
 
 ## 电光调制器
 

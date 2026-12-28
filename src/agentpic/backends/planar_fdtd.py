@@ -74,10 +74,10 @@ def output_field(
     cladding_index: float,
     thickness_um: float,
     input_width_um: float,
+    input_centre_um: float = 0.0,
     region_um: tuple[float, float],
     wavelengths_um: list[float],
     layers: int,
-    mirror_y: bool,
 ) -> dict:
     """Phasors of Ey, Ez, Hy, Hz behind the region. `layers` (even) cells span the core."""
     import fdtdx
@@ -107,8 +107,10 @@ def output_field(
         grid=fdtdx.UniformGrid(spacing=cell * um),
         dtype=jnp.float32,
         courant_factor=0.99,
-        # Ey is even about the middle of the layer, and about y = 0 where the device is.
-        symmetry=(0, -1 if mirror_y else 0, 1),
+        # Ey is even about the middle of the layer. A mirror plane at y = 0 is not used even for
+        # symmetric devices: FDTDX puts a conducting wall there, where Ey is largest, and on a
+        # 55 nm grid that raised a 1x2 device's loss from 0.19 to 0.92 dB.
+        symmetry=(0, 0, 1),
     )
     materials = {
         "cladding": fdtdx.Material(permittivity=cladding_index**2),
@@ -127,9 +129,11 @@ def output_field(
         fill=fill,
     )
     # The source must stay clear of the smoothed cells at the faces of the guide.
+    source_low = math.ceil((input_centre_um - input_width_um / 2) / cell - 1e-6)
+    source_high = math.floor((input_centre_um + input_width_um / 2) / cell + 1e-6)
     source = fdtdx.UniformPlaneSource(
         name="source",
-        partial_grid_shape=(1, 2 * math.floor(input_width_um / cell / 2 + 1e-6), layers),
+        partial_grid_shape=(1, source_high - source_low, layers),
         fixed_E_polarization_vector=(0, 1, 0),
         wave_character=middle,
         temporal_profile=fdtdx.GaussianPulseProfile(spectral_width=spread, center_wave=middle),
@@ -145,7 +149,8 @@ def output_field(
     )
     constraints += [
         layer.place_at_center(volume),
-        source.place_at_center(volume, axes=(1, 2)),
+        source.place_at_center(volume, axes=2),
+        source.set_grid_coordinates(axes=1, sides="-", coordinates=count[1] // 2 + source_low),
         detector.place_at_center(volume, axes=(1, 2)),
         source.set_grid_coordinates(axes=0, sides="-", coordinates=count[0] // 2 - span),
         detector.set_grid_coordinates(axes=0, sides="-", coordinates=count[0] // 2 + span),
@@ -172,7 +177,11 @@ def _overlap(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return (a[:, 0] * b[:, 3].conj() - a[:, 1] * b[:, 2].conj()).sum(axis=(-2, -1))
 
 
+def mode_power(field: np.ndarray) -> np.ndarray:
+    return np.real(_overlap(field, field))
+
+
 def mode_transmission(field: np.ndarray, reference: np.ndarray) -> np.ndarray:
     """Power in the reference's forward mode over the reference's power, per wavelength."""
     amplitude = _overlap(field, reference) + _overlap(reference, field).conj()
-    return np.abs(amplitude / (2 * np.real(_overlap(reference, reference)))) ** 2
+    return np.abs(amplitude / (2 * mode_power(reference))) ** 2

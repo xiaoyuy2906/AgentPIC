@@ -4179,12 +4179,10 @@
             "type": "array",
             "prefixItems": [
               {
-                "type": "number",
-                "exclusiveMinimum": 0
+                "type": "number"
               },
               {
-                "type": "number",
-                "exclusiveMinimum": 0
+                "type": "number"
               }
             ],
             "items": false,
@@ -4199,8 +4197,7 @@
             "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
           },
           "additionalProperties": {
-            "type": "number",
-            "exclusiveMinimum": 0
+            "type": "number"
           }
         },
         "strips": {
@@ -4366,8 +4363,7 @@
         "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
       },
       "additionalProperties": {
-        "type": "number",
-        "exclusiveMinimum": 0
+        "type": "number"
       }
     },
     "ReferenceFile": {

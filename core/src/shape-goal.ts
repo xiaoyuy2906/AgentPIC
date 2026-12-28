@@ -49,6 +49,25 @@ function shapeProblems(goal: ShapeGoal, strips: ResolvedStrip[]): string[] {
   });
   return problems;
 }
+/** Reflected copies of the strips that lie off the axis of a device symmetric in y. */
+const reflections = (strips: ResolvedStrip[]): ResolvedStrip[] =>
+  strips
+    .filter((s) => s.axis === 'x' && s.stations.some((p) => p.centre_um !== 0))
+    .map((s) => ({
+      ...s,
+      stations: s.stations.map((p) => ({ ...p, centre_um: -p.centre_um })),
+    }));
+/** A strip and its reflection either overlap everywhere or keep the minimum feature apart. */
+function reflectionProblems(goal: ShapeGoal, strips: ResolvedStrip[]): string[] {
+  return strips.flatMap((strip, i) => {
+    if (strip.axis !== 'x' || strip.stations.every((p) => p.centre_um === 0)) return [];
+    const gaps = strip.stations.map((p) => 2 * Math.abs(p.centre_um) - p.width_um);
+    const apart = gaps.every((g) => g >= goal.minimum_feature_um - 1e-9);
+    const joined = gaps.every((g) => g <= 0);
+    const oneSide = strip.stations.every((p) => p.centre_um > 0);
+    return (apart && oneSide) || joined ? [] : [`strip ${i}: too close to its own mirror image`];
+  });
+}
 export function compileShapeGoal(input: unknown): ShapeGoal {
   const goal = ShapeGoalSchema.parse(input);
   const known = new Set(Object.keys(goal.parameters));
@@ -59,12 +78,18 @@ export function compileShapeGoal(input: unknown): ShapeGoal {
     if (!used.includes(key)) throw new Error(`Shape parameter ${key} is not used.`);
   if (goal.stack.core_index <= goal.stack.cladding_index)
     throw new Error('The core index must exceed the cladding index.');
-  // The reference field is that of the input guide, so a scored output must look like it.
-  const { side, centre_um, width_um } = goal.input;
-  if (side !== 'west') throw new Error('The input must be on the west side.');
+  if (goal.input.side !== 'west') throw new Error('The input must be on the west side.');
   for (const p of goal.outputs)
-    if (p.target && (p.side !== 'east' || p.centre_um !== centre_um || p.width_um !== width_um))
-      throw new Error('Only an east output in line with the input can be scored so far.');
+    if (p.target && p.side !== 'east') throw new Error('Only east outputs can be scored so far.');
+  if (goal.mirror_y) {
+    if (goal.input.centre_um !== 0) throw new Error('A mirrored device needs a centred input.');
+    const key = (p: ShapeGoal['input'], sign: number) =>
+      [p.side, sign * p.centre_um + 0, p.width_um, p.target].join();
+    const eastWest = goal.outputs.filter((p) => p.side === 'east' || p.side === 'west');
+    const all = new Set(eastWest.map((p) => key(p, 1)));
+    if (eastWest.some((p) => !all.has(key(p, -1))))
+      throw new Error('A mirrored device needs mirrored outputs.');
+  }
   const share = goal.outputs.reduce((sum, p) => sum + (p.target ?? 0), 0);
   if (Math.abs(share - 1) > 1e-6) throw new Error('Output targets must add up to 1.');
   const [start] = checkShapes(goal, [goal.start]);
@@ -91,7 +116,9 @@ function checkShapes(goal: ShapeGoal, candidates: unknown[]): CheckedShape[] {
         problems.push(`${k} is outside the goal's range`);
     const strips = resolve(goal, values);
     problems.push(...shapeProblems(goal, strips));
-    return { candidate: values, problems, strips };
+    if (!goal.mirror_y) return { candidate: values, problems, strips };
+    problems.push(...reflectionProblems(goal, strips));
+    return { candidate: values, problems, strips: [...strips, ...reflections(strips)] };
   });
 }
 export function compileShapeCandidates(goalInput: unknown, candidates: unknown): CheckedShape[] {

@@ -1052,18 +1052,6 @@ type WavelengthsUmItem = Annotated[float, Field(gt=0.0)]
 type RegionUmItem = Annotated[float, Field(gt=0.0)]
 
 
-type ParametersAdditionalProperty1Item = Annotated[float, Field(gt=0.0)]
-
-
-ParametersAdditionalProperty1 = TypeAliasType(
-    "ParametersAdditionalProperty1",
-    tuple[ParametersAdditionalProperty1Item, ParametersAdditionalProperty1Item],
-)
-
-
-StartAdditionalProperty = TypeAliasType("StartAdditionalProperty", Annotated[float, Field(gt=0.0)])
-
-
 type AtUm = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
 
 
@@ -1102,11 +1090,6 @@ class ShapePort(ContractModel):
     centre_um: float = 0
     width_um: Annotated[float, Field(gt=0.0)]
     target: Target1 | None = None
-
-
-ShapeCandidateAdditionalProperty = TypeAliasType(
-    "ShapeCandidateAdditionalProperty", Annotated[float, Field(gt=0.0)]
-)
 
 
 class ReferenceFile(ContractModel):
@@ -1461,8 +1444,8 @@ class ShapeGoal(ContractModel):
     wavelengths_um: Annotated[list[WavelengthsUmItem], Field(max_length=41, min_length=1)]
     region_um: tuple[RegionUmItem, RegionUmItem]
     minimum_feature_um: Annotated[float, Field(gt=0.0)]
-    parameters: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), ParametersAdditionalProperty1]
-    start: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), StartAdditionalProperty]
+    parameters: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), ParametersAdditionalProperty]
+    start: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), float]
     strips: Annotated[list[ShapeStrip], Field(min_length=1)]
     input: ShapePort
     outputs: Annotated[list[ShapePort], Field(min_length=1)]
@@ -1673,9 +1656,7 @@ class Contracts(ContractModel):
     LineGoal_1: Annotated[LineGoal, Field(alias="LineGoal")]
     LineCandidate_1: Annotated[LineCandidate, Field(alias="LineCandidate")]
     ShapeGoal_1: Annotated[ShapeGoal, Field(alias="ShapeGoal")]
-    ShapeCandidate: dict[
-        constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), ShapeCandidateAdditionalProperty
-    ]
+    ShapeCandidate: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), float]
     ReferenceFile_1: Annotated[ReferenceFile, Field(alias="ReferenceFile")]
     ReferencePath_1: Annotated[ReferencePath, Field(alias="ReferencePath")]
     ReferenceDevice_1: Annotated[ReferenceDevice, Field(alias="ReferenceDevice")]

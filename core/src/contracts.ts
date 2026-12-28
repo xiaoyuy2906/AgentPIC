@@ -491,18 +491,21 @@ export const ShapeGoalSchema = z
     // Full extent along x and y, centred on 0.
     region_um: z.tuple([positive(), positive()]),
     minimum_feature_um: positive(),
-    parameters: z.record(name, orderedSpan()),
-    start: z.record(name, positive()),
+    parameters: z.record(
+      name,
+      z.tuple([z.number(), z.number()]).refine(([a, b]) => a < b, 'must be ordered'),
+    ),
+    start: z.record(name, z.number()),
     strips: z.array(ShapeStripSchema).min(1),
     input: ShapePortSchema,
     outputs: z.array(ShapePortSchema).min(1),
-    // The device equals its own mirror image in y.
+    // The device equals its own mirror image in y; strips off the axis are drawn on both sides.
     mirror_y: z.boolean().default(false),
     maximum_loss_db: positive(),
     max_evaluations: z.number().int().min(1).max(500).default(40),
   })
   .meta({ id: 'ShapeGoal' });
-export const ShapeCandidateSchema = z.record(name, positive()).meta({ id: 'ShapeCandidate' });
+export const ShapeCandidateSchema = z.record(name, z.number()).meta({ id: 'ShapeCandidate' });
 export const PDKSchema = z
   .strictObject({
     schema_version: z.literal('1.0'),

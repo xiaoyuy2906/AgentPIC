@@ -78,14 +78,33 @@ def test_fdtdx_passes_a_straight_guide_and_loses_light_at_a_gap():
         "wavelengths_um": [1.53, 1.57],
         "region_um": [1, 1.2],
         "input": {"side": "west", **port},
-        "outputs": [{"side": "east", **port}],
+        "outputs": [{"side": "east", "target": 1, **port}],
         "mirror_y": True,
     }
 
-    def strip(start, stop):
-        stations = [{"at_um": a, "centre_um": 0, "width_um": 0.5} for a in (start, stop)]
+    def strip(start, stop, centre=0):
+        stations = [{"at_um": a, "centre_um": centre, "width_um": 0.5} for a in (start, stop)]
         return {"axis": "x", "mirrored": False, "stations": stations}
 
     simulate = Simulator(goal, 4)
     assert simulate([strip(-0.5, 0.5)])["loss_db"] == pytest.approx(0, abs=1e-3)
     assert simulate([strip(-0.5, 0.2)])["loss_db"] > 0.3
+    # Off the axis every reference is a guide of its own; unlaunched, it must also pass its light.
+    away = {
+        **goal,
+        "region_um": [1, 2],
+        "mirror_y": False,
+        "input": {**goal["input"], "centre_um": 0.4},
+    }
+    away["outputs"] = [{**goal["outputs"][0], "centre_um": 0.4}]
+    assert Simulator(away, 4)([strip(-0.5, 0.5, 0.4)])["loss_db"] == pytest.approx(0, abs=1e-3)
+
+
+def test_a_published_1x2_design_splits_the_light_evenly():
+    pytest.importorskip("fdtdx")
+    goal = core("shape-goal", GOAL.with_name("soi_1x2.json"))
+    [start] = core("shape-candidates", GOAL.with_name("soi_1x2.json"), json.dumps([goal["start"]]))
+    result = Simulator(goal, 4)(start["strips"])
+    upper, lower = (t[0] for t in result["transmission"])
+    # The coarsest grid costs about 0.2 dB; a mirror plane at y = 0 once made this 0.9 dB.
+    assert upper == pytest.approx(lower, rel=0.05) and 0.94 < upper + lower < 1.005
