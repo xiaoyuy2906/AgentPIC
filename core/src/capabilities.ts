@@ -264,9 +264,15 @@ export const CAPABILITIES: Capability[] = [
   {
     domain: 'optimization',
     name: 'geometry_inverse_design',
-    status: 'missing',
-    evidence: [],
-    limitation: 'No geometry optimization or adjoint inverse design.',
+    status: 'partial',
+    evidence: [
+      'a shape goal must be complete and consistent before anything is searched',
+      'shape candidates are resolved to numbers or rejected with reasons',
+      'tests/test_optimize_shape.py::test_the_shape_search_improves_on_its_start_and_never_simulates_a_rejected_shape',
+      'tests/test_optimize_shape.py::test_fdtdx_passes_a_straight_guide_and_loses_light_at_a_gap',
+    ],
+    limitation:
+      'Local search over a few widths and positions with 3D FDTDX; scores only an output in line with the input. Results do not enter a PDK or a layout. No adjoint gradients.',
   },
   {
     domain: 'verification',

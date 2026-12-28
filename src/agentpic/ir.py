@@ -1037,6 +1037,78 @@ class LineCandidate(ContractModel):
     gap_um: Annotated[float, Field(gt=0.0)]
 
 
+class Stack(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    core_index: Annotated[float, Field(gt=0.0)]
+    cladding_index: Annotated[float, Field(gt=0.0)]
+    thickness_um: Annotated[float, Field(gt=0.0)]
+
+
+type WavelengthsUmItem = Annotated[float, Field(gt=0.0)]
+
+
+type RegionUmItem = Annotated[float, Field(gt=0.0)]
+
+
+type ParametersAdditionalProperty1Item = Annotated[float, Field(gt=0.0)]
+
+
+ParametersAdditionalProperty1 = TypeAliasType(
+    "ParametersAdditionalProperty1",
+    tuple[ParametersAdditionalProperty1Item, ParametersAdditionalProperty1Item],
+)
+
+
+StartAdditionalProperty = TypeAliasType("StartAdditionalProperty", Annotated[float, Field(gt=0.0)])
+
+
+type AtUm = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+
+
+type CentreUm = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+
+
+type WidthUm = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+
+
+class Station(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    at_um: float | AtUm
+    centre_um: float | CentreUm = 0
+    width_um: float | WidthUm
+
+
+class ShapeStrip(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    axis: Literal["x", "y"]
+    mirrored: bool = False
+    stations: Annotated[list[Station], Field(min_length=2)]
+
+
+type Target1 = Annotated[float, Field(gt=0.0, le=1.0)]
+
+
+class ShapePort(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    side: Literal["west", "east", "south", "north"]
+    centre_um: float = 0
+    width_um: Annotated[float, Field(gt=0.0)]
+    target: Target1 | None = None
+
+
+ShapeCandidateAdditionalProperty = TypeAliasType(
+    "ShapeCandidateAdditionalProperty", Annotated[float, Field(gt=0.0)]
+)
+
+
 class ReferenceFile(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -1380,6 +1452,25 @@ class Route(ContractModel):
     ] = []
 
 
+class ShapeGoal(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    name: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    stack: Stack
+    wavelengths_um: Annotated[list[WavelengthsUmItem], Field(max_length=41, min_length=1)]
+    region_um: tuple[RegionUmItem, RegionUmItem]
+    minimum_feature_um: Annotated[float, Field(gt=0.0)]
+    parameters: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), ParametersAdditionalProperty1]
+    start: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), StartAdditionalProperty]
+    strips: Annotated[list[ShapeStrip], Field(min_length=1)]
+    input: ShapePort
+    outputs: Annotated[list[ShapePort], Field(min_length=1)]
+    mirror_y: bool = False
+    maximum_loss_db: Annotated[float, Field(gt=0.0)]
+    max_evaluations: Annotated[int, Field(ge=1, le=500)] = 40
+
+
 class Circuit(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -1581,6 +1672,10 @@ class Contracts(ContractModel):
     ElectromagneticResult_1: Annotated[ElectromagneticResult, Field(alias="ElectromagneticResult")]
     LineGoal_1: Annotated[LineGoal, Field(alias="LineGoal")]
     LineCandidate_1: Annotated[LineCandidate, Field(alias="LineCandidate")]
+    ShapeGoal_1: Annotated[ShapeGoal, Field(alias="ShapeGoal")]
+    ShapeCandidate: dict[
+        constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), ShapeCandidateAdditionalProperty
+    ]
     ReferenceFile_1: Annotated[ReferenceFile, Field(alias="ReferenceFile")]
     ReferencePath_1: Annotated[ReferencePath, Field(alias="ReferencePath")]
     ReferenceDevice_1: Annotated[ReferenceDevice, Field(alias="ReferenceDevice")]

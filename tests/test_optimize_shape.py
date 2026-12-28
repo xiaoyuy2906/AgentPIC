@@ -1,0 +1,91 @@
+"""The shape search with a stand-in simulator, and its polygons against known areas."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from agentpic.backends.planar_fdtd import coverage, mode_transmission
+from agentpic.optimize_line import core
+from agentpic.optimize_shape import Simulator, guide, outline, search
+
+GOAL = Path(__file__).parents[1] / "goals/soi_crossing.json"
+
+
+@pytest.fixture(scope="module")
+def goal():
+    return core("shape-goal", GOAL)
+
+
+def test_the_shape_search_improves_on_its_start_and_never_simulates_a_rejected_shape(goal):
+    simulated = []
+
+    def check(values):
+        problems = ["too wide"] if values["w2"] > 1.4 else []
+        return {"problems": problems, "strips": values}
+
+    def simulate(values):
+        simulated.append(values)
+        return {"loss_db": 0.1 + (values["w1"] - 1.1) ** 2 + (values["w2"] - 1.6) ** 2}
+
+    best, journal = search(goal, check, simulate)
+    assert max(v["w2"] for v in simulated) <= 1.4 and any("rejected" in j for j in journal)
+    assert abs(best["w1"] - 1.1) < abs(goal["start"]["w1"] - 1.1)
+    assert best["w2"] > goal["start"]["w2"]
+    assert len(simulated) <= goal["max_evaluations"]
+
+
+def test_the_core_resolves_shapes_and_rejects_before_simulation(goal):
+    good = goal["start"]
+    checked = core("shape-candidates", GOAL, json.dumps([good, good | {"w1": 9}, {"w1": 1}]))
+    assert [bool(c["problems"]) for c in checked] == [False, True, True]
+    assert checked[0]["strips"][0]["stations"][0]["width_um"] == good["w1"]
+
+
+def test_outlines_cover_the_area_they_describe():
+    stations = [{"at_um": a, "centre_um": 0.0, "width_um": w} for a, w in ((0, 1.0), (1, 0.4))]
+    strip = {"axis": "y", "mirrored": True, "stations": stations}
+    points = np.array(outline(strip))
+    assert np.ptp(points[:, 1]) == pytest.approx(2) and np.ptp(points[:, 0]) == pytest.approx(1)
+    cell = 0.05
+    x = (np.arange(60) - 29.5) * cell
+    area = coverage([outline(strip)], x, x, cell).sum() * cell**2
+    # Monotone cubic with zero slope at the mirror plane; the polygon area is the reference.
+    a, b = points.T
+    exact = abs(np.dot(a, np.roll(b, -1)) - np.dot(b, np.roll(a, -1))) / 2
+    assert area == pytest.approx(exact, rel=5e-3)
+    port = {"side": "west", "centre_um": 0.1, "width_um": 0.5}
+    assert guide(port, (6, 6), 50)[:2] == [(-3.0, -0.15), (-50, -0.15)]
+
+
+def test_mode_transmission_keeps_only_the_reference_mode():
+    rng = np.random.default_rng(1)
+    reference = np.zeros((1, 4, 6, 6), complex)
+    reference[0, 0, :3] = reference[0, 3, :3] = rng.random((3, 6)) + 1
+    other = np.zeros_like(reference)
+    other[0, 0, 3:] = other[0, 3, 3:] = 1
+    field = 0.8j * reference + other
+    assert mode_transmission(field, reference) == pytest.approx([0.64])
+
+
+def test_fdtdx_passes_a_straight_guide_and_loses_light_at_a_gap():
+    """The 3D adapter at its coarsest: ports and strips join, and only a real defect costs light."""
+    pytest.importorskip("fdtdx")
+    port = {"centre_um": 0, "width_um": 0.5}
+    goal = {
+        "stack": {"core_index": 3.47, "cladding_index": 1.44, "thickness_um": 0.22},
+        "wavelengths_um": [1.53, 1.57],
+        "region_um": [1, 1.2],
+        "input": {"side": "west", **port},
+        "outputs": [{"side": "east", **port}],
+        "mirror_y": True,
+    }
+
+    def strip(start, stop):
+        stations = [{"at_um": a, "centre_um": 0, "width_um": 0.5} for a in (start, stop)]
+        return {"axis": "x", "mirrored": False, "stations": stations}
+
+    simulate = Simulator(goal, 4)
+    assert simulate([strip(-0.5, 0.5)])["loss_db"] == pytest.approx(0, abs=1e-3)
+    assert simulate([strip(-0.5, 0.2)])["loss_db"] > 0.3

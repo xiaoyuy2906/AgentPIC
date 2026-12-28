@@ -139,6 +139,12 @@ Limits, enforced by `core/tests/architecture.test.ts`:
 
 FDE results become evidence only through the same ladder as ADR-009: analytic references (for an anisotropic slab, the TE mode sees one principal index), convergence over grids, and agreement with FDTDX on the same cross-section within predeclared criteria. meow joins the optional `em` group when the first code that uses it lands.
 
+## ADR-013: Planar shapes are searched as data, with FDTDX in the loop
+
+Accepted 2026-12-28. A `ShapeGoal` describes a planar device as strips whose widths and positions name parameters, with ports, a region, a minimum feature and a loss to reach. The core resolves and checks every candidate (`core/src/shape-goal.ts`); a rejected one is recorded and never simulated. `src/agentpic/backends/planar_fdtd.py` adapts FDTDX within the limits of ADR-011: time stepping, a uniform plane source and phasor detectors. The transmitted fields are projected on those of the bare input guide on the same grid, so no mode solver is needed, and only an output in line with the input and of the same width can be scored. SciPy's Nelder-Mead proposes candidates.
+
+A search result is a proposal. It is solved again on a finer grid next to its start, and a claim against another design also needs an independent solver to agree. Meep may be used for that by hand; it is not a dependency and no AgentPIC code imports it.
+
 ## ADR-012: Modulators are characterized from cross-sections, in the PDK
 
 Accepted 2026-12-26. Electrodes are PDK data: a ground-signal-ground line with its metal, stack heights and the guide centred in each gap. `src/agentpic/characterize_modulator.py` derives a sourced modulation model (VπL, microwave index, impedance, light absorbed by the metal) from them. The applied field is solved quasi-statically by bilinear finite elements in SciPy, which AgentPIC owns because the problem is one linear solve with an exact reference; the optical mode comes from meow's FDE solver (ADR-011); a first-order overlap with the full 3m Pockels tensor joins them. Conductor loss follows Wheeler's incremental-inductance rule.

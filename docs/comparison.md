@@ -12,8 +12,8 @@ Read from the papers and public repositories in December 2026. Corrections are w
 | What the agent writes | JSON design | Python script | Tool calls as JSON messages | SystemVerilog or SPICE |
 | Check before simulation | Zod schema, then compiler | Design-rule check and layout preview | Fabrication limits in the optimizer | Compiler that rejects unsupported constructs |
 | Solver | Local, open tools | Tidy3D, a paid cloud service | Full-wave simulation | Its own engines |
-| Agent improves the design by itself | Modulator electrodes only | **Yes, many device types** | **Yes** | Not its focus |
-| 3D device simulation in the loop | No | **Yes** | **Yes** | Not applicable |
+| Agent improves the design by itself | Modulator electrodes and simple planar shapes | **Yes, many device types** | **Yes** | Not its focus |
+| 3D device simulation in the loop | Yes, local, for planar shapes | **Yes** | **Yes** | Not applicable |
 | Fabricated and measured | No | Not stated for the new designs | **Yes, one device** | Not stated |
 | License | MIT | MIT | Not stated | None found |
 
@@ -38,4 +38,4 @@ Lithium tantalate gives bandwidth and low loss; silicon gives a much shorter dev
 ## What this says about AgentPIC
 
 - **Ahead:** a strict schema and compiler in front of every simulation, no paid service, sourced process values, and acceptance criteria fixed in code.
-- **Behind:** the number of device types, 3D simulation in the design loop, complete systems, and fabricated chips.
+- **Behind:** the number of device types, complete systems, and fabricated chips.

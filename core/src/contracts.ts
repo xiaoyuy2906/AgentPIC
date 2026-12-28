@@ -448,6 +448,61 @@ export const LineGoalSchema = z
 export const LineCandidateSchema = z
   .strictObject({ signal_width_um: positive(), gap_um: positive() })
   .meta({ id: 'LineCandidate' });
+// A length in a shape: a number, or the name of a parameter the search may change.
+const shapeLength = () => z.union([z.number(), name]);
+/** A strip along x or y. Its edges run through the stations by monotone cubic interpolation,
+ * which never overshoots, so limits that hold at the stations hold everywhere between them. */
+export const ShapeStripSchema = z
+  .strictObject({
+    axis: z.enum(['x', 'y']),
+    // Reflect the stations about 0 along the axis; they then start at 0.
+    mirrored: z.boolean().default(false),
+    stations: z
+      .array(
+        z.strictObject({
+          at_um: shapeLength(),
+          centre_um: shapeLength().default(0),
+          width_um: shapeLength(),
+        }),
+      )
+      .min(2),
+  })
+  .meta({ id: 'ShapeStrip' });
+/** A straight guide that runs from the edge of the region outwards. */
+export const ShapePortSchema = z
+  .strictObject({
+    side: z.enum(['west', 'east', 'south', 'north']),
+    centre_um: z.number().default(0),
+    width_um: positive(),
+    // Share of the input power wanted here; ports without one only carry light away.
+    target: z.number().gt(0).max(1).nullable().default(null),
+  })
+  .meta({ id: 'ShapePort' });
+/** A planar device as data: what a 3D shape search may change, and what it must reach. */
+export const ShapeGoalSchema = z
+  .strictObject({
+    name,
+    stack: z.strictObject({
+      core_index: positive(),
+      cladding_index: positive(),
+      thickness_um: positive(),
+    }),
+    wavelengths_um: z.array(positive()).min(1).max(41),
+    // Full extent along x and y, centred on 0.
+    region_um: z.tuple([positive(), positive()]),
+    minimum_feature_um: positive(),
+    parameters: z.record(name, orderedSpan()),
+    start: z.record(name, positive()),
+    strips: z.array(ShapeStripSchema).min(1),
+    input: ShapePortSchema,
+    outputs: z.array(ShapePortSchema).min(1),
+    // The device equals its own mirror image in y.
+    mirror_y: z.boolean().default(false),
+    maximum_loss_db: positive(),
+    max_evaluations: z.number().int().min(1).max(500).default(40),
+  })
+  .meta({ id: 'ShapeGoal' });
+export const ShapeCandidateSchema = z.record(name, positive()).meta({ id: 'ShapeCandidate' });
 export const PDKSchema = z
   .strictObject({
     schema_version: z.literal('1.0'),
@@ -842,6 +897,8 @@ export const Contracts = {
   ElectromagneticResult: ElectromagneticResultSchema,
   LineGoal: LineGoalSchema,
   LineCandidate: LineCandidateSchema,
+  ShapeGoal: ShapeGoalSchema,
+  ShapeCandidate: ShapeCandidateSchema,
   ReferenceFile: ReferenceFileSchema,
   ReferencePath: ReferencePathSchema,
   ReferenceDevice: ReferenceDeviceSchema,
@@ -859,6 +916,8 @@ export type ResolvedTuningVariable = z.infer<typeof ResolvedTuningVariableSchema
 export type EngineeringIR = z.infer<typeof EngineeringIRSchema>;
 export type LineGoal = z.infer<typeof LineGoalSchema>;
 export type LineCandidate = z.infer<typeof LineCandidateSchema>;
+export type ShapeGoal = z.infer<typeof ShapeGoalSchema>;
+export type ShapeCandidate = z.infer<typeof ShapeCandidateSchema>;
 export type PDK = z.infer<typeof PDKSchema>;
 export type Circuit = z.infer<typeof CircuitSchema>;
 export type CircuitHierarchy = z.infer<typeof CircuitHierarchySchema>;

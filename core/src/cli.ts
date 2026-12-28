@@ -2,6 +2,7 @@ import { PhysicsRuntime } from './physics/runtime.js';
 import { readFile } from 'node:fs/promises';
 import { compile, validateIR } from './compiler.js';
 import { compileLineGoal, compileLineCandidates } from './line-goal.js';
+import { compileShapeCandidates, compileShapeGoal } from './shape-goal.js';
 import { flattenCircuit } from './hierarchy.js';
 import { capabilityReport, missingCapabilities } from './capabilities.js';
 import { Runtime } from './runtime.js';
@@ -41,12 +42,15 @@ try {
     }
   } else if (command === 'line-goal') {
     print(compileLineGoal(JSON.parse(await readFile(args[1], 'utf8'))));
-  } else if (command === 'line-candidates') {
+  } else if (command === 'shape-goal') {
+    print(compileShapeGoal(JSON.parse(await readFile(args[1], 'utf8'))));
+  } else if (command === 'line-candidates' || command === 'shape-candidates') {
     // The goal is a file; candidates arrive on standard input, one batch per search round.
     const goal = JSON.parse(await readFile(args[1], 'utf8'));
     let text = '';
     for await (const chunk of process.stdin) text += chunk;
-    print(compileLineCandidates(goal, JSON.parse(text)));
+    const judge = command === 'line-candidates' ? compileLineCandidates : compileShapeCandidates;
+    print(judge(goal, JSON.parse(text)));
   } else if (command === 'verify') {
     const result = await runtime.verifyRun(args[1]);
     print(result);

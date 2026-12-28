@@ -4194,6 +4194,266 @@
         ],
         "additionalProperties": false
       },
+      "ShapeGoal": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "stack": {
+            "type": "object",
+            "properties": {
+              "core_index": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "cladding_index": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "thickness_um": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "core_index",
+              "cladding_index",
+              "thickness_um"
+            ],
+            "additionalProperties": false
+          },
+          "wavelengths_um": {
+            "minItems": 1,
+            "maxItems": 41,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "region_um": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minimum_feature_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "parameters": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "start": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "strips": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShapeStrip"
+            }
+          },
+          "input": {
+            "$ref": "#/components/schemas/ShapePort"
+          },
+          "outputs": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShapePort"
+            }
+          },
+          "mirror_y": {
+            "default": false,
+            "type": "boolean"
+          },
+          "maximum_loss_db": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_evaluations": {
+            "default": 40,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [
+          "name",
+          "stack",
+          "wavelengths_um",
+          "region_um",
+          "minimum_feature_um",
+          "parameters",
+          "start",
+          "strips",
+          "input",
+          "outputs",
+          "maximum_loss_db"
+        ],
+        "additionalProperties": false
+      },
+      "ShapeStrip": {
+        "type": "object",
+        "properties": {
+          "axis": {
+            "type": "string",
+            "enum": [
+              "x",
+              "y"
+            ]
+          },
+          "mirrored": {
+            "default": false,
+            "type": "boolean"
+          },
+          "stations": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at_um": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    }
+                  ]
+                },
+                "centre_um": {
+                  "default": 0,
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    }
+                  ]
+                },
+                "width_um": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "at_um",
+                "width_um"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "axis",
+          "stations"
+        ],
+        "additionalProperties": false
+      },
+      "ShapePort": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "west",
+              "east",
+              "south",
+              "north"
+            ]
+          },
+          "centre_um": {
+            "default": 0,
+            "type": "number"
+          },
+          "width_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "target": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "side",
+          "width_um"
+        ],
+        "additionalProperties": false
+      },
+      "ShapeCandidate": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "additionalProperties": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
       "ReferenceFile": {
         "type": "object",
         "properties": {

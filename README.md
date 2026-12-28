@@ -19,7 +19,7 @@ A TypeScript core owns contracts, compilation, workflow and verification; Python
 
 ### Where it stands
 
-Universal is the goal, not yet the state. Four primitives work today (couplers, waveguides, phase shifters, electro-optic lines); they build interferometers, rings, filters and modulators. Next are couplers with real loss, fibre couplers, crossings and 3D field simulation. Nothing has been fabricated or measured yet.
+Universal is the goal, not yet the state. Four primitives work today (couplers, waveguides, phase shifters, electro-optic lines); they build interferometers, rings, filters and modulators. A separate loop searches planar shapes with local 3D simulation; its results do not feed circuits or layouts yet. Next are couplers with real loss and fibre couplers. Nothing has been fabricated or measured yet.
 
 Compared with [Flexcompute's agent framework](https://github.com/flexcompute/autophotonicdesign), as read in December 2026:
 
@@ -28,10 +28,10 @@ Compared with [Flexcompute's agent framework](https://github.com/flexcompute/aut
 | Design format | JSON, checked by Zod and compiled | Python script edited by the agent |
 | Field solver | Local | Tidy3D, a paid cloud service |
 | Framework license | MIT | MIT |
-| Automatic search | Modulator electrodes only | Bends, splitters, tapers, crossings, grating couplers and more |
-| 3D device simulation | Not yet in the design loop | Yes, on cloud GPUs |
+| Automatic search | Modulator electrodes; planar shapes with one output in line with the input | Bends, splitters, tapers, crossings, grating couplers and more |
+| 3D device simulation | In the shape loop, with FDTDX on your own computer | Yes, on cloud GPUs |
 
-More projects and a modulator comparison: [docs/comparison.md](docs/comparison.md).
+The first shape search, a silicon crossing, ended level with their published design: two solvers disagree on which is better ([docs/shape-search.md](docs/shape-search.md)). More projects and a modulator comparison: [docs/comparison.md](docs/comparison.md).
 
 ## Electro-optic modulators
 
@@ -179,7 +179,7 @@ A separate physics workflow (`pnpm --silent agentpic physics examples/straight_w
 | layout | `design_rule_checks` | 🟡 partial | Demonstration width, spacing and bend-radius rules; no foundry rule deck. |
 | layout | `length_backannotation` | ✅ implemented | Lengths only; bends are not given separate phase or loss. |
 | optimization | `phase_target_tuning` | ✅ implemented | Bounded local search over at most four phases; no global optimality or feasibility proof. |
-| optimization | `geometry_inverse_design` | ❌ missing | No geometry optimization or adjoint inverse design. |
+| optimization | `geometry_inverse_design` | 🟡 partial | Local search over a few widths and positions with 3D FDTDX; scores only an output in line with the input. Results do not enter a PDK or a layout. No adjoint gradients. |
 | verification | `evidence_provenance_and_integrity` | ✅ implemented | Local SHA-256 inventory; not a signed attestation. |
 | verification | `variability_and_yield` | ❌ missing | No automatic process variation, corners, Monte Carlo or yield; one offline sweep of rib angle, etch depth and width is recorded in docs/eom-designs.md. |
 | verification | `measured_reference_comparison` | ❌ missing | No measured reference data in the repository. |

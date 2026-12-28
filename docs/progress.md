@@ -4,6 +4,10 @@
 
 `core/src/capabilities.ts` now holds 27 capabilities: 16 implemented, 2 partial and 9 missing, each with the tests that prove it and its limitation (ADR-010). A test rejects evidence that names no existing test, and the README table is generated from the registry. The registry replaced the hand-written capability object behind `GET /v1/capabilities` and MCP `get_capabilities`; `agentpic capabilities --missing` lists what to build next. Writing it caught one violation of the freeze rule in the registry itself (evidence titles naming a device), which the architecture test reported. `docs/structure.md` gives a reading order for the whole code base, and the planar TE plugin moved from `core/src/capabilities/` to `core/src/physics/` so the two meanings of "capabilities" no longer share a name.
 
+## Shape search with 3D simulation in the loop (2026-12-28)
+
+`agentpic.optimize_shape` searches planar shapes given as data, with a local 3D FDTDX run per candidate behind the core's gate (ADR-013). Its first example, a silicon crossing, is inconclusive against the published design, because FDTDX and Meep rank the two differently; see [shape-search.md](shape-search.md). Next: score outputs away from the input's axis, for splitters.
+
 ## Electrode search loop (2026-12-28)
 
 `agentpic.optimize_line` searches a line's electrodes for a goal file; the core gates every candidate before simulation. It found `mzm_ltoi_100g`: 73 GHz and 3.73 V in 8.5 mm. Its first answer exposed a gap in the model, the direct-current resistance of the metal; with it the other bandwidths are 24, 12, 56 and 135 GHz.
