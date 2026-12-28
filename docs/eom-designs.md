@@ -95,13 +95,29 @@ The same modulator on Luxtelligence's 300 nm x-cut lithium tantalate stack (`pdk
 | `cpw_15_5p85` | 15 / 5.85 | 3.17 | 53.4 | 2.04 / 2.12 | 0.42 | Found by search for 73 GHz |
 | `cpw_16_5p5` | 16 / 5.5 | 2.94 | 51.3 | 2.05 / 2.12 | about 1.4 | Foundry default; refused, metal loss not converged to 0.05 dB/cm |
 
-| Design | Electrodes, length | Vπ | Bandwidth, 50 Ω ends | Insertion loss | Chip length |
+| Design | Electrodes, length | Vπ | Bandwidth, 50 Ω ends | Guide loss / with couplers | Chip length |
 |---|---|---|---|---|---|
-| `designs/mzm_ltoi.json` | `cpw_22_6`, 10 mm | 3.27 V | 56 GHz | 0.50 dB | 11.2 mm |
-| `designs/mzm_ltoi_100g.json` | `cpw_15_5p85`, 8.5 mm | 3.73 V | 73 GHz | 0.58 dB | 9.7 mm |
-| `designs/mzm_ltoi_fast.json` | `cpw_22_6`, 5 mm | 6.53 V | 135 GHz | 0.27 dB | 6.2 mm |
+| `designs/mzm_ltoi.json` | `cpw_22_6`, 10 mm | 3.27 V | 56 GHz | 0.50 / 0.70 dB | 11.2 mm |
+| `designs/mzm_ltoi_100g.json` | `cpw_15_5p85`, 8.5 mm | 3.73 V | 73 GHz | 0.58 / 0.77 dB | 9.7 mm |
+| `designs/mzm_ltoi_fast.json` | `cpw_22_6`, 5 mm | 6.53 V | 135 GHz | 0.27 / 0.47 dB | 6.2 mm |
 
 Against `mzm` on lithium niobate at the same 10 mm, tantalate needs 17 % more voltage for about 2.3 times the bandwidth. The gain comes from velocity matching: the microwave index lies 0.08 below the optical group index instead of 0.35. That follows from the two stacks (thinner film, metal on the slab) as much as from the crystals.
+
+### The 2×2 coupler
+
+The foundry's `mmi2x2_cband`, simulated in 3D with FDTDX (`scripts/coupler_simulation.py`, results in `docs/data/ltoi300_2x2.simulation.json`). Loss of one coupler in dB:
+
+| Multimode length | Grid | 1530 nm | 1550 nm | 1570 nm |
+|---|---|---|---|---|
+| 67.5 µm (foundry cell) | 60 nm | 0.63 | 0.39 | 0.24 |
+|  | 50 nm | 0.64 | 0.41 | 0.25 |
+|  | Foundry's own simulation | 0.70 | 0.45 | 0.27 |
+| **69.5 µm (used here)** | 60 nm | 0.15 | 0.09 | 0.11 |
+|  | 50 nm | 0.16 | 0.10 | 0.10 |
+
+The designs use the 50 nm result; verification refuses it if the PDK, the drawn cell and this file disagree, or if the two grids differ by more than 0.05 dB. At 1550 nm the outputs carry 0.500 and 0.478 of the input. That imbalance alone would limit extinction to about 33 dB; a fabricated device will be worse.
+
+One refractive index stands for the film at every wavelength and direction, the outputs are taken in quadrature, and reflection is not simulated. No second solver has checked this cell; the agreement with the foundry's simulation at 67.5 µm is the only outside comparison. The longer cell has not been fabricated, and an error of a micrometre in the best length would cost a few tenths of a dB.
 
 Agreement with other sources:
 

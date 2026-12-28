@@ -35,6 +35,7 @@ def _check(identifier: str, passed: bool, detail: str, **evidence) -> CheckResul
 
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE_KINDS = {"characterization", "measurement", "foundry"}
+SPLITTING_GRID_DB = 0.05  # largest change of loss between the two finest grids
 
 
 def verify_models(ir: EngineeringIR) -> list[CheckResult]:
@@ -100,6 +101,7 @@ def verify_models(ir: EngineeringIR) -> list[CheckResult]:
         except (OSError, ValueError, KeyError, TypeError) as exc:
             problems.append(f"{name}: {exc}")
             records.append({"cross_section": name, "evidence": mode.source.evidence})
+    splittings, disagreements = verify_splitting(ir)
     characterized = sorted(set(characterized) - set(uncharacterized))
     uncharacterized = sorted(set(uncharacterized))
     checks = []
@@ -111,6 +113,17 @@ def verify_models(ir: EngineeringIR) -> list[CheckResult]:
                 "Characterized mode models match evidence that passed its own acceptance criteria.",
                 records=records,
                 problems=problems,
+            )
+        )
+    if splittings:
+        checks.append(
+            _check(
+                "splitting_characterization",
+                not disagreements,
+                "Simulated power splitting is what its evidence states for the drawn cell, and two "
+                "grids agree on it.",
+                records=splittings,
+                problems=disagreements,
             )
         )
     checks.append(
@@ -128,6 +141,38 @@ def verify_models(ir: EngineeringIR) -> list[CheckResult]:
         )
     )
     return checks
+
+
+def verify_splitting(ir: EngineeringIR) -> tuple[list[dict], list[str]]:
+    """Compare each used component's simulated splitting with the evidence behind it."""
+    records, problems = [], []
+    for kind in sorted({instance.kind for instance in ir.netlist.instances}):
+        used = component(ir, kind)
+        if used.splitting is None or used.source.kind != "characterization":
+            continue
+        records.append({"component": kind, "evidence": used.source.evidence})
+        try:
+            path = (ROOT / (used.source.evidence or "")).resolve()
+            if ROOT not in path.parents or not path.is_file():
+                raise ValueError("evidence file missing")
+            evidence = json.loads(path.read_text())
+            runs = [r for r in evidence["runs"] if r["settings"] == used.cell.settings]
+            coarse, fine = sorted(runs, key=lambda r: r["layers"])[-2:]
+            shift = max(abs(a - b) for a, b in zip(coarse["loss_db"], fine["loss_db"], strict=True))
+            records[-1] |= {"loss_db": fine["loss_db"], "grid_shift_db": shift}
+            if evidence["pdk"] != ir.technology.name:
+                problems.append(f"{kind}: evidence belongs to another PDK")
+            if (evidence["wavelength_um"], fine["bar"], fine["cross"]) != (
+                used.splitting.wavelength_um,
+                used.splitting.bar,
+                used.splitting.cross,
+            ):
+                problems.append(f"{kind}: evidence and PDK disagree")
+            if coarse["layers"] == fine["layers"] or shift > SPLITTING_GRID_DB:
+                problems.append(f"{kind}: two grids do not agree on the loss")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            problems.append(f"{kind}: {exc}")
+    return records, problems
 
 
 def verify_modulation(ir: EngineeringIR) -> list[CheckResult]:

@@ -316,7 +316,7 @@
           "name": "o3",
           "domain": "optical",
           "position_um": [
-            92.5,
+            94.5,
             1.825
           ],
           "orientation_deg": 0
@@ -325,7 +325,7 @@
           "name": "o4",
           "domain": "optical",
           "position_um": [
-            92.5,
+            94.5,
             -1.825
           ],
           "orientation_deg": 0
@@ -336,20 +336,37 @@
         "cross_section": "rwg900",
         "settings": {
           "width_mmi": 5.15,
-          "length_mmi": 67.5,
+          "length_mmi": 69.5,
           "width_taper": 1.5,
           "length_taper": 25,
           "gap_mmi": 2.15
         }
       },
       "model": {
-        "name": "ideal_coupler",
-        "version": "ideal_coupler_v1"
+        "name": "sampled_coupler",
+        "version": "sampled_coupler_v1"
+      },
+      "splitting": {
+        "wavelength_um": [
+          1.53,
+          1.55,
+          1.57
+        ],
+        "bar": [
+          0.4782,
+          0.4995,
+          0.5062
+        ],
+        "cross": [
+          0.4864,
+          0.4779,
+          0.4706
+        ]
       },
       "validity": {
         "wavelength_um": [
-          1.5,
-          1.6
+          1.53,
+          1.57
         ],
         "parameters": {
           "coupling_ratio": [
@@ -359,10 +376,10 @@
         }
       },
       "source": {
-        "kind": "assumption",
-        "reference": "Ideal lossless 50:50 coupler. The cell is mmi2x2_cband of Luxtelligence lxt_pdk_gf, MIT, commit d16db6a4882657feb1ce696c16c604ff6cb7ccfa; its loss, reflection and dispersion are left out here.",
+        "kind": "characterization",
+        "reference": "FDTDX 3D simulation (scripts/coupler_simulation.py), not a measurement. The cell is mmi2x2_cband of Luxtelligence lxt_pdk_gf, MIT, commit d16db6a4882657feb1ce696c16c604ff6cb7ccfa, with its multimode section lengthened from 67.5 to 69.5 µm. One index stands for the film at all wavelengths and directions; the outputs are taken in quadrature; reflection is left out.",
         "calibrated": false,
-        "evidence": null
+        "evidence": "docs/data/ltoi300_2x2.simulation.json"
       }
     },
     "waveguide": {

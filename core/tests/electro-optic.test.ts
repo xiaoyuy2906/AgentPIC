@@ -113,8 +113,13 @@ test('a lithium tantalate modulator needs no engine change and pays for light in
   const total = ['out0', 'out1']
     .map((port) => power(sim, port, 'in0', (sim.wavelength_nm.length - 1) / 2))
     .reduce((a, b) => a + b);
-  const line = loadPDK('ltoi300').electrodes.cpw_22_6!.modulation!;
+  const pdk = loadPDK('ltoi300');
+  const line = pdk.electrodes.cpw_22_6!.modulation!;
+  // Each of the two couplers passes the sum of its simulated powers at 1550 nm.
+  const { bar, cross } = pdk.components.ideal_coupler!.splitting!;
+  const couplers = -20 * Math.log10(bar[1]! + cross[1]!);
   // The guide itself loses 0.2 dB/cm over 1 cm and 0.5 dB/cm over the 0.92 mm of access guide.
   const guide = 0.2 + 0.5 * 0.0924;
-  assert.ok(Math.abs(-10 * Math.log10(total) - guide - line.metal_loss_db_per_cm) < 0.002);
+  const loss = -10 * Math.log10(total);
+  assert.ok(Math.abs(loss - couplers - guide - line.metal_loss_db_per_cm) < 0.002);
 });

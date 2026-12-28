@@ -1,0 +1,66 @@
+{
+  "solver": "FDTDX, 3D, through agentpic.backends.planar_fdtd",
+  "pdk": "ltoi300",
+  "stack": {
+    "core_index": 2.1229463697598576,
+    "cladding_index": 1.444,
+    "thickness_um": 0.3,
+    "slab_thickness_um": 0.12,
+    "sidewall_angle_deg": 70
+  },
+  "wavelength_um": [1.53, 1.55, 1.57],
+  "runs": [
+    {
+      "layers": 5,
+      "settings": {
+        "width_mmi": 5.15,
+        "length_mmi": 67.5,
+        "width_taper": 1.5,
+        "length_taper": 25,
+        "gap_mmi": 2.15
+      },
+      "bar": [0.4193, 0.4599, 0.4904],
+      "cross": [0.446, 0.4536, 0.4557],
+      "loss_db": [0.628, 0.393, 0.241]
+    },
+    {
+      "layers": 5,
+      "settings": {
+        "width_mmi": 5.15,
+        "length_mmi": 69.5,
+        "width_taper": 1.5,
+        "length_taper": 25,
+        "gap_mmi": 2.15
+      },
+      "bar": [0.474, 0.4949, 0.5058],
+      "cross": [0.4921, 0.4837, 0.47],
+      "loss_db": [0.15, 0.094, 0.107]
+    },
+    {
+      "layers": 6,
+      "settings": {
+        "width_mmi": 5.15,
+        "length_mmi": 67.5,
+        "width_taper": 1.5,
+        "length_taper": 25,
+        "gap_mmi": 2.15
+      },
+      "bar": [0.4248, 0.4641, 0.4895],
+      "cross": [0.4382, 0.4461, 0.4543],
+      "loss_db": [0.64, 0.408, 0.251]
+    },
+    {
+      "layers": 6,
+      "settings": {
+        "width_mmi": 5.15,
+        "length_mmi": 69.5,
+        "width_taper": 1.5,
+        "length_taper": 25,
+        "gap_mmi": 2.15
+      },
+      "bar": [0.4782, 0.4995, 0.5062],
+      "cross": [0.4864, 0.4779, 0.4706],
+      "loss_db": [0.157, 0.1, 0.102]
+    }
+  ]
+}

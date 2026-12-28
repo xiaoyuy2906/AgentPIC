@@ -31,7 +31,7 @@ Both columns are simulations. The materials, wavelengths and targets differ, so 
 | Electrode length | 8.5 mm | **1.5 mm** |
 | Impedance | 51.9 Ω | 48.9 Ω |
 | Layout rules | Luxtelligence KLayout deck, 0 violations | SiEPIC EBeam KLayout deck, 0 violations |
-| Scope | One modulator with ideal couplers | **A whole transmitter with splitters and grating couplers** |
+| Scope | One modulator, couplers simulated in 3D | **A whole transmitter with splitters and grating couplers** |
 
 Lithium tantalate gives bandwidth and low loss; silicon gives a much shorter device and a lower voltage-length product. The tantalate figures leave out dielectric loss and probes and assume the electrode metal, see [eom-designs.md](eom-designs.md).
 

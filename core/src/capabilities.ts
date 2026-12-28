@@ -36,8 +36,7 @@ export const CAPABILITIES: Capability[] = [
       'checked-in design files equal their generators and compile without engine changes',
       'cascades of up to four stages simulate without new engine code',
     ],
-    limitation:
-      'Four primitive kinds: ideal coupler, waveguide, phase shifter and electro-optic line.',
+    limitation: 'Four primitive kinds: coupler, waveguide, phase shifter and electro-optic line.',
   },
   {
     domain: 'design',
@@ -120,7 +119,7 @@ export const CAPABILITIES: Capability[] = [
       'tests/test_pdk.py::test_simulation_uses_the_pdk_mode_model',
     ],
     limitation:
-      'SAX frequency domain only; reciprocal compact models with ideal couplers and, where the PDK states it, uniform propagation loss.',
+      'SAX frequency domain only; reciprocal compact models; couplers are ideal unless the PDK states simulated powers, and propagation loss is uniform.',
   },
   {
     domain: 'simulation',
@@ -173,9 +172,13 @@ export const CAPABILITIES: Capability[] = [
   {
     domain: 'physics',
     name: 'device_level_em_characterization',
-    status: 'missing',
-    evidence: [],
-    limitation: 'MMI couplers use ideal prescribed ratios; no FDTDX S-parameters of fixed cells.',
+    status: 'partial',
+    evidence: [
+      'tests/test_pdk.py::test_simulated_splitting_must_match_its_evidence',
+      'tests/test_pdk.py::test_a_sampled_coupler_carries_its_simulated_loss_through_the_circuit',
+    ],
+    limitation:
+      'Only the lithium tantalate 2x2 coupler: FDTDX powers at three wavelengths on two grids, without phase or reflection. Other couplers use ideal prescribed ratios.',
   },
   {
     domain: 'physics',

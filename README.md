@@ -65,7 +65,7 @@ uv run --group em python -m agentpic.optimize_line goals/ltoi_100_gbaud.json
 
 ![Simulated electro-optic response of the five modulators](docs/images/mzm-frequency-response.png)
 
-These are simulations, not measurements. On lithium niobate expect a fabricated Vπ about 20 % higher, since the foundry's own figure is higher. On lithium tantalate the foundry does not publish its metal, so 0.8 µm of gold is assumed; loss and bandwidth depend on it. Bandwidth includes the drawn pads and tapers between a 50 Ω source and load, but no dielectric or radiation loss and no probe, so it is optimistic; above 100 GHz it is an extrapolation. The optical circuit is simulated at a steady voltage with ideal couplers. All five layouts pass the foundry's KLayout DRC runsets with no violation, which is not a foundry sign-off; the runsets come from the foundry on request, and `uv run python scripts/drc.py <runset.lydrc> runs/<run>/design.gds` runs them. Tables, sweeps and limits are in [docs/eom-designs.md](docs/eom-designs.md). The loss column leaves the couplers out: the foundry's published simulation gives about 0.45 dB for each lithium tantalate 2×2 coupler, so a whole device adds about 0.9 dB.
+These are simulations, not measurements. On lithium niobate expect a fabricated Vπ about 20 % higher, since the foundry's own figure is higher. On lithium tantalate the foundry does not publish its metal, so 0.8 µm of gold is assumed; loss and bandwidth depend on it. Bandwidth includes the drawn pads and tapers between a 50 Ω source and load, but no dielectric or radiation loss and no probe, so it is optimistic; above 100 GHz it is an extrapolation. The optical circuit is simulated at a steady voltage; the lithium niobate couplers are ideal. All five layouts pass the foundry's KLayout DRC runsets with no violation, which is not a foundry sign-off; the runsets come from the foundry on request, and `uv run python scripts/drc.py <runset.lydrc> runs/<run>/design.gds` runs them. Tables, sweeps and limits are in [docs/eom-designs.md](docs/eom-designs.md). The loss column leaves the couplers out. The lithium tantalate 2×2 coupler was simulated in 3D with FDTDX: lengthening the foundry's cell from 67.5 to 69.5 µm cuts its simulated loss at 1550 nm from 0.41 to 0.10 dB, and the three tantalate designs use the longer cell. With both couplers they lose 0.70, 0.77 and 0.47 dB (`mzm_ltoi`, `_100g`, `_fast`).
 
 ## The rule
 
@@ -157,20 +157,20 @@ A separate physics workflow (`pnpm --silent agentpic physics examples/straight_w
 | Domain | Capability | Status | Limitation |
 |---|---|---|---|
 | contracts | `typed_shared_contracts` | ✅ implemented | Pre-1.0 contract; version 3.0 artifacts are not migrated from earlier versions. |
-| design | `designs_are_data` | ✅ implemented | Four primitive kinds: ideal coupler, waveguide, phase shifter and electro-optic line. |
+| design | `designs_are_data` | ✅ implemented | Four primitive kinds: coupler, waveguide, phase shifter and electro-optic line. |
 | design | `hierarchical_netlists` | ✅ implemented | At most 32 levels and 10000 expanded primitives. |
 | design | `semantic_validation` | ✅ implemented | Schema-valid but physically meaningless parameter combinations can still pass. |
 | pdk | `pdk_as_data_with_sources` | ✅ implemented | A demonstration SiN PDK, and 400 nm thin-film LN and 300 nm thin-film LT PDKs assembled from the public Luxtelligence stacks; no foundry-issued PDK. |
 | pdk | `anisotropic_electro_optic_materials` | 🟡 partial | Uniaxial Sellmeier indices, clamped permittivity and Pockels coefficients, rib cross-sections, optic-axis orientation and electrodes are sourced PDK data (x-cut thin-film LN and LT on the public Luxtelligence stacks); used by rib and modulator characterization for one crystal orientation only. |
 | physics | `electro_optic_actuation` | 🟡 partial | Push-pull coplanar lines on x-cut film: steady voltage to phase and electrode absorption in circuits, with pads and tapers in the layout. A separate analysis gives the frequency response with pads, tapers and terminations, and a search finds electrodes for a bandwidth, reflection and loss goal; the circuit S-matrix itself is steady-state, and dielectric loss, probes and periodic electrodes are not modelled. |
 | pdk | `foundry_pdk` | ❌ missing | No foundry PDK or rule deck; cspdk and ubcpdk ship only placeholder compact models. |
-| simulation | `s_parameter_circuit_solver` | ✅ implemented | SAX frequency domain only; reciprocal compact models with ideal couplers and, where the PDK states it, uniform propagation loss. |
+| simulation | `s_parameter_circuit_solver` | ✅ implemented | SAX frequency domain only; reciprocal compact models; couplers are ideal unless the PDK states simulated powers, and propagation loss is uniform. |
 | simulation | `independent_network_reference` | ✅ implemented | Shares the compact-model equations with SAX: it checks the solver, not the physics. |
 | simulation | `spectral_sampling_and_resonances` | ✅ implemented | Resonance measurement finds peaks only, at half of the peak power. |
 | simulation | `loss_bend_and_dispersion_models` | ❌ missing | Only a uniform propagation loss stated by the PDK; no bend loss, and bends carry straight-guide phase; linear dispersion. |
 | simulation | `time_domain_circuit` | ❌ missing | No transient or modulated-signal circuit simulation. |
 | physics | `cross_section_mode_characterization` | 🟡 partial | The SiN strip is characterized by FDTDX with exact cell fill fractions; lithium niobate and tantalate ribs with sloped sidewalls use a local FDE solver checked against it. No bends and no roughness. |
-| physics | `device_level_em_characterization` | ❌ missing | MMI couplers use ideal prescribed ratios; no FDTDX S-parameters of fixed cells. |
+| physics | `device_level_em_characterization` | 🟡 partial | Only the lithium tantalate 2x2 coupler: FDTDX powers at three wavelengths on two grids, without phase or reflection. Other couplers use ideal prescribed ratios. |
 | physics | `planar_mode_experiment_loop` | ✅ implemented | Symmetric planar TE slab only. |
 | physics | `electrothermal_actuation` | ❌ missing | Optical phase is commanded directly; no voltage, power or temperature-to-phase model. |
 | layout | `placement` | 🟡 partial | Placement is declared (absolute or port-anchored); no automatic placer. |

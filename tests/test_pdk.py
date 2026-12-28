@@ -10,7 +10,8 @@ import pytest
 from agentpic.backends.circuit import simulate
 from agentpic.backends.layout import build_layout
 from agentpic.circuit_reference import circuit_reference
-from agentpic.ir import PDK, EngineeringIR, Splitting
+from agentpic.ir import PDK, EngineeringIR, PDKComponent, Splitting
+from agentpic.verification import verify_splitting
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -69,3 +70,19 @@ def test_a_sampled_coupler_carries_its_simulated_loss_through_the_circuit(compil
     found = np.array(result["s_real"]) + 1j * np.array(result["s_imag"])
     reference = circuit_reference(ir, np.array(result["wavelength_nm"]))
     assert found == pytest.approx(reference, abs=1e-10)
+
+
+def test_simulated_splitting_must_match_its_evidence(compiled):
+    ir = compiled.model_copy(deep=True)
+    tantalate = json.loads((ROOT / "pdks/ltoi300.json").read_text())
+    ir.technology.name = tantalate["name"]
+    ir.technology.components["ideal_coupler"] = PDKComponent.model_validate_json(
+        json.dumps(tantalate["components"]["ideal_coupler"]), strict=True
+    )
+    records, problems = verify_splitting(ir)
+    assert len(records) == 1 and not problems
+    ir.technology.components["ideal_coupler"].splitting.bar[0] += 0.01
+    assert verify_splitting(ir)[1]
+    ir.technology.components["ideal_coupler"].splitting.bar[0] -= 0.01
+    ir.technology.components["ideal_coupler"].cell.settings["length_mmi"] = 68
+    assert verify_splitting(ir)[1]

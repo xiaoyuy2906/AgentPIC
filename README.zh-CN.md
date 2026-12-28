@@ -71,7 +71,8 @@ uv run --group em python -m agentpic.optimize_line goals/ltoi_100_gbaud.json
 
 ![五个调制器的仿真电光频率响应](docs/images/mzm-frequency-response.png)
 
-- 电路仿真使用恒定电压和理想耦合器，损耗一栏不含耦合器。按代工厂公开的仿真数据，钽酸锂的 2×2 耦合器每个约损失 0.45 dB，因此整个器件要再加约 0.9 dB。
+- 电路仿真使用恒定电压；铌酸锂的耦合器仍是理想模型。损耗一栏不含耦合器。
+- 钽酸锂的 2×2 耦合器已用 FDTDX 做三维仿真：把代工厂单元从 67.5 µm 加长到 69.5 µm，1550 nm 处的仿真损耗从 0.41 dB 降到 0.10 dB，三个钽酸锂设计都已改用加长版。计入两个耦合器后，`mzm_ltoi`、`mzm_ltoi_100g`、`mzm_ltoi_fast` 的总损耗分别为 0.70、0.77、0.47 dB。
 - 五个版图都通过了代工厂的 KLayout DRC 规则（0 处违规），但这不等于代工厂签核。规则文件需向代工厂申请，运行方法：`uv run python scripts/drc.py <规则文件.lydrc> runs/<run>/design.gds`。
 
 完整数据、参数扫描和局限见 [docs/eom-designs.md](docs/eom-designs.md)（英文）。
