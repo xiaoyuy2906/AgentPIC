@@ -10,7 +10,7 @@ test('a shape goal must be complete and consistent before anything is searched',
   assert.equal(compileShapeGoal(goal).strips.length, 2);
   for (const [change, message] of [
     [{ parameters: { ...goal.parameters, spare: [1, 2] } }, /spare is not used/],
-    [{ parameters: { w1: [0.3, 2] } }, /Unknown shape parameter w2/],
+    [{ parameters: { w0: [0.3, 2] } }, /Unknown shape parameter w1/],
     [{ outputs: [{ side: 'east', width_um: 0.5, target: 0.4 }] }, /add up to 1/],
     [{ outputs: [{ side: 'north', width_um: 0.5, target: 1 }] }, /Only east outputs/],
     [{ start: { ...goal.start, w1: 2.9 } }, /Start: w1 is outside/],
@@ -34,8 +34,12 @@ test('a mirrored shape is drawn on both sides and keeps clear of itself', async 
   assert.throws(() => compileShapeGoal(lone), /mirrored outputs/);
 });
 test('shape candidates are resolved to numbers or rejected with reasons', () => {
-  const good = { w1: 1.4, w2: 1.2, w3: 1, w4: 0.7 };
-  const wide = { ...goal, region_um: [6, 1.3], start: { w1: 1, w2: 1, w3: 1, w4: 0.7 } };
+  const good = { ...goal.start, w1: 1.4 };
+  const wide = {
+    ...goal,
+    region_um: [6, 1.3],
+    start: { w0: 1, w1: 1, w2: 1, w3: 1, w4: 0.8, w5: 0.7 },
+  };
   const [ok, missing, extra, range, text] = compileShapeCandidates(goal, [
     good,
     { w2: 1 },

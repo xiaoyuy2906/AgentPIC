@@ -1,107 +1,53 @@
 {
   "name": "soi_crossing",
-  "stack": {
-    "core_index": 3.47,
-    "cladding_index": 1.44,
-    "thickness_um": 0.22
-  },
+  "stack": { "core_index": 3.47, "cladding_index": 1.44, "thickness_um": 0.22 },
   "wavelengths_um": [1.5, 1.51, 1.52, 1.53, 1.54, 1.55, 1.56, 1.57, 1.58, 1.59, 1.6],
   "region_um": [6, 6],
   "minimum_feature_um": 0.15,
   "parameters": {
+    "w0": [0.3, 2.4],
     "w1": [0.3, 2.4],
     "w2": [0.3, 2.4],
     "w3": [0.3, 2.4],
-    "w4": [0.3, 2.4]
+    "w4": [0.3, 2.4],
+    "w5": [0.3, 2.4]
   },
-  "start": {
-    "w1": 1.3,
-    "w2": 1.3,
-    "w3": 1.295,
-    "w4": 1.068
-  },
+  "start": { "w0": 0.3, "w1": 1.3584, "w2": 1.3063, "w3": 1.2255, "w4": 1.204, "w5": 0.8603 },
   "strips": [
     {
       "axis": "x",
       "mirrored": true,
       "stations": [
-        {
-          "at_um": 0,
-          "width_um": "w1"
-        },
-        {
-          "at_um": 0.8,
-          "width_um": "w1"
-        },
-        {
-          "at_um": 1.3,
-          "width_um": "w2"
-        },
-        {
-          "at_um": 1.8,
-          "width_um": "w3"
-        },
-        {
-          "at_um": 2.4,
-          "width_um": "w4"
-        },
-        {
-          "at_um": 3,
-          "width_um": 0.5
-        }
+        { "at_um": 0, "width_um": "w0" },
+        { "at_um": 0.8, "width_um": "w1" },
+        { "at_um": 1.3, "width_um": "w2" },
+        { "at_um": 1.8, "width_um": "w3" },
+        { "at_um": 2.2, "width_um": "w4" },
+        { "at_um": 2.6, "width_um": "w5" },
+        { "at_um": 3, "width_um": 0.5 }
       ]
     },
     {
       "axis": "y",
       "mirrored": true,
       "stations": [
-        {
-          "at_um": 0,
-          "width_um": "w1"
-        },
-        {
-          "at_um": 0.8,
-          "width_um": "w1"
-        },
-        {
-          "at_um": 1.3,
-          "width_um": "w2"
-        },
-        {
-          "at_um": 1.8,
-          "width_um": "w3"
-        },
-        {
-          "at_um": 2.4,
-          "width_um": "w4"
-        },
-        {
-          "at_um": 3,
-          "width_um": 0.5
-        }
+        { "at_um": 0, "width_um": "w0" },
+        { "at_um": 0.8, "width_um": "w1" },
+        { "at_um": 1.3, "width_um": "w2" },
+        { "at_um": 1.8, "width_um": "w3" },
+        { "at_um": 2.2, "width_um": "w4" },
+        { "at_um": 2.6, "width_um": "w5" },
+        { "at_um": 3, "width_um": 0.5 }
       ]
     }
   ],
-  "input": {
-    "side": "west",
-    "width_um": 0.5
-  },
+  "input": { "side": "west", "width_um": 0.5 },
   "outputs": [
-    {
-      "side": "east",
-      "width_um": 0.5,
-      "target": 1
-    },
-    {
-      "side": "south",
-      "width_um": 0.5
-    },
-    {
-      "side": "north",
-      "width_um": 0.5
-    }
+    { "side": "east", "width_um": 0.5, "target": 1 },
+    { "side": "south", "width_um": 0.5 },
+    { "side": "north", "width_um": 0.5 }
   ],
   "mirror_y": true,
-  "maximum_loss_db": 0.11,
-  "max_evaluations": 40
+  "maximum_loss_db": 0.1,
+  "max_evaluations": 50
 }

@@ -6,7 +6,7 @@
 
 ## Shape search with 3D simulation in the loop (2026-12-28)
 
-`agentpic.optimize_shape` searches planar shapes given as data, with a local 3D FDTDX run per candidate behind the core's gate (ADR-013). Its first example, a silicon crossing, is level with the published design; see [shape-search.md](shape-search.md). FDTDX's mirror plane at y = 0 falsified the first scores and is no longer used. Outputs off the axis can now be scored. Next: ribs with a slab, for lithium tantalate splitters.
+`agentpic.optimize_shape` searches planar shapes given as data, with a local 3D FDTDX run per candidate behind the core's gate (ADR-013). Its first example, a silicon crossing, is level with the published design; see [shape-search.md](shape-search.md). FDTDX's mirror plane at y = 0 falsified the first scores and is no longer used. A search also exploited slivers no process can make, so KLayout now fills them before simulation. Outputs off the axis can now be scored. Next: ribs with a slab, for lithium tantalate splitters.
 
 ## Electrode search loop (2026-12-28)
 

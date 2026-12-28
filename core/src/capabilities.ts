@@ -267,6 +267,7 @@ export const CAPABILITIES: Capability[] = [
     status: 'partial',
     evidence: [
       'a shape goal must be complete and consistent before anything is searched',
+      'tests/test_optimize_shape.py::test_gaps_too_narrow_to_make_are_filled_before_simulation',
       'a mirrored shape is drawn on both sides and keeps clear of itself',
       'tests/test_optimize_shape.py::test_a_published_1x2_design_splits_the_light_evenly',
       'shape candidates are resolved to numbers or rejected with reasons',

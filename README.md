@@ -31,7 +31,7 @@ Compared with [Flexcompute's agent framework](https://github.com/flexcompute/aut
 | Automatic search | Modulator electrodes; planar shapes such as crossings | Bends, splitters, tapers, crossings, grating couplers and more |
 | 3D device simulation | In the shape loop, with FDTDX on your own computer | Yes, on cloud GPUs |
 
-Simulated locally with FDTDX, their published crossing gives 0.112 dB against the 0.111 dB they report; our first search ended level with it ([docs/shape-search.md](docs/shape-search.md)). More projects and a modulator comparison: [docs/comparison.md](docs/comparison.md).
+Simulated locally with FDTDX, their published crossing gives 0.112 dB against the 0.111 dB they report; our searches ended level with it ([docs/shape-search.md](docs/shape-search.md)). More projects and a modulator comparison: [docs/comparison.md](docs/comparison.md).
 
 ## Electro-optic modulators
 

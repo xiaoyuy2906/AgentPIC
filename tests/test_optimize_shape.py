@@ -8,7 +8,7 @@ import pytest
 
 from agentpic.backends.planar_fdtd import coverage, mode_transmission
 from agentpic.optimize_line import core
-from agentpic.optimize_shape import Simulator, guide, outline, search
+from agentpic.optimize_shape import Simulator, drawn, guide, makeable, outline, search
 
 GOAL = Path(__file__).parents[1] / "goals/soi_crossing.json"
 
@@ -23,7 +23,7 @@ def test_the_shape_search_improves_on_its_start_and_never_simulates_a_rejected_s
 
     def check(values):
         problems = ["too wide"] if values["w2"] > 1.4 else []
-        return {"problems": problems, "strips": values}
+        return {"problems": problems, "shape": values}
 
     def simulate(values):
         simulated.append(values)
@@ -40,7 +40,7 @@ def test_the_core_resolves_shapes_and_rejects_before_simulation(goal):
     good = goal["start"]
     checked = core("shape-candidates", GOAL, json.dumps([good, good | {"w1": 9}, {"w1": 1}]))
     assert [bool(c["problems"]) for c in checked] == [False, True, True]
-    assert checked[0]["strips"][0]["stations"][0]["width_um"] == good["w1"]
+    assert checked[0]["strips"][0]["stations"][1]["width_um"] == good["w1"]
 
 
 def test_outlines_cover_the_area_they_describe():
@@ -59,6 +59,17 @@ def test_outlines_cover_the_area_they_describe():
     assert guide(port, (6, 6), 50)[:2] == [(-3.0, -0.15), (-50, -0.15)]
 
 
+def test_gaps_too_narrow_to_make_are_filled_before_simulation():
+    def box(x0, x1):
+        return [(x0, 0), (x1, 0), (x1, 1), (x0, 1)]
+
+    [filled], problems = makeable([box(0, 1), box(1.1, 2)], 0.15)
+    assert not problems and np.ptp([x for x, _ in filled]) == pytest.approx(2, abs=0.01)
+    separate, problems = makeable([box(0, 1), box(1.2, 2)], 0.15)
+    assert not problems and len(separate) == 2
+    assert makeable([box(0, 0.1)], 0.15)[1]
+
+
 def test_mode_transmission_keeps_only_the_reference_mode():
     rng = np.random.default_rng(1)
     reference = np.zeros((1, 4, 6, 6), complex)
@@ -75,6 +86,7 @@ def test_fdtdx_passes_a_straight_guide_and_loses_light_at_a_gap():
     port = {"centre_um": 0, "width_um": 0.5}
     goal = {
         "stack": {"core_index": 3.47, "cladding_index": 1.44, "thickness_um": 0.22},
+        "minimum_feature_um": 0.15,
         "wavelengths_um": [1.53, 1.57],
         "region_um": [1, 1.2],
         "input": {"side": "west", **port},
@@ -87,8 +99,8 @@ def test_fdtdx_passes_a_straight_guide_and_loses_light_at_a_gap():
         return {"axis": "x", "mirrored": False, "stations": stations}
 
     simulate = Simulator(goal, 4)
-    assert simulate([strip(-0.5, 0.5)])["loss_db"] == pytest.approx(0, abs=1e-3)
-    assert simulate([strip(-0.5, 0.2)])["loss_db"] > 0.3
+    assert simulate(drawn(goal, [strip(-0.5, 0.5)])[0])["loss_db"] == pytest.approx(0, abs=1e-3)
+    assert simulate(drawn(goal, [strip(-0.5, 0.2)])[0])["loss_db"] > 0.3
     # Off the axis every reference is a guide of its own; unlaunched, it must also pass its light.
     away = {
         **goal,
@@ -97,14 +109,16 @@ def test_fdtdx_passes_a_straight_guide_and_loses_light_at_a_gap():
         "input": {**goal["input"], "centre_um": 0.4},
     }
     away["outputs"] = [{**goal["outputs"][0], "centre_um": 0.4}]
-    assert Simulator(away, 4)([strip(-0.5, 0.5, 0.4)])["loss_db"] == pytest.approx(0, abs=1e-3)
+    assert Simulator(away, 4)(drawn(away, [strip(-0.5, 0.5, 0.4)])[0])["loss_db"] == pytest.approx(
+        0, abs=1e-3
+    )
 
 
 def test_a_published_1x2_design_splits_the_light_evenly():
     pytest.importorskip("fdtdx")
     goal = core("shape-goal", GOAL.with_name("soi_1x2.json"))
     [start] = core("shape-candidates", GOAL.with_name("soi_1x2.json"), json.dumps([goal["start"]]))
-    result = Simulator(goal, 4)(start["strips"])
+    result = Simulator(goal, 4)(drawn(goal, start["strips"])[0])
     upper, lower = (t[0] for t in result["transmission"])
     # The coarsest grid costs about 0.2 dB; a mirror plane at y = 0 once made this 0.9 dB.
     assert upper == pytest.approx(lower, rel=0.05) and 0.94 < upper + lower < 1.005
