@@ -1003,6 +1003,17 @@
           ],
           "additionalProperties": false
         },
+        "splitting": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Splitting"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "validity": {
           "type": "object",
           "properties": {
@@ -1057,6 +1068,41 @@
         "model",
         "validity",
         "source"
+      ],
+      "additionalProperties": false
+    },
+    "Splitting": {
+      "type": "object",
+      "properties": {
+        "wavelength_um": {
+          "minItems": 2,
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "bar": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "cross": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "required": [
+        "wavelength_um",
+        "bar",
+        "cross"
       ],
       "additionalProperties": false
     }

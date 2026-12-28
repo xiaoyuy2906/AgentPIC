@@ -11,6 +11,7 @@ from agentpic.push_pull import PushPullLine
 # Compact models this backend implements, keyed by PDK model name, with their versions.
 IMPLEMENTED = {
     "ideal_coupler": "ideal_coupler_v1",
+    "sampled_coupler": "sampled_coupler_v1",
     "waveguide": "ideal_sin_waveguide_v1",
     "phase_shifter": "ideal_phase_shifter_v1",
     "electro_optic_line": "push_pull_line_v1",
@@ -50,6 +51,14 @@ def build_circuit(ir: EngineeringIR):
         cross = 1j * jnp.sqrt(coupling) * jnp.ones_like(jnp.asarray(wl))
         return sax.reciprocal(
             {("o1", "o4"): through, ("o2", "o3"): through, ("o1", "o3"): cross, ("o2", "o4"): cross}
+        )
+
+    def sampled_coupler(wl=1.55, at=None, bar=None, cross=None):
+        # Simulated powers; the outputs are taken in quadrature, as in the ideal coupler.
+        through = jnp.sqrt(jnp.interp(jnp.asarray(wl), at, bar))
+        over = 1j * jnp.sqrt(jnp.interp(jnp.asarray(wl), at, cross))
+        return sax.reciprocal(
+            {("o1", "o4"): through, ("o2", "o3"): through, ("o1", "o3"): over, ("o2", "o4"): over}
         )
 
     def waveguide(wl=1.55, length_um=1.0, neff=1.8, ng=1.9, wl0=1.55, loss=0.0):
@@ -98,15 +107,19 @@ def build_circuit(ir: EngineeringIR):
 
     model_versions(ir)
     instances = {}
-    # SAX settings are numeric; the guides of each line are bound to its own model instead.
-    lines = {}
+    # SAX settings are numeric; lines and sampled couplers get models bound to their own data.
+    bound = {}
+    couplers = any(i.kind == "ideal_coupler" for i in ir.netlist.instances)
     for instance in ir.netlist.instances:
         if instance.kind == "ideal_coupler":
+            if component(ir, instance.kind).splitting:
+                instances[instance.name] = {"component": "sampled_coupler", "settings": {}}
+                continue
             settings = {"coupling": instance.coupling_ratio}
         elif instance.kind == "electro_optic_line":
             line = PushPullLine(ir, instance)
             modulation = line.electrodes.modulation
-            lines[instance.name] = partial(
+            bound[f"line_{instance.name}"] = partial(
                 electro_optic_line,
                 length_um=instance.length_um,
                 access_um=line.access_length(),
@@ -143,13 +156,21 @@ def build_circuit(ir: EngineeringIR):
             if domains[(endpoint.instance, endpoint.port)] == "optical"
         },
     }
+    splitting = component(ir, "ideal_coupler").splitting if couplers else None
+    if splitting:
+        bound["sampled_coupler"] = partial(
+            sampled_coupler,
+            at=jnp.asarray(splitting.wavelength_um),
+            bar=jnp.asarray(splitting.bar),
+            cross=jnp.asarray(splitting.cross),
+        )
     model, _ = sax.circuit(
         netlist=netlist,
         models={
             "ideal_coupler": ideal_coupler,
             "waveguide": waveguide,
             "phase_shifter": phase_shifter,
-            **{f"line_{name}": line for name, line in lines.items()},
+            **bound,
         },
     )
     return model, list(ir.specification.port_order)

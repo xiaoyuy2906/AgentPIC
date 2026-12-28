@@ -137,6 +137,10 @@ const mutations: Record<string, [(ir: ReturnType<typeof compile>) => void, strin
     (ir) => (ir.technology.components.waveguide!.validity.wavelength_um = [1.55, 1.6]),
     'model_validity',
   ],
+  coupler_without_its_data: [
+    (ir) => (ir.technology.components.ideal_coupler!.model.name = 'sampled_coupler'),
+    'pdk_geometry',
+  ],
   undeclared_port: [
     (ir) => (ir.technology.components.ideal_coupler!.ports[0].name = 'p1'),
     'component_models',

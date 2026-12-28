@@ -184,6 +184,15 @@ export function pdkChecks(ir: EngineeringIR): CheckResult[] {
       geometry.push(`${kind} uses unknown cross-section ${component!.cell.cross_section}`);
     else if (kind !== 'ideal_coupler' && !optical.mode)
       geometry.push(`${kind} cross-section ${component!.cell.cross_section} has no mode model`);
+    const { splitting, model, validity: valid } = component!;
+    if ((splitting !== null) !== (model.name === 'sampled_coupler'))
+      geometry.push(`${kind} must state its splitting exactly when its model is sampled`);
+    else if (
+      splitting &&
+      (valid.wavelength_um[0] < splitting.wavelength_um[0] ||
+        valid.wavelength_um[1] > splitting.wavelength_um.at(-1)!)
+    )
+      geometry.push(`${kind} is declared valid beyond its simulated wavelengths`);
     const actuator = component!.cell.actuator_cross_section;
     if ((kind === 'phase_shifter') !== (actuator !== null))
       geometry.push(`${kind} must declare an actuator cross-section exactly when it has one`);

@@ -825,15 +825,22 @@ class Validity(ContractModel):
     parameters: dict[str, ParametersAdditionalProperty] = {}
 
 
-class PDKComponent(ContractModel):
+type WavelengthUmItem = Annotated[float, Field(gt=0.0)]
+
+
+type BarItem = Annotated[float, Field(ge=0.0, le=1.0)]
+
+
+type Cros = Annotated[float, Field(ge=0.0, le=1.0)]
+
+
+class Splitting(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    ports: Annotated[list[Port2], Field(min_length=1)]
-    cell: Cell
-    model: Model1
-    validity: Validity
-    source: Source
+    wavelength_um: Annotated[list[WavelengthUmItem], Field(min_length=2)]
+    bar: list[BarItem]
+    cross: list[Cros]
 
 
 type LayersAdditionalPropertyItem = Annotated[int, Field(ge=0, le=9007199254740991)]
@@ -851,27 +858,6 @@ class Rules(ContractModel):
     minimum_width_um: Annotated[float, Field(gt=0.0)]
     minimum_spacing_um: Annotated[float, Field(gt=0.0)]
     bend_radius_um: Annotated[float, Field(gt=0.0)]
-
-
-class PDK(ContractModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    schema_version: Literal["1.0"]
-    name: Annotated[str, Field(pattern="^[a-z][a-z0-9_]*$")]
-    description: str
-    foundry: str | None
-    database_unit_um: Annotated[float, Field(gt=0.0)]
-    layers: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), LayersAdditionalProperty]
-    rules: Rules
-    materials: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), Material1 | Material2 | Material3]
-    cross_sections: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), CrossSection]
-    electrodes: Annotated[
-        dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), Electrodes], Field(validate_default=True)
-    ] = {}
-    components: dict[
-        Literal["ideal_coupler", "waveguide", "phase_shifter", "electro_optic_line"], PDKComponent
-    ]
 
 
 type DependsOnItem = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
@@ -1433,6 +1419,39 @@ class Route(ContractModel):
         list[RouteStep1 | RouteStep2 | RouteStep3 | RouteStep4 | RouteStep5 | RouteStep6],
         Field(max_length=16, validate_default=True),
     ] = []
+
+
+class PDKComponent(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    ports: Annotated[list[Port2], Field(min_length=1)]
+    cell: Cell
+    model: Model1
+    splitting: Splitting | None = None
+    validity: Validity
+    source: Source
+
+
+class PDK(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    schema_version: Literal["1.0"]
+    name: Annotated[str, Field(pattern="^[a-z][a-z0-9_]*$")]
+    description: str
+    foundry: str | None
+    database_unit_um: Annotated[float, Field(gt=0.0)]
+    layers: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), LayersAdditionalProperty]
+    rules: Rules
+    materials: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), Material1 | Material2 | Material3]
+    cross_sections: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), CrossSection]
+    electrodes: Annotated[
+        dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), Electrodes], Field(validate_default=True)
+    ] = {}
+    components: dict[
+        Literal["ideal_coupler", "waveguide", "phase_shifter", "electro_optic_line"], PDKComponent
+    ]
 
 
 class ShapeGoal(ContractModel):

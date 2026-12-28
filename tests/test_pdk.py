@@ -4,11 +4,13 @@ import json
 import subprocess
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from agentpic.backends.circuit import simulate
 from agentpic.backends.layout import build_layout
-from agentpic.ir import PDK, EngineeringIR
+from agentpic.circuit_reference import circuit_reference
+from agentpic.ir import PDK, EngineeringIR, Splitting
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,3 +51,21 @@ def test_simulation_uses_the_pdk_mode_model(compiled):
     ir.technology.cross_sections["strip"].mode.effective_index += 0.01
     shifted = simulate(ir)
     assert json.dumps(baseline["s_real"]) != json.dumps(shifted["s_real"])
+
+
+def test_a_sampled_coupler_carries_its_simulated_loss_through_the_circuit(compiled):
+    ir = compiled.model_copy(deep=True)
+    lossless = np.array(simulate(ir)["s_real"]) + 1j * np.array(simulate(ir)["s_imag"])
+    coupler = ir.technology.components["ideal_coupler"]
+    coupler.model.name, coupler.model.version = "sampled_coupler", "sampled_coupler_v1"
+    low, high = coupler.validity.wavelength_um
+    coupler.splitting = Splitting(wavelength_um=[low, high], bar=[0.45, 0.45], cross=[0.45, 0.45])
+    result = simulate(ir)
+    found = np.array(result["s_real"]) + 1j * np.array(result["s_imag"])
+    # Two couplers in series, each passing 0.9 of the light in the same ratio as the ideal one.
+    assert np.abs(found) ** 2 == pytest.approx(0.81 * np.abs(lossless) ** 2, abs=1e-12)
+    coupler.splitting = Splitting(wavelength_um=[low, high], bar=[0.4, 0.5], cross=[0.45, 0.4])
+    result = simulate(ir)
+    found = np.array(result["s_real"]) + 1j * np.array(result["s_imag"])
+    reference = circuit_reference(ir, np.array(result["wavelength_nm"]))
+    assert found == pytest.approx(reference, abs=1e-10)

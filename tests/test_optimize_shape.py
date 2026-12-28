@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from agentpic.backends.planar_fdtd import coverage, mode_transmission
+from agentpic.backends.planar_fdtd import core_fill, coverage, mode_transmission
 from agentpic.optimize_line import core
 from agentpic.optimize_shape import Simulator, drawn, guide, makeable, outline, search
 
@@ -68,6 +68,17 @@ def test_gaps_too_narrow_to_make_are_filled_before_simulation():
     separate, problems = makeable([box(0, 1), box(1.2, 2)], 0.15)
     assert not problems and len(separate) == 2
     assert makeable([box(0, 0.1)], 0.15)[1]
+
+
+def test_a_ridge_with_sloped_walls_on_a_slab_has_the_right_volume():
+    cell, thickness, slab, angle = 0.05, 0.3, 0.12, 70
+    x, z = (np.arange(60) - 29.5) * cell, (np.arange(10) - 4.5) * cell
+    top = [(-0.5, -0.4), (0.5, -0.4), (0.5, 0.4), (-0.5, 0.4)]
+    fill = core_fill([top], x, x, z, cell, thickness, slab, angle)
+    grown = 2 * np.linspace(0, (thickness - slab) / np.tan(np.radians(angle)), 1001)
+    ridge = np.mean((1 + grown) * (0.8 + grown)) * (thickness - slab)
+    assert fill.sum() * cell**3 == pytest.approx(ridge + slab * 3.0**2, rel=2e-3)
+    assert fill.max() <= 1 + 1e-6 and not fill[:, :, abs(z) > 0.16].any()
 
 
 def test_mode_transmission_keeps_only_the_reference_mode():

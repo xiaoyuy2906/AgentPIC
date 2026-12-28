@@ -37,5 +37,5 @@ Two errors were found on the way:
 
 - Outputs must leave to the east, so no bends yet.
 - Losses below about 0.02 dB cannot be resolved.
-- The search is local and has no gradients. The core has vertical walls and no slab, so it does not describe lithium niobate or tantalate ribs.
+- The search is local and has no gradients. Goal files describe a core with vertical walls and no slab. The FDTDX adapter also accepts a slab and sloped walls, but searches do not use them yet.
 - Results do not enter a PDK, a circuit or a layout, and nothing has been fabricated.

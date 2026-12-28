@@ -19,7 +19,7 @@ from agentpic.backends.fdtd import C, single_precision
 ABSORBER_CELLS = 10
 CLADDING_UM = 0.66  # above and below the core, and beside the region
 LEAD_UM = 0.7  # from the region to the source and the detector
-GROUP_INDEX_BOUND = 4.4
+GROUP_INDEX_FACTOR = 1.27  # bound on a guide's group index over the core's index
 
 
 def coverage(outlines: list, x: np.ndarray, y: np.ndarray, cell: float, samples: int = 8):
@@ -38,6 +38,41 @@ def coverage(outlines: list, x: np.ndarray, y: np.ndarray, cell: float, samples:
             inside[column] ^= py[None, :] < edge[:, None]
         covered |= inside
     return covered.reshape(len(x), samples, len(y), samples).mean(axis=(1, 3))
+
+
+def widened(outlines: list, by_um: float) -> list:
+    """Polygons grown by a distance on every side."""
+    import klayout.db as kdb
+
+    if not by_um:
+        return outlines
+    region = kdb.Region()
+    for points in outlines:
+        region.insert(kdb.DPolygon([kdb.DPoint(x, y) for x, y in points]).to_itype(1e-4))
+    grown = region.merged().sized(round(by_um * 1e4)).merged()
+    return [
+        [(p.x / 1e4, p.y / 1e4) for p in polygon.to_simple_polygon().each_point()]
+        for polygon in grown.each()
+    ]
+
+
+def core_fill(outlines, x, y, z, cell, thickness_um, slab_thickness_um, sidewall_angle_deg):
+    """Fraction of core in every cell. Outlines are the top of the ridge, which stands on a slab."""
+    top, slab_top = thickness_um / 2, slab_thickness_um - thickness_um / 2
+    slope = 1 / math.tan(math.radians(sidewall_angle_deg)) if sidewall_angle_deg != 90 else 0
+    fill = np.zeros((len(x), len(y), len(z)), dtype=np.float32)
+    ridge = None
+    for k, centre in enumerate(z):
+        low, high = centre - cell / 2, centre + cell / 2
+        slab = max(0, min(high, slab_top) - max(low, -top)) / cell if slab_thickness_um else 0
+        above = (max(low, slab_top), min(high, top))
+        part = max(0, above[1] - above[0]) / cell
+        if part > 1e-9:
+            if ridge is None or slope:
+                ridge = coverage(widened(outlines, (top - sum(above) / 2) * slope), x, y, cell)
+            fill[:, :, k] = part * ridge
+        fill[:, :, k] += slab
+    return fill
 
 
 @cache
@@ -73,19 +108,23 @@ def output_field(
     core_index: float,
     cladding_index: float,
     thickness_um: float,
+    slab_thickness_um: float = 0.0,
+    sidewall_angle_deg: float = 90.0,
     input_width_um: float,
     input_centre_um: float = 0.0,
     region_um: tuple[float, float],
     wavelengths_um: list[float],
     layers: int,
 ) -> dict:
-    """Phasors of Ey, Ez, Hy, Hz behind the region. `layers` (even) cells span the core."""
+    """Phasors of Ey, Ez, Hy, Hz behind the region. `layers` cells span the core."""
     import fdtdx
     import jax
     import jax.numpy as jnp
 
-    if layers % 2:
-        raise ValueError("An even number of cells must span the core")
+    # A bare core with vertical walls is its own mirror image about the middle of the layer.
+    symmetric = not slab_thickness_um and sidewall_angle_deg == 90
+    if symmetric and layers % 2:
+        raise ValueError("An even number of cells must span a core solved by symmetry")
     um, cell = 1e-6, thickness_um / layers
     half = (
         region_um[0] / 2 + LEAD_UM + 0.4,
@@ -93,15 +132,15 @@ def output_field(
         thickness_um / 2 + CLADDING_UM,
     )
     count = [2 * (round(h / cell) + ABSORBER_CELLS) for h in half]
+    count[2] += layers % 2  # so that cells begin at the faces of the core
     x, y, z = ((np.arange(n) - n / 2 + 0.5) * cell for n in count)
-    in_core = np.clip((thickness_um / 2 - np.abs(z)) / cell + 0.5, 0, 1)
-    fill = (coverage(outlines, x, y, cell)[:, :, None] * in_core).astype(np.float32)
+    fill = core_fill(outlines, x, y, z, cell, thickness_um, slab_thickness_um, sidewall_angle_deg)
 
     middle = fdtdx.WaveCharacter(wavelength=float(np.mean(wavelengths_um)) * um)
     spread = fdtdx.WaveCharacter(frequency=middle.get_frequency() / 20)
     pulse = 12 / (2 * math.pi * spread.get_frequency())
     span = round((region_um[0] / 2 + LEAD_UM) / cell)
-    travel = 2 * span * cell * um * GROUP_INDEX_BOUND / C
+    travel = 2 * span * cell * um * GROUP_INDEX_FACTOR * core_index / C
     config = fdtdx.SimulationConfig(
         time=pulse + travel + 60e-15,
         grid=fdtdx.UniformGrid(spacing=cell * um),
@@ -110,7 +149,7 @@ def output_field(
         # Ey is even about the middle of the layer. A mirror plane at y = 0 is not used even for
         # symmetric devices: FDTDX puts a conducting wall there, where Ey is largest, and on a
         # 55 nm grid that raised a 1x2 device's loss from 0.19 to 0.92 dB.
-        symmetry=(0, 0, 1),
+        symmetry=(0, 0, 1 if symmetric else 0),
     )
     materials = {
         "cladding": fdtdx.Material(permittivity=cladding_index**2),

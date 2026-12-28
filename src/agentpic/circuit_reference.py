@@ -49,6 +49,16 @@ def circuit_reference(ir: EngineeringIR, wavelengths: np.ndarray) -> np.ndarray:
                 np.sqrt(1 - instance.coupling_ratio),
                 1j * np.sqrt(instance.coupling_ratio),
             )
+            sampled = component(ir, instance.kind).splitting
+            if sampled:
+                at = np.array(sampled.wavelength_um)
+                k = np.clip(np.searchsorted(at, wl, side="right") - 1, 0, len(at) - 2)
+                share = (wl - at[k]) / (at[k + 1] - at[k])
+                bar, over = (
+                    np.array(p)[k] * (1 - share) + np.array(p)[k + 1] * share
+                    for p in (sampled.bar, sampled.cross)
+                )
+                through, cross = np.sqrt(bar), 1j * np.sqrt(over)
             pairs = [
                 ("o1", "o4", through),
                 ("o2", "o3", through),

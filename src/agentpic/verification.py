@@ -15,7 +15,7 @@ import numpy as np
 from agentpic.circuit_reference import circuit_reference
 from agentpic.ir import CheckResult, EngineeringIR
 from agentpic.lvs import verify_lvs
-from agentpic.pdk import actuator_section, electrode_layers, optical_section
+from agentpic.pdk import actuator_section, component, electrode_layers, optical_section
 from agentpic.pdk import layer as pdk_layer
 from agentpic.spectral import sampling_adequacy, verify_measurements
 
@@ -304,7 +304,7 @@ def verify_simulation(ir: EngineeringIR, simulation: dict) -> list[CheckResult]:
             else CheckResult(
                 id="lossless_power_balance",
                 status="not_run",
-                detail="The guides have propagation loss, so power is not conserved; passivity "
+                detail="Guides or couplers have loss, so power is not conserved; passivity "
                 "and the independent network still bound it.",
                 evidence={"max_error": unitary_error},
             ),
@@ -316,6 +316,8 @@ def verify_simulation(ir: EngineeringIR, simulation: dict) -> list[CheckResult]:
 
 def lossless(ir: EngineeringIR) -> bool:
     tech = ir.technology
+    if any(component(ir, i.kind).splitting for i in ir.netlist.instances):
+        return False
     used = (
         {
             optical_section(ir, i.kind).mode.loss_db_per_cm
@@ -690,9 +692,9 @@ def verify_tuning(ir: EngineeringIR, tuning: dict) -> list[CheckResult]:
     error = 0.0
     for entry in tuning["evaluation_trace"]:
         candidate = ir.model_copy(deep=True)
-        for component in candidate.netlist.instances:
-            if component.name in entry["controls"] and component.phase_control is not None:
-                component.phase_control.phase_rad = entry["controls"][component.name]
+        for instance in candidate.netlist.instances:
+            if instance.name in entry["controls"] and instance.phase_control is not None:
+                instance.phase_control.phase_rad = entry["controls"][instance.name]
         scattering = circuit_reference(candidate, wavelengths)
         powers = np.array(
             [

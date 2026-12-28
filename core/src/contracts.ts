@@ -394,6 +394,21 @@ export const ElectrodesSchema = z
     modulation: ModulationModelSchema.nullable().default(null),
   })
   .meta({ id: 'Electrodes' });
+/** Simulated power of a fixed two-by-two coupler; linear between the wavelengths. */
+export const SplittingSchema = z
+  .strictObject({
+    wavelength_um: z.array(positive()).min(2),
+    // To the output on the same side of the axis, and to the one across it.
+    bar: z.array(z.number().min(0).max(1)),
+    cross: z.array(z.number().min(0).max(1)),
+  })
+  .refine(
+    (s) => s.bar.length === s.wavelength_um.length && s.cross.length === s.wavelength_um.length,
+    'needs one bar and one cross power per wavelength',
+  )
+  .refine((s) => s.wavelength_um.every((w, i) => !i || w > s.wavelength_um[i - 1]), 'must ascend')
+  .refine((s) => s.bar.every((b, i) => b + s.cross[i] <= 1), 'must not exceed the input power')
+  .meta({ id: 'Splitting' });
 export const PDKComponentSchema = z
   .strictObject({
     // Fixed cells declare local port positions; path-extruded cells have none.
@@ -416,6 +431,8 @@ export const PDKComponentSchema = z
       actuator_cross_section: name.nullable().default(null),
     }),
     model: z.strictObject({ name: z.string().min(1), version: z.string().min(1) }),
+    // Only for the sampled_coupler model.
+    splitting: SplittingSchema.nullable().default(null),
     validity: z.strictObject({
       wavelength_um: range(),
       parameters: record(range()).default({}),
