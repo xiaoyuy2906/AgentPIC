@@ -162,14 +162,15 @@ function plot(s: RunSummary, grid: number[]): string {
       `<polyline class="s${i}" points="${o.sweep.map((v, k) => `${px(grid[k]).toFixed(1)},${py(v).toFixed(1)}`).join(' ')}"/>`,
   );
   // End labels are moved apart where lines end close together; the legend carries the colors.
-  let floor = -Infinity;
-  const labels = shown
+  const ends = shown
     .map((o) => ({ port: o.port, y: py(o.sweep[o.sweep.length - 1]) }))
-    .sort((a, b) => a.y - b.y)
-    .map((l) => {
-      floor = Math.max(l.y, floor + 14);
-      return `<text class="name" x="${w - right + 8}" y="${floor + 4}">${escape(l.port)}</text>`;
-    });
+    .sort((a, b) => a.y - b.y);
+  // Down from the top, then up from the axis, so that no label reaches the wavelengths below it.
+  ends.forEach((e, i) => i && (e.y = Math.max(e.y, ends[i - 1].y + 14)));
+  ends.reduceRight((limit, e) => (e.y = Math.min(e.y, limit)) - 14, h - bottom);
+  const labels = ends.map(
+    (e) => `<text class="name" x="${w - right + 8}" y="${e.y + 4}">${escape(e.port)}</text>`,
+  );
   const data = JSON.stringify({
     grid,
     ports: shown.map((o) => ({ port: o.port, sweep: o.sweep.map((v) => Number(v.toFixed(5))) })),

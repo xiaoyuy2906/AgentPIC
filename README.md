@@ -4,10 +4,10 @@
 
 [![CI](https://github.com/xiaoyuy2906/AgentPIC/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyuy2906/AgentPIC/actions/workflows/ci.yml)
 
-**An open-source toolchain that lets AI agents design photonic chips.** You describe a device in JSON. AgentPIC checks it, simulates it, draws the chip layout (GDS) and checks the result, all on your own computer.
+**Design photonic chips by describing them to an AI agent.** Say what you need in plain words. The agent writes the design; AgentPIC checks it, simulates it, draws the chip layout (GDS) and checks the result, all on your own computer.
 
 ```
-JSON design → Zod checks → simulation → GDS layout → checks → report
+your words → AI agent → design → checks → simulation → GDS layout → report
 ```
 
 Python computes, with open-source solvers. TypeScript and Zod check everything that goes in and comes out.
@@ -16,33 +16,46 @@ Python computes, with open-source solvers. TypeScript and Zod check everything t
 
 ## Try it
 
-You need [Node.js 22+](https://nodejs.org), [pnpm](https://pnpm.io/installation) and [uv](https://docs.astral.sh/uv/getting-started/installation/). No account, API key or paid solver.
+You need [Node.js 22+](https://nodejs.org), [pnpm](https://pnpm.io/installation), [uv](https://docs.astral.sh/uv/getting-started/installation/) and a coding agent such as [Claude Code](https://claude.com/claude-code) or Codex. The solvers are free and run locally.
 
 ```sh
 git clone https://github.com/xiaoyuy2906/AgentPIC.git
 cd AgentPIC
 pnpm install --frozen-lockfile
 uv sync --locked
-pnpm --silent agentpic design designs/mzm_ltoi_100g.json
+claude
 ```
 
-It prints the design and its simulation results, and the path of `report.html`. **Open that page**: the chip, its spectrum, the key numbers and the checks. Beside it:
+Then ask, in any language:
 
-| File | What it is |
-|---|---|
-| `design.gds` | The layout itself; opens in [KLayout](https://www.klayout.de) |
-| `spectrum.csv` | How much light leaves each output |
-| `verification.json` | Every check: `pass`, `fail` or `not_run` |
+> Design a lithium tantalate modulator that switches below 3 V. Show me the layout and the simulation.
 
-**See it switch.** Copy the design file, set `voltage_v` to `0` and run it: the light leaves at `out1`. Set it to `3.7294`: the light moves to `out0`.
+The agent writes the design, runs it and gives you one page, `report.html`. For this request, an 11 mm modulator that switches at **2.88 V** and loses 0.93 dB:
 
-**See it refuse.** Set `length_um` to `-5`: it is rejected before anything is simulated.
+<img src="docs/images/report-example.png" width="620" alt="Report page with the chip layout, the design values and the simulated spectrum">
 
-For scripts, add `--json`. Run the tests with `pnpm test` and `uv run pytest -q`.
+The layout is beside it as `design.gds`, which opens in [KLayout](https://www.klayout.de). A design that makes no sense, such as a negative length, is refused before anything is simulated.
 
-## What it has designed
+**Without an agent**, run a finished example: `pnpm --silent agentpic design designs/mzm_ltoi_100g.json`
 
-Voltage-driven light switches (electro-optic modulators) on lithium niobate and lithium tantalate:
+## What you can ask for
+
+| Component | Simulation | Layout (GDS) |
+|---|---|---|
+| Electro-optic modulators | ✅ | ✅ |
+| Interferometers and multi-stage filters | ✅ | ✅ |
+| Ring resonators | ✅ | ✅ |
+| Waveguide routes | ✅ | ✅ |
+| New circuits made of couplers, waveguides, phase shifters and modulator lines | ✅ | ✅ |
+| Waveguide crossings, 1×2 splitters | ✅ 3D shape search, slow | not yet |
+| Fibre couplers, heaters, wavelength multiplexers, polarization devices | not yet | not yet |
+| Lasers, detectors | not yet | not yet |
+
+For example: *"Design a ring filter with a resonance at 1550 nm"* or *"Make a two-stage interferometer that splits 1550 nm light 80/20."*
+
+## Modulators designed so far
+
+Voltage-driven light switches on lithium niobate and lithium tantalate:
 
 | Design | Voltage to switch | Bandwidth | Light lost |
 |---|---|---|---|
@@ -56,9 +69,9 @@ Voltage-driven light switches (electro-optic modulators) on lithium niobate and 
 
 **These are simulations. Nothing has been fabricated or measured**, and the bandwidths are optimistic. The limits are in [docs/eom-designs.md](docs/eom-designs.md). `designs/` also holds interferometers, rings and couplers.
 
-## Use it from an AI agent
+## Connect another agent
 
-`pnpm --silent agentpic mcp` starts an MCP server, and `pnpm --silent agentpic serve` an HTTP one.
+[AGENTS.md](AGENTS.md) tells any coding agent how to use this folder. Other programs can connect through MCP (`pnpm --silent agentpic mcp`) or HTTP (`pnpm --silent agentpic serve`).
 
 ## More
 

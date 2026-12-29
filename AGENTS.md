@@ -1,0 +1,44 @@
+# Instructions for AI agents
+
+People describe a photonic device in plain words, in any language. You write the JSON, run it and explain the result. **Never ask a person to write or edit JSON.**
+
+## From a request to a design
+
+1. Pick the nearest starting file from the table below and read it.
+2. Write your version to `my-designs/<name>.json`, with a new `name`. Do not edit `designs/`; those files are generated.
+3. Run `pnpm --silent agentpic design my-designs/<name>.json`. It checks, simulates, draws and verifies, usually within a minute, and prints a summary.
+4. If it is refused or a check fails, read the reason, change the design and run again. Never weaken a check or edit `core/`, `src/` or `pdks/` to make a design pass.
+5. Reply in the person's language and plain words: what you designed, the key numbers, and the path of `report.html`. Report only numbers that a run printed.
+
+Always say that the results are simulated, not measured. If something was not computed, say so.
+
+## Components and where to start
+
+| Request | Start from |
+|---|---|
+| Electro-optic modulator or voltage switch | `designs/mzm_ltoi_100g.json` (lithium tantalate), `designs/mzm.json` (lithium niobate) |
+| Interferometer or wavelength filter | `designs/mzi.json`; with a target `designs/mzi_target.json` |
+| Tunable interferometer | `designs/mzi_tunable.json` (phase is set directly; heater power is not modelled) |
+| Several filter stages | `designs/mzi_cascade.json`, `designs/mzi_cascade_target.json` |
+| Ring resonator or add-drop filter | `designs/ring.json`; resonance at a wavelength `designs/ring_target.json` |
+| Coupler with a chosen split | `designs/coupler.json` (ideal model, no layout) |
+| Waveguide route | `designs/waveguide_chain.json` |
+| Something new made of these parts | combine couplers, waveguides, phase shifters and electro-optic lines in one `circuit` |
+| Waveguide crossing or 1×2 splitter shape | copy `goals/soi_crossing.json` or `goals/soi_1x2.json`; see below |
+
+Crossing and splitter shapes are searched with 3D simulation: `uv sync --group em` once, then `uv run --group em python -m agentpic.optimize_shape my-designs/<goal>.json --write my-designs/<goal>.search.json`. Warn the person first: a search runs dozens of 3D simulations and can take hours. It gives an outline and a loss, but no GDS or `report.html` yet.
+
+## Modulators
+
+- `length_um` of the `electro_optic_line`: a longer line needs less voltage and has less bandwidth. The switching voltage Vπ scales as 1 / length and is printed as `voltage to switch`.
+- `voltage_v` is the applied voltage: at 0 the light leaves at one output, at Vπ at the other, and at Vπ / 2 it is split evenly. If you change the length, scale `voltage_v` with it.
+- `electrodes` names an entry in the design's PDK file, `pdks/<pdk>.json`. Use the ones there.
+- A run does not compute bandwidth. For a modulator with a layout: `uv sync --group em` once, then `uv run --group em python -m agentpic.frequency_response runs/<run_id>`.
+
+## What cannot be designed yet
+
+Lasers, detectors and fibre couplers, among others. Check `pnpm --silent agentpic capabilities --missing`, say so plainly and offer the nearest thing that works.
+
+## Changing the code
+
+Read `docs/structure.md` first. Python computes; TypeScript and Zod check everything. The engine never names a device. Use existing open-source solvers. Tests: `pnpm test` and `uv run pytest -q`.

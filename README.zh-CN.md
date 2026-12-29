@@ -2,10 +2,10 @@
 
 [English](README.md) | **简体中文**
 
-**让 AI 智能体设计光子芯片的开源工具。** 你用 JSON 描述器件，AgentPIC 负责检查、仿真、画出芯片版图（GDS），再检查结果，全部在你自己的电脑上完成。
+**用一句话设计光子芯片。** 你用平常的话告诉 AI 想要什么，AI 写出设计，AgentPIC 负责检查、仿真、画出芯片版图（GDS），再检查结果，全部在你自己的电脑上完成。
 
 ```
-JSON 设计 → Zod 检查 → 仿真 → GDS 版图 → 检查 → 报告
+你的一句话 → AI 智能体 → 设计 → 检查 → 仿真 → GDS 版图 → 报告
 ```
 
 Python 负责计算，使用开源求解器；TypeScript 和 Zod 负责检查所有输入和输出。
@@ -14,31 +14,44 @@ Python 负责计算，使用开源求解器；TypeScript 和 Zod 负责检查所
 
 ## 试一试
 
-需要 [Node.js 22+](https://nodejs.org)、[pnpm](https://pnpm.io/installation) 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)。不需要账号、API 密钥或付费求解器。
+需要 [Node.js 22+](https://nodejs.org)、[pnpm](https://pnpm.io/installation)、[uv](https://docs.astral.sh/uv/getting-started/installation/)，以及一个编程智能体，例如 [Claude Code](https://claude.com/claude-code) 或 Codex。求解器免费，在本地运行。
 
 ```sh
 git clone https://github.com/xiaoyuy2906/AgentPIC.git
 cd AgentPIC
 pnpm install --frozen-lockfile
 uv sync --locked
-pnpm --silent agentpic design designs/mzm_ltoi_100g.json
+claude
 ```
 
-终端会显示设计和仿真结果，并给出 `report.html` 的路径。**打开这个网页**，就能看到芯片图、光谱、关键数字和检查结果。同一文件夹里还有：
+然后直接说：
 
-| 文件 | 内容 |
-|---|---|
-| `design.gds` | 版图文件，用 [KLayout](https://www.klayout.de) 打开 |
-| `spectrum.csv` | 每个出口有多少光 |
-| `verification.json` | 每项检查的结果：`pass`、`fail` 或 `not_run` |
+> 设计一个钽酸锂调制器，切换电压低于 3 V，给我看版图和仿真结果。
 
-**看它切换：** 复制设计文件，把 `voltage_v` 改成 `0` 再运行，光从 `out1` 出来；改成 `3.7294`，光换到 `out0`。
+AI 会写好设计、运行，并给你一页 `report.html`。对这个要求，得到的是 11 毫米长的调制器，切换电压 **2.88 V**，光损耗 0.93 dB：
 
-**看它拒绝：** 把 `length_um` 改成 `-5`，还没仿真就会被拦下。
+<img src="docs/images/report-example.png" width="620" alt="报告页：芯片版图、设计参数和仿真光谱">
 
-给脚本用时加 `--json`。运行测试：`pnpm test` 和 `uv run pytest -q`。
+旁边的 `design.gds` 是版图，用 [KLayout](https://www.klayout.de) 打开。不合理的设计（比如长度是负数）还没仿真就会被拒绝。
 
-## 已经设计出什么
+**不用 AI 也能试：** 运行现成的例子 `pnpm --silent agentpic design designs/mzm_ltoi_100g.json`
+
+## 可以让它设计什么
+
+| 器件 | 仿真 | 版图（GDS） |
+|---|---|---|
+| 电光调制器 | ✅ | ✅ |
+| 干涉仪、多级滤波器 | ✅ | ✅ |
+| 环形谐振器 | ✅ | ✅ |
+| 波导布线 | ✅ | ✅ |
+| 用耦合器、波导、移相器和调制段拼出的新电路 | ✅ | ✅ |
+| 交叉波导、1×2 分束器 | ✅ 三维形状搜索，较慢 | 还没有 |
+| 光纤耦合器、加热器、波分复用器、偏振器件 | 还没有 | 还没有 |
+| 激光器、探测器 | 还没有 | 还没有 |
+
+例如：“设计一个在 1550 nm 谐振的环形滤波器”，或“做一个两级干涉仪，把 1550 nm 的光按 80/20 分开”。
+
+## 已经设计好的调制器
 
 用电压控制的光开关（电光调制器），采用铌酸锂和钽酸锂：
 
@@ -54,9 +67,9 @@ pnpm --silent agentpic design designs/mzm_ltoi_100g.json
 
 **这些都是仿真结果，还没有流片，也没有实测**，带宽偏乐观。局限见 [docs/eom-designs.md](docs/eom-designs.md)（英文）。`designs/` 里还有干涉仪、环形谐振器和耦合器。
 
-## 给 AI 智能体使用
+## 接入其他 AI
 
-`pnpm --silent agentpic mcp` 启动 MCP 服务，`pnpm --silent agentpic serve` 启动 HTTP 服务。
+[AGENTS.md](AGENTS.md) 告诉各种编程智能体怎么使用这个文件夹。其他程序可以通过 MCP（`pnpm --silent agentpic mcp`）或 HTTP（`pnpm --silent agentpic serve`）接入。
 
 ## 更多文档
 

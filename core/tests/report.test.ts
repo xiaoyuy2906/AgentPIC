@@ -27,3 +27,9 @@ test('a failed check or an error is stated at the top', () => {
   for (const html of [reportHTML(failed, [1, 2, 3]), reportHTML(summary, [1, 2, 3], chip, 'boom')])
     assert.ok(html.includes('Not usable'));
 });
+test('labels of lines that end together stay apart and above the axis', () => {
+  const outputs = ['a', 'b', 'c'].map((port) => ({ port, share: 0, sweep: [0, 0, 0] }));
+  const html = reportHTML({ ...summary, outputs }, [1, 2, 3]);
+  const y = [...html.matchAll(/class="name" x="\d+" y="([\d.]+)"/g)].map((m) => Number(m[1]));
+  assert.deepEqual(y, [236, 250, 264]);
+});
