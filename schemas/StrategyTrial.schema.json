@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/StrategyTrial",
+  "$defs": {
+    "StrategyTrial": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "strategy": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "evaluator": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "start_db": {
+          "type": "number"
+        },
+        "best_db": {
+          "type": "number"
+        },
+        "simulations": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "task",
+        "strategy",
+        "seed",
+        "evaluator",
+        "start_db",
+        "best_db",
+        "simulations",
+        "rejected"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

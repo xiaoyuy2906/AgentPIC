@@ -523,6 +523,58 @@ export const ShapeGoalSchema = z
   })
   .meta({ id: 'ShapeGoal' });
 export const ShapeCandidateSchema = z.record(name, z.number()).meta({ id: 'ShapeCandidate' });
+const shapeScore = z.strictObject({
+  loss_db: z.number(),
+  // Per scored output, the share of the light at each wavelength.
+  transmission: z.array(z.array(z.number())),
+});
+/** What a shape search reports. Whether it met its goal is computed by the core, not claimed. */
+export const ShapeResultSchema = z
+  .strictObject({
+    goal: name,
+    // Fingerprint of the scorer, which a search cannot change.
+    evaluator: z.string().regex(/^[0-9a-f]{16}$/),
+    parameters: ShapeCandidateSchema,
+    start: shapeScore,
+    winner: shapeScore,
+    layers: z.strictObject({
+      search: z.number().int().positive(),
+      final: z.number().int().positive(),
+    }),
+    outline_um: z.array(z.array(z.tuple([z.number(), z.number()]))).min(1),
+    // Parameters with either a score or the reasons for a rejection.
+    journal: z.array(z.record(z.string(), z.unknown())).min(1),
+  })
+  .meta({ id: 'ShapeResult' });
+/** One search of one task by one strategy. */
+export const StrategyTrialSchema = z
+  .strictObject({
+    task: name,
+    strategy: name,
+    seed: z.number().int().nonnegative(),
+    // Fingerprint of the scorer, which strategies cannot change.
+    evaluator: z.string().regex(/^[0-9a-f]{16}$/),
+    start_db: z.number(),
+    best_db: z.number(),
+    simulations: z.number().int().positive(),
+    rejected: z.number().int().nonnegative(),
+  })
+  .refine((t) => t.best_db <= t.start_db, 'the start is scored, so the best cannot be worse')
+  .meta({ id: 'StrategyTrial' });
+/** A competition between search strategies; the verdict on it is computed, never submitted. */
+export const StrategyRoundSchema = z
+  .strictObject({
+    baseline: name,
+    strategies_sha256: z.string().regex(/^[0-9a-f]{64}$/),
+    layers: z.number().int().positive(),
+    max_simulations: z.number().int().positive(),
+    // Mean gain below which two strategies count as equal.
+    margin_db: positive().default(0.02),
+    practice: z.array(StrategyTrialSchema).min(1),
+    // Empty until a strategy has won on the practice tasks.
+    held_out: z.array(StrategyTrialSchema).default([]),
+  })
+  .meta({ id: 'StrategyRound' });
 export const PDKSchema = z
   .strictObject({
     schema_version: z.literal('1.0'),
@@ -919,6 +971,9 @@ export const Contracts = {
   LineCandidate: LineCandidateSchema,
   ShapeGoal: ShapeGoalSchema,
   ShapeCandidate: ShapeCandidateSchema,
+  ShapeResult: ShapeResultSchema,
+  StrategyTrial: StrategyTrialSchema,
+  StrategyRound: StrategyRoundSchema,
   ReferenceFile: ReferenceFileSchema,
   ReferencePath: ReferencePathSchema,
   ReferenceDevice: ReferenceDeviceSchema,
@@ -938,6 +993,9 @@ export type LineGoal = z.infer<typeof LineGoalSchema>;
 export type LineCandidate = z.infer<typeof LineCandidateSchema>;
 export type ShapeGoal = z.infer<typeof ShapeGoalSchema>;
 export type ShapeCandidate = z.infer<typeof ShapeCandidateSchema>;
+export type ShapeResult = z.infer<typeof ShapeResultSchema>;
+export type StrategyTrial = z.infer<typeof StrategyTrialSchema>;
+export type StrategyRound = z.infer<typeof StrategyRoundSchema>;
 export type PDK = z.infer<typeof PDKSchema>;
 export type Circuit = z.infer<typeof CircuitSchema>;
 export type CircuitHierarchy = z.infer<typeof CircuitHierarchySchema>;

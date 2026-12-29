@@ -1,0 +1,119 @@
+{
+  "name": "nitride_crossing",
+  "stack": {
+    "core_index": 2.0,
+    "cladding_index": 1.444,
+    "thickness_um": 0.4
+  },
+  "wavelengths_um": [1.5, 1.55, 1.6],
+  "region_um": [10.8, 10.8],
+  "minimum_feature_um": 0.15,
+  "parameters": {
+    "w0": [0.54, 4.32],
+    "w1": [0.54, 4.32],
+    "w2": [0.54, 4.32],
+    "w3": [0.54, 4.32],
+    "w4": [0.54, 4.32],
+    "w5": [0.54, 4.32]
+  },
+  "start": {
+    "w0": 1.8,
+    "w1": 1.8,
+    "w2": 1.8,
+    "w3": 1.8,
+    "w4": 1.8,
+    "w5": 1.8
+  },
+  "strips": [
+    {
+      "axis": "x",
+      "mirrored": true,
+      "stations": [
+        {
+          "at_um": 0.0,
+          "width_um": "w0"
+        },
+        {
+          "at_um": 1.44,
+          "width_um": "w1"
+        },
+        {
+          "at_um": 2.34,
+          "width_um": "w2"
+        },
+        {
+          "at_um": 3.24,
+          "width_um": "w3"
+        },
+        {
+          "at_um": 3.96,
+          "width_um": "w4"
+        },
+        {
+          "at_um": 4.68,
+          "width_um": "w5"
+        },
+        {
+          "at_um": 5.4,
+          "width_um": 0.9
+        }
+      ]
+    },
+    {
+      "axis": "y",
+      "mirrored": true,
+      "stations": [
+        {
+          "at_um": 0.0,
+          "width_um": "w0"
+        },
+        {
+          "at_um": 1.44,
+          "width_um": "w1"
+        },
+        {
+          "at_um": 2.34,
+          "width_um": "w2"
+        },
+        {
+          "at_um": 3.24,
+          "width_um": "w3"
+        },
+        {
+          "at_um": 3.96,
+          "width_um": "w4"
+        },
+        {
+          "at_um": 4.68,
+          "width_um": "w5"
+        },
+        {
+          "at_um": 5.4,
+          "width_um": 0.9
+        }
+      ]
+    }
+  ],
+  "input": {
+    "side": "west",
+    "width_um": 0.9
+  },
+  "outputs": [
+    {
+      "side": "east",
+      "width_um": 0.9,
+      "target": 1
+    },
+    {
+      "side": "south",
+      "width_um": 0.9
+    },
+    {
+      "side": "north",
+      "width_um": 0.9
+    }
+  ],
+  "mirror_y": true,
+  "maximum_loss_db": 0.1,
+  "max_evaluations": 30
+}

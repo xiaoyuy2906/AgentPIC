@@ -4496,6 +4496,228 @@
           "type": "number"
         }
       },
+      "ShapeResult": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "evaluator": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ShapeCandidate"
+          },
+          "start": {
+            "type": "object",
+            "properties": {
+              "loss_db": {
+                "type": "number"
+              },
+              "transmission": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "required": [
+              "loss_db",
+              "transmission"
+            ],
+            "additionalProperties": false
+          },
+          "winner": {
+            "type": "object",
+            "properties": {
+              "loss_db": {
+                "type": "number"
+              },
+              "transmission": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "required": [
+              "loss_db",
+              "transmission"
+            ],
+            "additionalProperties": false
+          },
+          "layers": {
+            "type": "object",
+            "properties": {
+              "search": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "final": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "search",
+              "final"
+            ],
+            "additionalProperties": false
+          },
+          "outline_um": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "journal": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "goal",
+          "evaluator",
+          "parameters",
+          "start",
+          "winner",
+          "layers",
+          "outline_um",
+          "journal"
+        ],
+        "additionalProperties": false
+      },
+      "StrategyTrial": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "strategy": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "evaluator": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "start_db": {
+            "type": "number"
+          },
+          "best_db": {
+            "type": "number"
+          },
+          "simulations": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rejected": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "task",
+          "strategy",
+          "seed",
+          "evaluator",
+          "start_db",
+          "best_db",
+          "simulations",
+          "rejected"
+        ],
+        "additionalProperties": false
+      },
+      "StrategyRound": {
+        "type": "object",
+        "properties": {
+          "baseline": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "strategies_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "layers": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "max_simulations": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "margin_db": {
+            "default": 0.02,
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "practice": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StrategyTrial"
+            }
+          },
+          "held_out": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StrategyTrial"
+            }
+          }
+        },
+        "required": [
+          "baseline",
+          "strategies_sha256",
+          "layers",
+          "max_simulations",
+          "practice"
+        ],
+        "additionalProperties": false
+      },
       "ReferenceFile": {
         "type": "object",
         "properties": {

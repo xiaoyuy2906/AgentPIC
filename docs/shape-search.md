@@ -4,6 +4,14 @@
 
 A goal file describes a planar device as strips whose widths and positions name parameters. The TypeScript core parses it with Zod, resolves every candidate to numbers and rejects those that leave the region, the ranges or the minimum feature. KLayout fills gaps too narrow to make and checks the drawn shape. Only what passes is simulated in 3D by FDTDX, and SciPy's COBYQA proposes the next one. Nothing is sent to a cloud service. See ADR-013 in [architecture.md](architecture.md).
 
+Python computes and TypeScript checks. The finished search goes back to the core (`core/src/shape-result.ts`), which judges every simulated shape again, counts the simulations against the budget, recomputes the loss from the transmitted powers and alone decides whether the goal was met. Scoring lives in `src/agentpic/evaluate_shape.py`, apart from the search; each result carries a fingerprint of the scorer, and a test fails when a stored result was scored by another one.
+
+## Changing the search itself
+
+    uv run --group em python -m agentpic.compare_strategies round.json
+
+`src/agentpic/strategies.py` holds the search strategies and is the one file meant to be rewritten. Strategies compete with the same number of simulations on `goals/practice`; only those that win there meet `goals/held-out`. The core decides (`core/src/strategy-verdict.ts`): a strategy is kept only if it also wins on the unseen tasks, and an unfair comparison gets no verdict. No round has been run yet, so no strategy has been shown to beat COBYQA.
+
 ## Check against published designs
 
 Two devices published in [autophotonicdesign](https://github.com/flexcompute/autophotonicdesign), drawn from their source code and simulated on an Apple M4. Silicon 3.47 in oxide 1.44, 500 × 220 nm guides. The authors' figures come from Tidy3D.

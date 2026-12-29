@@ -1,0 +1,61 @@
+"""Strategies compete under one budget and one scorer they cannot reach."""
+
+import ast
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from agentpic.optimize_shape import search
+from agentpic.strategies import STRATEGIES
+
+ROOT = Path(__file__).parents[1]
+GOAL = {
+    "parameters": {k: [0, 2] for k in "abcdef"},
+    "start": {k: 1.5 for k in "abcdef"},
+    "max_evaluations": 30,
+}
+
+
+def bowl(values):
+    return {"loss_db": sum((v - 0.6) ** 2 for v in values.values())}
+
+
+@pytest.mark.parametrize("name", STRATEGIES)
+def test_a_strategy_starts_at_the_start_and_cannot_exceed_the_budget(name):
+    def check(values):
+        return {"problems": ["too wide"] if values["a"] > 1.8 else [], "shape": values}
+
+    runs = [search(GOAL, check, bowl, strategy=STRATEGIES[name], seed=3) for _ in range(2)]
+    best, journal = runs[0]
+    scores = [row["loss_db"] for row in journal if "loss_db" in row]
+    assert runs[0] == runs[1]
+    assert {k: journal[0][k] for k in GOAL["start"]} == GOAL["start"]
+    assert len(scores) <= GOAL["max_evaluations"]
+    assert bowl(best)["loss_db"] == min(scores) <= scores[0]
+
+
+def test_strategies_import_nothing_that_scores():
+    tree = ast.parse((ROOT / "src/agentpic/strategies.py").read_text())
+    modules = {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+    modules |= {
+        a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names
+    }
+    assert modules <= {"__future__", "collections", "numpy", "scipy"}
+
+
+def test_held_out_tasks_are_not_practice_tasks():
+    def tasks(folder):
+        goals = [json.loads(f.read_text()) for f in (ROOT / "goals" / folder).glob("*.json")]
+        return [json.dumps([g["stack"], g["wavelengths_um"], g["region_um"]]) for g in goals]
+
+    assert tasks("practice") and tasks("held-out")
+    assert not set(tasks("practice")) & set(tasks("held-out"))
+
+
+def test_scores_are_repeatable_for_equal_points():
+    seen = []
+    search(GOAL, lambda v: {"problems": [], "shape": v}, lambda v: seen.append(v) or bowl(v))
+    assert len({tuple(v.values()) for v in seen}) == len(seen)
+    assert np.isfinite([sum(v.values()) for v in seen]).all()

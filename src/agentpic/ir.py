@@ -1078,6 +1078,74 @@ class ShapePort(ContractModel):
     target: Target1 | None = None
 
 
+class Start(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    loss_db: float
+    transmission: list[list[float]]
+
+
+class Winner(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    loss_db: float
+    transmission: list[list[float]]
+
+
+class Layers(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    search: Annotated[int, Field(gt=0, le=9007199254740991)]
+    final: Annotated[int, Field(gt=0, le=9007199254740991)]
+
+
+type OutlineUmItem = Annotated[tuple[float, float], Field(max_length=2, min_length=2)]
+
+
+class ShapeResult(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    goal: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    evaluator: Annotated[str, Field(pattern="^[0-9a-f]{16}$")]
+    parameters: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), float]
+    start: Start
+    winner: Winner
+    layers: Layers
+    outline_um: Annotated[list[list[OutlineUmItem]], Field(min_length=1)]
+    journal: Annotated[list[dict[str, Any]], Field(min_length=1)]
+
+
+class StrategyTrial(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    task: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    strategy: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    seed: Annotated[int, Field(ge=0, le=9007199254740991)]
+    evaluator: Annotated[str, Field(pattern="^[0-9a-f]{16}$")]
+    start_db: float
+    best_db: float
+    simulations: Annotated[int, Field(gt=0, le=9007199254740991)]
+    rejected: Annotated[int, Field(ge=0, le=9007199254740991)]
+
+
+class StrategyRound(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    baseline: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    strategies_sha256: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+    layers: Annotated[int, Field(gt=0, le=9007199254740991)]
+    max_simulations: Annotated[int, Field(gt=0, le=9007199254740991)]
+    margin_db: Annotated[float, Field(gt=0.0)] = 0.02
+    practice: Annotated[list[StrategyTrial], Field(min_length=1)]
+    held_out: Annotated[list[StrategyTrial], Field(validate_default=True)] = []
+
+
 class ReferenceFile(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -1676,6 +1744,9 @@ class Contracts(ContractModel):
     LineCandidate_1: Annotated[LineCandidate, Field(alias="LineCandidate")]
     ShapeGoal_1: Annotated[ShapeGoal, Field(alias="ShapeGoal")]
     ShapeCandidate: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), float]
+    ShapeResult_1: Annotated[ShapeResult, Field(alias="ShapeResult")]
+    StrategyTrial_1: Annotated[StrategyTrial, Field(alias="StrategyTrial")]
+    StrategyRound_1: Annotated[StrategyRound, Field(alias="StrategyRound")]
     ReferenceFile_1: Annotated[ReferenceFile, Field(alias="ReferenceFile")]
     ReferencePath_1: Annotated[ReferencePath, Field(alias="ReferencePath")]
     ReferenceDevice_1: Annotated[ReferenceDevice, Field(alias="ReferenceDevice")]

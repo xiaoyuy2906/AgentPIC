@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/ShapeResult",
+  "$defs": {
+    "ShapeResult": {
+      "type": "object",
+      "properties": {
+        "goal": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "evaluator": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "parameters": {
+          "$ref": "#/$defs/ShapeCandidate"
+        },
+        "start": {
+          "type": "object",
+          "properties": {
+            "loss_db": {
+              "type": "number"
+            },
+            "transmission": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "required": [
+            "loss_db",
+            "transmission"
+          ],
+          "additionalProperties": false
+        },
+        "winner": {
+          "type": "object",
+          "properties": {
+            "loss_db": {
+              "type": "number"
+            },
+            "transmission": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "required": [
+            "loss_db",
+            "transmission"
+          ],
+          "additionalProperties": false
+        },
+        "layers": {
+          "type": "object",
+          "properties": {
+            "search": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "final": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "search",
+            "final"
+          ],
+          "additionalProperties": false
+        },
+        "outline_um": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "journal": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        }
+      },
+      "required": [
+        "goal",
+        "evaluator",
+        "parameters",
+        "start",
+        "winner",
+        "layers",
+        "outline_um",
+        "journal"
+      ],
+      "additionalProperties": false
+    },
+    "ShapeCandidate": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "number"
+      }
+    }
+  }
+}

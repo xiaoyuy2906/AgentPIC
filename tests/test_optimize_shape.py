@@ -7,8 +7,9 @@ import numpy as np
 import pytest
 
 from agentpic.backends.planar_fdtd import core_fill, coverage, mode_transmission
+from agentpic.evaluate_shape import Simulator, drawn, fingerprint, guide, makeable, outline
 from agentpic.optimize_line import core
-from agentpic.optimize_shape import Simulator, drawn, guide, makeable, outline, search
+from agentpic.optimize_shape import search
 
 GOAL = Path(__file__).parents[1] / "goals/soi_crossing.json"
 
@@ -133,3 +134,25 @@ def test_a_published_1x2_design_splits_the_light_evenly():
     upper, lower = (t[0] for t in result["transmission"])
     # The coarsest grid costs about 0.2 dB; a mirror plane at y = 0 once made this 0.9 dB.
     assert upper == pytest.approx(lower, rel=0.05) and 0.94 < upper + lower < 1.005
+
+
+def test_stored_search_results_were_scored_by_the_current_evaluator():
+    """Change the scorer in its own commit, then run `optimize_shape --rescore` on each result."""
+    pytest.importorskip("fdtdx")
+    root = Path(__file__).parents[1]
+    checked = 0
+    for stored in sorted((root / "docs/data").glob("*.search.json")):
+        result = json.loads(stored.read_text())
+        if "outline_um" not in result:
+            continue  # a search over electrodes, which has its own acceptance criteria
+        goal = core("shape-goal", root / f"goals/{result['goal']}.json")
+        assert result["evaluator"] == fingerprint(goal), stored.name
+        checked += 1
+    assert checked
+
+
+def test_the_fingerprint_covers_what_is_scored_and_not_how_it_is_searched(goal):
+    pytest.importorskip("fdtdx")
+    name = fingerprint(goal)
+    assert fingerprint({**goal, "max_evaluations": 5, "maximum_loss_db": 1}) == name
+    assert fingerprint({**goal, "minimum_feature_um": 0.1}) != name

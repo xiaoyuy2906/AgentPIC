@@ -1,5 +1,6 @@
 {
  "goal": "soi_crossing",
+ "evaluator": "e30deee632c8ed51",
  "parameters": {
   "w0": 0.3,
   "w1": 1.3462,
