@@ -1,0 +1,129 @@
+{
+ "baseline": "cobyqa",
+ "strategies_sha256": "3f727cfea1ef6dd08a49b8be7e09117a89cdee8df635982bca7954335e919a42",
+ "layers": 4,
+ "max_simulations": 30,
+ "practice": [
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 0,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.2916967272758484,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 1,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.2916967272758484,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "random_points",
+   "seed": 0,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 1.1350595951080322,
+   "simulations": 30,
+   "rejected": 5
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "random_points",
+   "seed": 1,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 1.1350595951080322,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "spread_then_cobyqa",
+   "seed": 0,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.2552645802497864,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "spread_then_cobyqa",
+   "seed": 1,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.20950666069984436,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 0,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.10080717504024506,
+   "simulations": 30,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 1,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.10080717504024506,
+   "simulations": 30,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "random_points",
+   "seed": 0,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 1.5783741474151611,
+   "simulations": 30,
+   "rejected": 56
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "random_points",
+   "seed": 1,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 1.0128424167633057,
+   "simulations": 30,
+   "rejected": 35
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "spread_then_cobyqa",
+   "seed": 0,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.18107685446739197,
+   "simulations": 30,
+   "rejected": 9
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "spread_then_cobyqa",
+   "seed": 1,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.4033445119857788,
+   "simulations": 30,
+   "rejected": 11
+  }
+ ],
+ "held_out": []
+}

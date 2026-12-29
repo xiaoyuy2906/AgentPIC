@@ -59,3 +59,47 @@ def test_scores_are_repeatable_for_equal_points():
     search(GOAL, lambda v: {"problems": [], "shape": v}, lambda v: seen.append(v) or bowl(v))
     assert len({tuple(v.values()) for v in seen}) == len(seen)
     assert np.isfinite([sum(v.values()) for v in seen]).all()
+
+
+def test_recorded_rounds_are_judged_again_by_the_core():
+    from agentpic.optimize_line import core
+
+    files = sorted((ROOT / "docs/data/strategy-rounds").glob("round-*.json"))
+    assert files
+    decisions = {
+        f.stem: {v["strategy"]: v["decision"] for v in core("strategy-verdict", f)} for f in files
+    }
+    assert decisions["round-1"] == {"random_points": "reject", "spread_then_cobyqa": "reject"}
+
+
+def test_only_strategies_that_draw_are_simulated_again(tmp_path, monkeypatch):
+    from agentpic import compare_strategies as c
+
+    class Pool:
+        def __init__(self, workers): ...
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_): ...
+        def map(self, f, jobs):
+            return [f(j) for j in jobs]
+
+    ran = []
+
+    def simulator(goal, layers):
+        ran.append(goal["name"])
+        return bowl
+
+    monkeypatch.setattr(c, "ProcessPoolExecutor", Pool)
+    monkeypatch.setattr(c, "core", lambda command, file: {**GOAL, "name": "bowl"})
+    monkeypatch.setattr(c, "checker", lambda goal, file: lambda v: {"problems": [], "shape": v})
+    monkeypatch.setattr(c, "Simulator", simulator)
+    monkeypatch.setattr(c, "fingerprint", lambda goal: "0" * 16)
+    (tmp_path / "bowl.json").write_text("{}")
+    log = tmp_path / "round.journal.jsonl"
+    trials = c.compete(tmp_path, ["cobyla", "random_points"], 1, log)
+    assert len(ran) == 3
+    assert sorted((t["strategy"], t["seed"]) for t in trials) == [
+        (s, i) for s in ("cobyla", "random_points") for i in (0, 1)
+    ]
+    assert len(log.read_text().splitlines()) == 90

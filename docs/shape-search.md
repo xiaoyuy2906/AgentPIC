@@ -10,7 +10,17 @@ Python computes and TypeScript checks. The finished search goes back to the core
 
     uv run --group em python -m agentpic.compare_strategies round.json
 
-`src/agentpic/strategies.py` holds the search strategies and is the one file meant to be rewritten. Strategies compete with the same number of simulations on `goals/practice`; only those that win there meet `goals/held-out`. The core decides (`core/src/strategy-verdict.ts`): a strategy is kept only if it also wins on the unseen tasks, and an unfair comparison gets no verdict. No round has been run yet, so no strategy has been shown to beat COBYQA.
+`src/agentpic/strategies.py` holds the search strategies and is the one file meant to be rewritten. Strategies compete with the same number of simulations on `goals/practice`; only those that win there meet `goals/held-out`. The core decides (`core/src/strategy-verdict.ts`): a strategy is kept only if it also wins on the unseen tasks, and an unfair comparison gets no verdict.
+
+**So far no strategy has been shown to beat COBYQA, the one in use.** Round 1 ([data](data/strategy-rounds/round-1.json)), 30 simulations per trial, two seeds, loss on a coarse grid that only ranks strategies:
+
+| Practice task | Start | COBYQA | Random points | Spread, then COBYQA |
+|---|---|---|---|---|
+| Crossing, 6 parameters | 1.135 dB | 0.292 / 0.292 | 1.135 / 1.135 | **0.255 / 0.210** |
+| 1×2 splitter, 10 parameters | 2.161 dB | **0.101 / 0.101** | 1.578 / 1.013 | 0.181 / 0.403 |
+| Verdict | | in use | rejected | rejected |
+
+Spreading 16 points first helped the crossing but left too few simulations to refine the splitter. Neither newcomer met the unseen tasks.
 
 ## Check against published designs
 

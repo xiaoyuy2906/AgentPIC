@@ -28,6 +28,24 @@ def cobyqa(score: Score, start: np.ndarray, rng: np.random.Generator, step: floa
     )
 
 
+def cobyla(score: Score, start: np.ndarray, rng: np.random.Generator, step: float = 0.05) -> None:
+    """Linear models need n + 1 scores before the first step; COBYQA's quadratic ones 2n + 1."""
+    from scipy.optimize import minimize
+
+    minimize(
+        score,
+        start,
+        method="COBYLA",
+        bounds=[(0, 1)] * len(start),
+        options={"rhobeg": step, "tol": 1e-3, "maxiter": 10**4},
+    )
+
+
+def cobyla_wide(score: Score, start: np.ndarray, rng: np.random.Generator) -> None:
+    """The same with a first step twice as long, for starts far from a good shape."""
+    cobyla(score, start, rng, step=0.1)
+
+
 def random_points(score: Score, start: np.ndarray, rng: np.random.Generator) -> None:
     """The reference every strategy must beat: unrelated points over the whole range."""
     while True:
@@ -43,4 +61,6 @@ def spread_then_cobyqa(score: Score, start: np.ndarray, rng: np.random.Generator
     cobyqa(score, min(points, key=score), rng)
 
 
-STRATEGIES = {f.__name__: f for f in (cobyqa, random_points, spread_then_cobyqa)}
+STRATEGIES = {
+    f.__name__: f for f in (cobyqa, cobyla, cobyla_wide, random_points, spread_then_cobyqa)
+}
