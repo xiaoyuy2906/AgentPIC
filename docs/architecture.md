@@ -122,7 +122,7 @@ The evidence records the cross-section geometry (width at mid-height, thickness,
 
 ## ADR-010: The capability audit is code with test evidence
 
-Accepted. `core/src/capabilities.ts` lists every capability with a domain, a status (`implemented`, `partial` or `missing`), the tests that prove it and its limitation. `core/tests/capabilities.test.ts` fails if an implemented or partial capability names no test or a test that does not exist, or if a missing capability claims evidence. The same list is served by `GET /v1/capabilities`, MCP `get_capabilities` and `agentpic capabilities [--missing]`, and generates the README table, which CI checks for drift. An agent choosing the next task reads the missing list rather than prose.
+Accepted. `core/src/capabilities.ts` lists every capability with a domain, a status (`implemented`, `partial` or `missing`), the tests that prove it and its limitation. `core/tests/capabilities.test.ts` fails if an implemented or partial capability names no test or a test that does not exist, or if a missing capability claims evidence. The same list is served by `GET /v1/capabilities`, MCP `get_capabilities` and `agentpic capabilities [--missing]`, and generates the `docs/capabilities.md` table, which CI checks for drift. An agent choosing the next task reads the missing list rather than prose.
 
 ## ADR-011: Cross-section modes may also come from tidy3d's local FDE solver, through meow
 

@@ -1,4 +1,4 @@
-/** The capability audit must name tests that exist and match the README it generates. */
+/** The capability audit must name tests that exist and match the table it generates. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
@@ -34,8 +34,8 @@ test('every implemented or partial capability names tests that exist', async () 
   }
   assert.equal(new Set(CAPABILITIES.map((c) => c.name)).size, CAPABILITIES.length);
 });
-test('the README capability table is generated from the registry', async () => {
-  const readme = await readFile(path.join(projectRoot, 'README.md'), 'utf8');
+test('the capability table is generated from the registry', async () => {
+  const readme = await readFile(path.join(projectRoot, 'docs/capabilities.md'), 'utf8');
   const table = readme.slice(
     readme.indexOf(TABLE_START) + TABLE_START.length,
     readme.indexOf(TABLE_END),

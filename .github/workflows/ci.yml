@@ -32,7 +32,7 @@ jobs:
       # The em group adds FDTDX so the slab validation of the characterization method runs in CI.
       - run: uv sync --locked --group em
       - run: pnpm run generate
-      - run: git diff --exit-code -- schemas src/agentpic/ir.py designs README.md
+      - run: git diff --exit-code -- schemas src/agentpic/ir.py designs docs/capabilities.md
       - run: pnpm run typecheck
       - run: pnpm run format:check
       - run: uv run ruff check src tests
