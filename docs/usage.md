@@ -3,7 +3,7 @@
 ## Commands and designs
 
 ```sh
-pnpm --silent agentpic design designs/mzi.json        # compile → layout → simulate → verify
+pnpm --silent agentpic design designs/mzi.json        # compile → layout → simulate → verify → report.html; --json for scripts
 pnpm --silent agentpic verify <run_id>                # re-check persisted artifacts
 pnpm --silent agentpic compile designs/ring.json      # typed, semantically validated IR only
 pnpm --silent agentpic flatten examples/cascaded_mzi.hierarchy.json

@@ -45,6 +45,7 @@ designs/mzi.json ──► compile (TS) ──► EngineeringIR ──► layout
 | `core/src/runtime.ts` | Workflow execution, artifacts, provenance, run lookup |
 | `core/src/verification.ts` | Layout/LVS-lite checks in TS; orchestrates Python checks; builds the report |
 | `core/src/backends.ts`, `paths.ts` | Python process boundary; project root |
+| `core/src/report.ts` | `report.html` and the terminal summary: the drawn design and its simulation on one page |
 | `core/src/capabilities.ts` | Capability audit and the table generator for docs/capabilities.md |
 | `core/src/api.ts`, `mcp.ts`, `cli.ts` | HTTP, MCP and command-line surfaces over the same functions |
 | `core/src/check.ts`, `json.ts` | Check-result helper; canonical JSON for hashing and comparison |

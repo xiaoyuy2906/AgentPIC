@@ -24,11 +24,10 @@ uv sync --locked
 pnpm --silent agentpic design designs/mzm_ltoi_100g.json
 ```
 
-最后应显示 `"status": "completed"`，并给出结果文件夹。里面主要看：
+终端会显示设计和仿真结果，并给出 `report.html` 的路径。**打开这个网页**，就能看到芯片图、光谱、关键数字和检查结果。同一文件夹里还有：
 
 | 文件 | 内容 |
 |---|---|
-| `layout.svg` | 芯片图，用浏览器打开 |
 | `design.gds` | 版图文件，用 [KLayout](https://www.klayout.de) 打开 |
 | `spectrum.csv` | 每个出口有多少光 |
 | `verification.json` | 每项检查的结果：`pass`、`fail` 或 `not_run` |
@@ -37,7 +36,7 @@ pnpm --silent agentpic design designs/mzm_ltoi_100g.json
 
 **看它拒绝：** 把 `length_um` 改成 `-5`，还没仿真就会被拦下。
 
-运行测试：`pnpm test` 和 `uv run pytest -q`。
+给脚本用时加 `--json`。运行测试：`pnpm test` 和 `uv run pytest -q`。
 
 ## 已经设计出什么
 

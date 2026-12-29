@@ -39,7 +39,9 @@ try {
       if (result.verification.status === 'failed') process.exitCode = 1;
     } else {
       const result = await runtime.run(input);
-      print(result);
+      const summary = args.includes('--json') ? null : await runtime.summary(result);
+      if (summary) console.log(summary);
+      else print(result);
       if (result.status === 'failed') process.exitCode = 1;
     }
   } else if (command === 'line-goal') {
@@ -80,7 +82,7 @@ try {
     );
   } else {
     console.error(
-      'Usage: agentpic physics GOAL; compile|flatten|validate|simulate|design FILE; line-goal|line-candidates|shape-goal|shape-candidates GOAL; shape-result GOAL; strategy-verdict ROUND; verify RUN_ID; serve; mcp; capabilities [--missing]; schema [--runs-dir DIR]',
+      'Usage: agentpic physics GOAL; compile|flatten|validate|simulate|design FILE; line-goal|line-candidates|shape-goal|shape-candidates GOAL; shape-result GOAL; strategy-verdict ROUND; verify RUN_ID; serve; mcp; capabilities [--missing]; schema [--runs-dir DIR]; design prints a summary, or JSON with --json',
     );
     process.exitCode = command === '--help' ? 0 : 2;
   }

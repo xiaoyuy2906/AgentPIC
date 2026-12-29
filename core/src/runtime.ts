@@ -16,13 +16,17 @@ import { compile, backannotate, canonical, sha256, validateIR } from './compiler
 import { applyOperatingPoint, resolveVariables } from './tuning.js';
 import {
   RunResultSchema,
+  SimulationResultSchema,
   TuningResultSchema,
+  VerificationReportSchema,
   type EngineeringIR,
   type LayoutResult,
   type RunResult,
+  type SimulationResult,
   type VerificationReport,
 } from './contracts.js';
 import { PythonBackend, projectRoot, type ScientificBackend } from './backends.js';
+import { reportHTML, summarize, summaryText } from './report.js';
 import { readJSON, verifyArtifacts, controlSettings } from './verification.js';
 export async function writeJSON(file: string, data: unknown) {
   await writeFile(`${file}.tmp`, JSON.stringify(data, null, 2) + '\n');
@@ -95,7 +99,8 @@ export class Runtime {
       elapsed_seconds: undefined as number | undefined,
       error: undefined as string | undefined,
     }));
-    let layout: LayoutResult,
+    let layout: LayoutResult | undefined,
+      simulation: SimulationResult | undefined,
       verification: VerificationReport | undefined,
       error: string | null = null;
     const event = async (name: string, state: string, detail?: string, elapsed?: number) => {
@@ -127,7 +132,7 @@ export class Runtime {
         await writeJSON(path.join(directory, 'layout.json'), layout);
       },
       backannotate: async () => {
-        ir = backannotate(ir, layout);
+        ir = backannotate(ir, layout!);
         await writeJSON(path.join(directory, 'engineering_ir.json'), ir);
         await writeJSON(path.join(directory, 'netlist.json'), ir.netlist);
       },
@@ -142,17 +147,18 @@ export class Runtime {
         await writeJSON(path.join(directory, 'controls.json'), controlSettings(ir));
       },
       simulate: async () => {
-        const simulation = await this.backend.simulate(ir);
-        await writeJSON(path.join(directory, 'simulation.json'), simulation);
+        const result = await this.backend.simulate(ir);
+        simulation = result;
+        await writeJSON(path.join(directory, 'simulation.json'), result);
         await writeFile(
           path.join(directory, 'spectrum.csv'),
           'wavelength_nm,output_port,input_port,real,imag,power\n' +
-            simulation.wavelength_nm
+            result.wavelength_nm
               .flatMap((w, k) =>
-                simulation.ports.flatMap((output, i) =>
-                  simulation.ports.map((input, j) => {
-                    const real = simulation.s_real[k][i][j],
-                      imag = simulation.s_imag[k][i][j];
+                result.ports.flatMap((output, i) =>
+                  result.ports.map((input, j) => {
+                    const real = result.s_real[k][i][j],
+                      imag = result.s_imag[k][i][j];
                     return `${w},${output},${input},${real},${imag},${real ** 2 + imag ** 2}`;
                   }),
                 ),
@@ -192,12 +198,23 @@ export class Runtime {
         break;
       }
     }
+    if (simulation)
+      await writeFile(
+        path.join(directory, 'report.html'),
+        reportHTML(
+          summarize(ir, simulation, verification),
+          simulation.wavelength_nm,
+          layout && (await readFile(path.join(directory, 'layout.svg'), 'utf8')),
+          error,
+        ),
+      );
     const artifacts: RunResult['artifacts'] = [];
     const media: Record<string, string> = {
       '.json': 'application/json',
       '.jsonl': 'application/x-ndjson',
       '.csv': 'text/csv',
       '.svg': 'image/svg+xml',
+      '.html': 'text/html',
       '.gds': 'application/octet-stream',
     };
     for (const name of (await readdir(directory)).sort()) {
@@ -229,6 +246,20 @@ export class Runtime {
     });
     await writeJSON(path.join(directory, 'run.json'), result);
     return result;
+  }
+  /** The design and its simulation in words, or null when the run stopped before simulating. */
+  async summary(run: RunResult): Promise<string | null> {
+    if (!run.artifacts.some((a) => a.name === 'report.html')) return null;
+    const file = (name: string) => readJSON(path.join(run.artifact_directory, name));
+    const verified = run.artifacts.some((a) => a.name === 'verification.json');
+    return summaryText(
+      summarize(
+        validateIR(await file('engineering_ir.json')),
+        SimulationResultSchema.parse(await file('simulation.json')),
+        verified ? VerificationReportSchema.parse(await file('verification.json')) : undefined,
+      ),
+      run,
+    );
   }
   async directory(id: string) {
     if (!/^[0-9a-f]{16}-[0-9a-f]{12}$/.test(id)) throw new Error('Unknown run');

@@ -26,11 +26,10 @@ uv sync --locked
 pnpm --silent agentpic design designs/mzm_ltoi_100g.json
 ```
 
-It should end with `"status": "completed"` and print the folder of the run. Look there at:
+It prints the design and its simulation results, and the path of `report.html`. **Open that page**: the chip, its spectrum, the key numbers and the checks. Beside it:
 
 | File | What it is |
 |---|---|
-| `layout.svg` | Picture of the chip; opens in a browser |
 | `design.gds` | The layout itself; opens in [KLayout](https://www.klayout.de) |
 | `spectrum.csv` | How much light leaves each output |
 | `verification.json` | Every check: `pass`, `fail` or `not_run` |
@@ -39,7 +38,7 @@ It should end with `"status": "completed"` and print the folder of the run. Look
 
 **See it refuse.** Set `length_um` to `-5`: it is rejected before anything is simulated.
 
-Run the tests with `pnpm test` and `uv run pytest -q`.
+For scripts, add `--json`. Run the tests with `pnpm test` and `uv run pytest -q`.
 
 ## What it has designed
 
