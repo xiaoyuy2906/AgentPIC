@@ -38,6 +38,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pydantic" },
     { name = "sax" },
+    { name = "scikit-fem" },
     { name = "scipy" },
 ]
 
@@ -59,6 +60,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2,<3" },
     { name = "pydantic", specifier = ">=2.9,<3" },
     { name = "sax", specifier = "==0.18.2" },
+    { name = "scikit-fem", specifier = "==13.1.0" },
     { name = "scipy", specifier = ">=1.16,<2" },
 ]
 
@@ -2980,6 +2982,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/e5/e8/d5596c5f0e9a997135ed8fe602adb7061268a419ebc73f39c595b218f1b7/sax-0.18.2.tar.gz", hash = "sha256:39c0f8ca245d77616f722856f8f838d22703d6c8bef58da2969426de1217bcdb", size = 112480, upload-time = "2026-06-09T16:44:07.799Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e6/0b/94e9a63022f9a9f347176f54c2fae034c49cfc5989bd4384c97c4b814001/sax-0.18.2-py3-none-any.whl", hash = "sha256:ccacc71c6c74a5b2aa9fd0b5436e4a64b92ee4169a0a36469ef55d68e6472f03", size = 134218, upload-time = "2026-06-09T16:44:06.567Z" },
+]
+
+[[package]]
+name = "scikit-fem"
+version = "13.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "scipy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/41/1f/ca6476cdcf4630d629b4dd44fcacd38b6fefad959051a9de7929490b3840/scikit_fem-13.1.0.tar.gz", hash = "sha256:19b8b1e200145e9c1835eb1523cd9aec89d0e7c6ad5c482aa23539c62bc162e5", size = 277167, upload-time = "2026-12-29T17:23:29.618Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/65/1b/7450fd35704df2b82dbde6562333754ff8b79992ee0819c275cbb99abda0/scikit_fem-13.1.0-py3-none-any.whl", hash = "sha256:23a31364db196614da9971a15a68f5d88567813ce26efd5ec66c77e8a032ccef", size = 333817, upload-time = "2026-12-29T17:23:27.022Z" },
 ]
 
 [[package]]
