@@ -57,6 +57,23 @@ export function coupledLength(c: Coupling, share: number) {
   const { per_um, bends } = couplingAt(c, c.design_wavelength_um);
   return Math.round((Math.asin(Math.sqrt(share)) / per_um - bends) * 1000) / 1000;
 }
+/** Steady power and temperature of the heater behind a commanded phase. Heat only adds phase, so a
+ * negative phase is reached by the next whole turn; null if the process has no heater model. */
+export function heaterPoint(
+  pdk: PDK,
+  kind: keyof PDK['components'],
+  phase_rad: number,
+  length_um: number,
+) {
+  const heating = pdk.components[kind]?.heating;
+  if (!heating) return null;
+  const turn = 2 * Math.PI;
+  const added = phase_rad < 0 ? phase_rad + turn * Math.ceil(-phase_rad / turn) : phase_rad;
+  const power_mw = (added / Math.PI) * heating.half_wave_power_mw;
+  // One mW per µm is 1000 W per metre.
+  const rise_k = ((1000 * power_mw) / length_um) * heating.heater_rise_k_per_w_per_m;
+  return { power_mw, rise_k };
+}
 /** Every PDK source that is not calibrated, as "where: reference". */
 export function uncalibratedSources(pdk: PDK) {
   return [
@@ -235,6 +252,8 @@ export function pdkChecks(ir: EngineeringIR): CheckResult[] {
         geometry.push(`${kind} fixes the length that its coupling ratio must set`);
     }
     const actuator = component!.cell.actuator_cross_section;
+    if (component!.heating && !actuator)
+      geometry.push(`${kind} states a heater but no actuator cross-section`);
     if ((kind === 'phase_shifter') !== (actuator !== null))
       geometry.push(`${kind} must declare an actuator cross-section exactly when it has one`);
     else if (actuator && pdk.cross_sections[actuator]?.layer === optical?.layer)

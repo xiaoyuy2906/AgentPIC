@@ -27,6 +27,16 @@
         }
       ],
       "validity_wavelength_um": [0.31, 5.504],
+      "thermal": {
+        "conductivity_w_per_m_k": 30.5,
+        "index_per_k": 2.45e-5,
+        "source": {
+          "kind": "literature",
+          "reference": "A. Arbabi and L. L. Goddard, Measurements of the refractive indices and thermo-optic coefficients of Si3N4 and SiOx using microring resonances, Opt. Lett. 38, 3878 (2013); conductivity from Table 2 of arXiv:2601.19732",
+          "calibrated": false,
+          "evidence": null
+        }
+      },
       "source": {
         "kind": "literature",
         "reference": "K. Luke et al., Broadband mid-infrared frequency comb generation in a Si3N4 microresonator, Opt. Lett. 40, 4823 (2015): LPCVD Si3N4 Sellmeier fit",
@@ -51,6 +61,16 @@
         }
       ],
       "validity_wavelength_um": [0.21, 6.7],
+      "thermal": {
+        "conductivity_w_per_m_k": 1.38,
+        "index_per_k": 9.5e-6,
+        "source": {
+          "kind": "literature",
+          "reference": "A. Arbabi and L. L. Goddard, Measurements of the refractive indices and thermo-optic coefficients of Si3N4 and SiOx using microring resonances, Opt. Lett. 38, 3878 (2013); conductivity from Table 2 of arXiv:2601.19732",
+          "calibrated": false,
+          "evidence": null
+        }
+      },
       "source": {
         "kind": "literature",
         "reference": "I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205 (1965)",
@@ -205,17 +225,32 @@
         "name": "phase_shifter",
         "version": "ideal_phase_shifter_v1"
       },
+      "heating": {
+        "gap_um": 2.0,
+        "thickness_um": 0.1,
+        "lower_cladding_um": 3.0,
+        "substrate_conductivity_w_per_m_k": 148,
+        "reference_wavelength_um": 1.55,
+        "half_wave_power_mw": 145.5,
+        "heater_rise_k_per_w_per_m": 0.556,
+        "source": {
+          "kind": "characterization",
+          "reference": "scikit-fem heat conduction and meow mode solution over the cross-section (agentpic.thermal). A simulation, not a measurement.",
+          "calibrated": false,
+          "evidence": "pdks/sin_demo_v1.phase_shifter.heating.json"
+        }
+      },
       "validity": {
         "wavelength_um": [1.45, 1.65],
         "parameters": {
           "length_um": [0, 100000],
           "phase_rad": [-12.566370614359172, 12.566370614359172],
-          "active_length_um": [20, 200]
+          "active_length_um": [20, 2000]
         }
       },
       "source": {
         "kind": "assumption",
-        "reference": "Commanded optical phase at the reference wavelength; no electrical-to-phase calibration.",
+        "reference": "Commanded optical phase at the reference wavelength. The heater's power is simulated for an assumed stack: a bare 0.1 µm heater 2 µm above the core, 3 µm of oxide below it, a silicon substrate.",
         "calibrated": false,
         "evidence": null
       }

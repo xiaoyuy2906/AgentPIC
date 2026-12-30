@@ -253,6 +253,14 @@ export const ElectroOpticSchema = z
     source: SourceSchema,
   })
   .meta({ id: 'ElectroOptic' });
+export const ThermalSchema = z
+  .strictObject({
+    conductivity_w_per_m_k: positive(),
+    // Change of refractive index per kelvin.
+    index_per_k: z.number(),
+    source: SourceSchema,
+  })
+  .meta({ id: 'Thermal' });
 export const MaterialSchema = z
   .discriminatedUnion('model', [
     z.strictObject({
@@ -264,6 +272,7 @@ export const MaterialSchema = z
         .strictObject({ value: positive(), source: SourceSchema })
         .nullable()
         .default(null),
+      thermal: ThermalSchema.nullable().default(null),
       source: SourceSchema,
     }),
     z.strictObject({
@@ -438,6 +447,22 @@ export const CouplingSchema = z
     'must be designed inside its wavelengths',
   )
   .meta({ id: 'Coupling' });
+/** A heater above the guide: its stack, and the power and temperature that follow from it. */
+export const HeatingSchema = z
+  .strictObject({
+    // From the top of the core to the heater.
+    gap_um: positive(),
+    thickness_um: positive(),
+    lower_cladding_um: positive(),
+    substrate_conductivity_w_per_m_k: positive(),
+    reference_wavelength_um: positive(),
+    // Steady power for a phase of pi, whatever the heater's length.
+    half_wave_power_mw: positive(),
+    // Temperature rise of the heater for one watt per metre of its length.
+    heater_rise_k_per_w_per_m: positive(),
+    source: SourceSchema,
+  })
+  .meta({ id: 'Heating' });
 export const PDKComponentSchema = z
   .strictObject({
     // Fixed cells declare local port positions; path-extruded cells have none.
@@ -464,6 +489,8 @@ export const PDKComponentSchema = z
     splitting: SplittingSchema.nullable().default(null),
     // Only for the length_set_coupler model; the engine adds the cell's `length` setting.
     coupling: CouplingSchema.nullable().default(null),
+    // Only for a component with an actuator cross-section.
+    heating: HeatingSchema.nullable().default(null),
     validity: z.strictObject({
       wavelength_um: range(),
       parameters: record(range()).default({}),

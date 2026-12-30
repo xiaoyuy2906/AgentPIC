@@ -65,7 +65,7 @@
         "length_um": 800,
         "phase_control": {
           "phase_rad": 3.141592653589793,
-          "active_length_um": 100
+          "active_length_um": 280
         }
       },
       {

@@ -19,7 +19,24 @@ The `phase_shifter` model retains the waveguide's passive propagation over its c
 
 A balanced MZI therefore has output-0 power sin²(φ₀ λ₀ / (2λ)): at λ₀, phases 0, π/2, π and 2π give powers 0, 1/2, 1 and 0. These values and the wavelength dependence are golden references in `core/tests/simulation.test.ts`.
 
-The active metal length sets a geometry footprint, not an actuator efficiency. There is no calibrated relation between voltage, current, power, temperature, induced refractive index and commanded optical phase. Software bounds do not establish thermal feasibility. Controlled designs explicitly report `phase_actuation_calibration: not_run`.
+The active metal length sets a geometry footprint, not an actuator efficiency. No measurement relates the commanded phase to voltage, current, power or temperature, so controlled designs report `phase_actuation_calibration: not_run`.
+
+### Heater power
+
+Where the process describes its heater (`heating`), `src/agentpic/thermal.py` simulates the steady power for a phase of π and the heater's temperature. scikit-fem solves heat conduction over the cross-section, meow the mode, and first-order perturbation theory gives the index change. The heater's length drops out of the power: P = P_π φ / π. Heat only adds phase, so a negative phase is reached by the next whole turn. `heater_characterization` refuses a power that does not match its stored evidence.
+
+For the demonstration process, P_π is 145.5 mW with the heater 2 µm above the core and 3 µm of oxide below. This stack is an assumption. Refining either grid or the box changes the result by at most 0.7 %.
+
+Compared with published heaters, using their stated dimensions:
+
+| Heater | Published P_π | This model |
+|---|---|---|
+| [arXiv:2601.19732](https://arxiv.org/abs/2601.19732), no trenches | 195 mW measured, 200 mW simulated | 168–235 mW: guide width and lower oxide are not stated; 1–1.5 µm and 2.5–4 µm tried |
+| [arXiv:2606.10898](https://arxiv.org/abs/2606.10898), 810 nm | 92 ± 2 mW measured, with air trenches | 99 mW without trenches, 87 mW with trenches 3 µm away |
+| [arXiv:2606.10898](https://arxiv.org/abs/2606.10898), 1550 nm | 120 ± 10 mW measured, with air trenches | 130 mW without trenches, 85 mW with trenches 3 µm away |
+| [arXiv:2408.15139](https://arxiv.org/abs/2408.15139) | 171 mW simulated | 99 mW; the difference is not explained |
+
+So it is an estimate, not a calibration. The ends of the heater, contacts, neighbouring heaters, air flow and speed are left out.
 
 ## Independent reference
 

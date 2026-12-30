@@ -602,17 +602,6 @@ class StaticPermittivity(ContractModel):
     source: Source
 
 
-class Material1(ContractModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    model: Literal["sellmeier"]
-    terms: Annotated[list[Term], Field(max_length=6, min_length=1)]
-    validity_wavelength_um: tuple[float, float]
-    static_permittivity: StaticPermittivity | None = None
-    source: Source
-
-
 class OrdinaryTerm(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -669,6 +658,15 @@ class Material3(ContractModel):
     k: Annotated[float, Field(gt=0.0)]
     validity_wavelength_um: tuple[float, float]
     resistivity_ohm_m: ResistivityOhmM | None = None
+    source: Source
+
+
+class Thermal(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    conductivity_w_per_m_k: Annotated[float, Field(gt=0.0)]
+    index_per_k: float
     source: Source
 
 
@@ -858,6 +856,20 @@ class Coupling(ContractModel):
     per_um: list[PerUmItem]
     bend_length_um: list[BendLengthUmItem]
     access_path_um: Annotated[float, Field(gt=0.0)]
+
+
+class Heating(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    gap_um: Annotated[float, Field(gt=0.0)]
+    thickness_um: Annotated[float, Field(gt=0.0)]
+    lower_cladding_um: Annotated[float, Field(gt=0.0)]
+    substrate_conductivity_w_per_m_k: Annotated[float, Field(gt=0.0)]
+    reference_wavelength_um: Annotated[float, Field(gt=0.0)]
+    half_wave_power_mw: Annotated[float, Field(gt=0.0)]
+    heater_rise_k_per_w_per_m: Annotated[float, Field(gt=0.0)]
+    source: Source
 
 
 type LayersAdditionalPropertyItem = Annotated[int, Field(ge=0, le=9007199254740991)]
@@ -1588,6 +1600,18 @@ class Route(ContractModel):
     ] = []
 
 
+class Material1(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    model: Literal["sellmeier"]
+    terms: Annotated[list[Term], Field(max_length=6, min_length=1)]
+    validity_wavelength_um: tuple[float, float]
+    static_permittivity: StaticPermittivity | None = None
+    thermal: Thermal | None = None
+    source: Source
+
+
 class PDKComponent(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -1597,6 +1621,7 @@ class PDKComponent(ContractModel):
     model: Model1
     splitting: Splitting | None = None
     coupling: Coupling | None = None
+    heating: Heating | None = None
     validity: Validity
     source: Source
 

@@ -1136,6 +1136,17 @@
                 }
               ]
             },
+            "thermal": {
+              "default": null,
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Thermal"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "source": {
               "$ref": "#/$defs/Source"
             }
@@ -1376,6 +1387,27 @@
         "kind",
         "reference",
         "calibrated"
+      ],
+      "additionalProperties": false
+    },
+    "Thermal": {
+      "type": "object",
+      "properties": {
+        "conductivity_w_per_m_k": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "index_per_k": {
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "conductivity_w_per_m_k",
+        "index_per_k",
+        "source"
       ],
       "additionalProperties": false
     },
@@ -1956,6 +1988,17 @@
             }
           ]
         },
+        "heating": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Heating"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "validity": {
           "type": "object",
           "properties": {
@@ -2088,6 +2131,53 @@
         "per_um",
         "bend_length_um",
         "access_path_um"
+      ],
+      "additionalProperties": false
+    },
+    "Heating": {
+      "type": "object",
+      "properties": {
+        "gap_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thickness_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "lower_cladding_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "substrate_conductivity_w_per_m_k": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "reference_wavelength_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "half_wave_power_mw": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "heater_rise_k_per_w_per_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "gap_um",
+        "thickness_um",
+        "lower_cladding_um",
+        "substrate_conductivity_w_per_m_k",
+        "reference_wavelength_um",
+        "half_wave_power_mw",
+        "heater_rise_k_per_w_per_m",
+        "source"
       ],
       "additionalProperties": false
     },

@@ -87,4 +87,4 @@ def test_generated_layout_contract_preserves_steps_and_constraints():
     assert parsed.tuning.variables[0].instance_path == ["right_return"]
     phase = design_spec.validate_python(design("mzi_tunable")).circuit.instances[2].phase_control
     assert phase.phase_rad == pytest.approx(3.141592653589793)
-    assert phase.active_length_um == 100
+    assert phase.active_length_um == 280

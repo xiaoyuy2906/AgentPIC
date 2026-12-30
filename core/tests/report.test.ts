@@ -8,7 +8,7 @@ import { reportHTML, summaryText, type RunSummary } from '../src/report.js';
 import { compile } from '../src/compiler.js';
 import { Runtime } from '../src/runtime.js';
 import type { LayoutResult } from '../src/contracts.js';
-import { coupledLength, coupledShare } from '../src/pdk.js';
+import { coupledLength, coupledShare, heaterPoint, loadPDK } from '../src/pdk.js';
 import { drawnCellChecks } from '../src/verification.js';
 
 const summary: RunSummary = {
@@ -77,6 +77,8 @@ test('a tuned ring says that it must stay tuned and where its peak is', async ()
     const text = await runtime.summary(await runtime.run(JSON.parse(design)));
     assert.match(text!, /NOTE These results hold only while the tuning section/);
     assert.match(text!, /NOTE Computed with loss-free guides and couplers/);
+    assert.match(text!, /its heater needs 1\d\d mW/);
+    assert.match(text!, /heater of right_return would run 3\d\d °C hotter/);
     assert.match(text!, /nearest peak +1550 nm/);
     assert.match(text!, /lowest between peaks +11\.\d %/);
     assert.doesNotMatch(text!, /Do not make this layout/);
@@ -112,4 +114,19 @@ test('a coupler drawn for another ratio fails, and one shape for every ratio is 
   assert.equal(drawnCellChecks(ir, layout(half))[0].status, 'not_run');
   for (const name of ['mzm', 'mzm_ltoi'])
     assert.deepEqual(drawnCellChecks(await read(name), layout(0)), [], name);
+});
+test('heater power follows the phase, only ever adds it, and is unknown without a model', () => {
+  const pdk = loadPDK('sin_demo_v1');
+  const { half_wave_power_mw: half, heater_rise_k_per_w_per_m: rise } =
+    pdk.components.phase_shifter!.heating!;
+  const at = (phase: number, length = 100) => heaterPoint(pdk, 'phase_shifter', phase, length)!;
+  assert.equal(at(0).power_mw, 0);
+  assert.ok(Math.abs(at(Math.PI).power_mw - half) < 1e-9);
+  assert.ok(Math.abs(at(-Math.PI / 2).power_mw - 1.5 * half) < 1e-9);
+  assert.ok(Math.abs(at(-2 * Math.PI).power_mw) < 1e-9);
+  // Twice the length: the same power, half the temperature.
+  assert.equal(at(1, 200).power_mw, at(1).power_mw);
+  assert.ok(Math.abs(at(Math.PI).rise_k - 10 * half * rise) < 1e-9);
+  assert.ok(Math.abs(at(1, 200).rise_k - at(1).rise_k / 2) < 1e-9);
+  assert.equal(heaterPoint(pdk, 'waveguide', 1, 100), null);
 });

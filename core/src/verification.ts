@@ -12,7 +12,13 @@ import {
   backannotate,
 } from './compiler.js';
 import { pathIndex } from './design.js';
-import { componentMode, hasFixedCell, uncalibratedSources, coupledShare } from './pdk.js';
+import {
+  componentMode,
+  hasFixedCell,
+  uncalibratedSources,
+  coupledShare,
+  heaterPoint,
+} from './pdk.js';
 import { applyOperatingPoint, resolveVariables } from './tuning.js';
 import { verifyTuning } from './tuning-verification.js';
 import {
@@ -58,6 +64,8 @@ export const controlSettings = (ir: EngineeringIR) =>
         ];
       }
       if (!i.phase_control) return [];
+      const { phase_rad, active_length_um } = i.phase_control;
+      const heater = heaterPoint(ir.technology, i.kind, phase_rad, active_length_um);
       return [
         [
           i.name,
@@ -65,7 +73,13 @@ export const controlSettings = (ir: EngineeringIR) =>
             ...i.phase_control,
             reference_wavelength_um: componentMode(ir.technology, 'phase_shifter')!
               .reference_wavelength_um,
-            electrical_mapping: 'not_calibrated',
+            ...(heater
+              ? {
+                  heater_power_mw: heater.power_mw,
+                  heater_rise_k: heater.rise_k,
+                  electrical_mapping: ir.technology.components[i.kind]!.heating!.source.kind,
+                }
+              : { electrical_mapping: 'not_calibrated' }),
           },
         ],
       ];

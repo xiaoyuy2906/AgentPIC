@@ -21,7 +21,7 @@ What works, what works in part and what is missing. `core/src/capabilities.ts` i
 | physics | `cross_section_mode_characterization` | 🟡 partial | The SiN strip is characterized by FDTDX with exact cell fill fractions; lithium niobate and tantalate ribs with sloped sidewalls use a local FDE solver checked against it. No bends and no roughness. |
 | physics | `device_level_em_characterization` | 🟡 partial | The demonstration process has a coupler whose length is set by the ratio asked for (four lengths, five wavelengths, two grids); lithium tantalate has one fixed 2x2 coupler. Reflection and phase error are not simulated, and lithium niobate couplers are ideal. |
 | physics | `planar_mode_experiment_loop` | ✅ implemented | Symmetric planar TE slab only. |
-| physics | `electrothermal_actuation` | ❌ missing | Optical phase is commanded directly; no voltage, power or temperature-to-phase model. |
+| physics | `electrothermal_actuation` | 🟡 partial | Steady power and heater temperature of one assumed heater stack in the demonstration process, by 2D heat conduction and mode overlap. The phase is still what a design states; voltage, speed, crosstalk between heaters and air trenches are not modelled. |
 | devices | `lasers` | ❌ missing | No gain or laser model. |
 | devices | `detectors` | ❌ missing | No absorption or photocurrent model. |
 | devices | `wavelength_multiplexers` | ❌ missing | No dedicated design; cascaded interferometers and rings filter a few wavelengths. |

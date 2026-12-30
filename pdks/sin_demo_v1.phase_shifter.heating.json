@@ -1,0 +1,107 @@
+{
+  "pdk": "sin_demo_v1",
+  "component": "phase_shifter",
+  "inputs": {
+    "cross_section": {
+      "width_um": 1,
+      "thickness_um": 0.4,
+      "core_material": "silicon_nitride",
+      "cladding_material": "silicon_dioxide"
+    },
+    "heater_width_um": 2.5,
+    "heating": {
+      "gap_um": 2.0,
+      "thickness_um": 0.1,
+      "lower_cladding_um": 3.0,
+      "substrate_conductivity_w_per_m_k": 148,
+      "reference_wavelength_um": 1.55
+    },
+    "materials": {
+      "silicon_nitride": {
+        "terms": [
+          {
+            "b": 3.0249,
+            "c_um": 0.1353406
+          },
+          {
+            "b": 40314,
+            "c_um": 1239.842
+          }
+        ],
+        "thermal": {
+          "conductivity_w_per_m_k": 30.5,
+          "index_per_k": 2.45e-05
+        }
+      },
+      "silicon_dioxide": {
+        "terms": [
+          {
+            "b": 0.6961663,
+            "c_um": 0.0684043
+          },
+          {
+            "b": 0.4079426,
+            "c_um": 0.1162414
+          },
+          {
+            "b": 0.8974794,
+            "c_um": 9.896161
+          }
+        ],
+        "thermal": {
+          "conductivity_w_per_m_k": 1.38,
+          "index_per_k": 9.5e-06
+        }
+      }
+    }
+  },
+  "versions": {
+    "scikit-fem": "13.1.0",
+    "meow-sim": "0.16.0"
+  },
+  "reference": {
+    "settings": {
+      "thermal_grid_um": 0.05,
+      "optical_grid_um": 0.03,
+      "box_um": 300.0
+    },
+    "half_wave_power_mw": 145.48704977040734,
+    "heater_rise_k_per_w_per_m": 0.5557817903886276
+  },
+  "refined": [
+    {
+      "settings": {
+        "thermal_grid_um": 0.025,
+        "optical_grid_um": 0.03,
+        "box_um": 300.0
+      },
+      "half_wave_power_mw": 145.42093831698816,
+      "heater_rise_k_per_w_per_m": 0.5566171420467
+    },
+    {
+      "settings": {
+        "thermal_grid_um": 0.05,
+        "optical_grid_um": 0.015,
+        "box_um": 300.0
+      },
+      "half_wave_power_mw": 145.49453937753665,
+      "heater_rise_k_per_w_per_m": 0.5557817903886276
+    },
+    {
+      "settings": {
+        "thermal_grid_um": 0.05,
+        "optical_grid_um": 0.03,
+        "box_um": 700.0
+      },
+      "half_wave_power_mw": 144.41943370859795,
+      "heater_rise_k_per_w_per_m": 0.557539850634266
+    }
+  ],
+  "largest_relative_change": 0.007338220573543719,
+  "criterion": 0.02,
+  "accepted": true,
+  "model": {
+    "half_wave_power_mw": 145.5,
+    "heater_rise_k_per_w_per_m": 0.556
+  }
+}

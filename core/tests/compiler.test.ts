@@ -80,7 +80,7 @@ test('the PDK is loaded from data, binds the design identity and rejects unknown
     'evidence files are not processes',
   );
   const wide = structuredClone(base) as any;
-  wide.circuit.instances[2].phase_control = { phase_rad: 0, active_length_um: 300 };
+  wide.circuit.instances[2].phase_control = { phase_rad: 0, active_length_um: 3000 };
   wide.circuit.instances[2].kind = 'phase_shifter';
   wide.circuit.instances[2].ports.push(
     { name: 'e1', domain: 'electrical' },
@@ -88,7 +88,7 @@ test('the PDK is loaded from data, binds the design identity and rejects unknown
   );
   wide.circuit.ports.p1 = { instance: 'top_arm', port: 'e1' };
   wide.circuit.ports.p2 = { instance: 'top_arm', port: 'e2' };
-  assert.throws(() => compile(wide), /active_length_um=300 outside \[20, 200\]/);
+  assert.throws(() => compile(wide), /active_length_um=3000 outside \[20, 2000\]/);
 });
 test('a design without a layout plan skips layout and backannotation', () => {
   assert.deepEqual(

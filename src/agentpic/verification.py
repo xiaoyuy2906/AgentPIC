@@ -338,12 +338,13 @@ def verify_simulation(ir: EngineeringIR, simulation: dict) -> list[CheckResult]:
     calibration = (
         verify_models(ir)
         + verify_modulation(ir)
+        + verify_heating(ir)
         + (
             [
                 CheckResult(
                     id="phase_actuation_calibration",
                     status="not_run",
-                    detail="Optical phase is specified directly; voltage, current, power and temperature-to-phase mapping is not calibrated.",
+                    detail="Optical phase is specified directly. No measurement relates it to voltage, current, power or temperature; a stated heater power is a simulation.",
                     evidence={},
                 )
             ]
@@ -439,6 +440,46 @@ def verify_simulation(ir: EngineeringIR, simulation: dict) -> list[CheckResult]:
         ]
         + verify_measurements(ir, wavelengths, matrix)
     )
+
+
+def verify_heating(ir: EngineeringIR) -> list[CheckResult]:
+    """Each used heater model must be what its accepted evidence states for the PDK's own data."""
+    from agentpic.thermal import model_inputs
+
+    tech = ir.technology.model_dump(mode="json")
+    problems, records = [], []
+    for kind in sorted({i.kind for i in ir.netlist.instances}):
+        heating = tech["components"][kind].get("heating")
+        if heating is None or heating["source"]["kind"] != "characterization":
+            continue
+        records.append({"component": kind, "evidence": heating["source"]["evidence"]})
+        path = (ROOT / (heating["source"]["evidence"] or "")).resolve()
+        try:
+            if not path.is_relative_to(ROOT) or not path.is_file():
+                raise ValueError("evidence file missing")
+            evidence = json.loads(path.read_text())
+            if (
+                evidence["pdk"] != tech["name"]
+                or evidence["component"] != kind
+                or evidence["accepted"] is not True
+                or evidence["largest_relative_change"] > evidence["criterion"]
+                or evidence["inputs"] != model_inputs(tech, kind)
+                or any(heating[k] != v for k, v in evidence["model"].items())
+            ):
+                problems.append(f"{kind}: evidence and PDK disagree or evidence was not accepted")
+        except (OSError, KeyError, ValueError) as exc:
+            problems.append(f"{kind}: {exc}")
+    if not records:
+        return []
+    return [
+        _check(
+            "heater_characterization",
+            not problems,
+            "Heater power and temperature match accepted simulation evidence for this stack.",
+            records=records,
+            problems=problems,
+        )
+    ]
 
 
 def verify_voltage_curves(ir: EngineeringIR, curves: list[dict]) -> list[CheckResult]:

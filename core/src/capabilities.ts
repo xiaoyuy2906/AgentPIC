@@ -196,10 +196,15 @@ export const CAPABILITIES: Capability[] = [
   {
     domain: 'physics',
     name: 'electrothermal_actuation',
-    status: 'missing',
-    evidence: [],
+    status: 'partial',
+    evidence: [
+      'heater power follows the phase, only ever adds it, and is unknown without a model',
+      'tests/test_thermal.py::test_a_wide_heater_conducts_straight_down',
+      'tests/test_thermal.py::test_stored_heater_evidence_must_match_the_process',
+      'tests/test_thermal.py::test_the_stored_heater_power_is_what_the_solvers_give',
+    ],
     limitation:
-      'Optical phase is commanded directly; no voltage, power or temperature-to-phase model.',
+      'Steady power and heater temperature of one assumed heater stack in the demonstration process, by 2D heat conduction and mode overlap. The phase is still what a design states; voltage, speed, crosstalk between heaters and air trenches are not modelled.',
   },
   {
     domain: 'devices',

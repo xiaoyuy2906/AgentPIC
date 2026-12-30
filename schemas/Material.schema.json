@@ -72,6 +72,17 @@
                 }
               ]
             },
+            "thermal": {
+              "default": null,
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Thermal"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "source": {
               "$ref": "#/$defs/Source"
             }
@@ -312,6 +323,27 @@
         "kind",
         "reference",
         "calibrated"
+      ],
+      "additionalProperties": false
+    },
+    "Thermal": {
+      "type": "object",
+      "properties": {
+        "conductivity_w_per_m_k": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "index_per_k": {
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "conductivity_w_per_m_k",
+        "index_per_k",
+        "source"
       ],
       "additionalProperties": false
     },

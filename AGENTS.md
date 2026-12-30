@@ -18,7 +18,7 @@ Always say that the results are simulated, not measured. If something was not co
 |---|---|
 | Electro-optic modulator or voltage switch | `designs/mzm_ltoi_100g.json` (lithium tantalate), `designs/mzm.json` (lithium niobate), `designs/mzm_low_voltage.json` (lithium niobate, below 2 V) |
 | Interferometer or wavelength filter | `designs/mzi.json`; with a target `designs/mzi_target.json` |
-| Tunable interferometer | `designs/mzi_tunable.json` (phase is set directly; heater power is not modelled) |
+| Tunable interferometer | `designs/mzi_tunable.json` (you set the phase; the run gives the heater power for it, see heaters below) |
 | Several filter stages | `designs/mzi_cascade.json`, `designs/mzi_cascade_target.json` |
 | Ring resonator or add-drop filter | `designs/ring.json`; resonance at a wavelength `designs/ring_target.json`, which works only while its tuning section is held at the printed phase. Say so. See rings below. |
 | Split light in a chosen ratio | `designs/power_split.json`: `coupling_ratio` is the share that leaves at `out1`, the rest leaves at `out0`. The ratio drifts with wavelength; for an even split over 1500–1600 nm use the 1×2 splitter below |
@@ -47,6 +47,14 @@ The demonstration process `sin_demo_v1` draws each coupler as two guides side by
 - `coupling_ratio` of a ring's couplers sets its sharpness: 0.5 gives broad peaks and lets about 11 % through between them, 0.1 gives peaks about seven times narrower and lets about 0.3 % through.
 - A longer ring puts the peaks closer together.
 - If `spectral_sampling` fails, the peaks are too narrow for the wavelength steps: raise `sweep_points` or lower `sweep_span_nm`.
+
+## Heaters
+
+A `phase_shifter` is a guide under a heater. The design states the phase, `phase_rad`; the run prints the heater's power and how much hotter than the chip it gets. The voltage is not computed.
+
+- The power depends on the phase only: 145.5 mW for π in `sin_demo_v1`. A longer heater, `active_length_um`, needs the same power but stays cooler.
+- If a NOTE says that the heater is too hot, lengthen it as the NOTE says. It must fit on the longest straight piece of its guide; if not, lengthen that piece in the layout.
+- Say that the heater's stack is an assumption, and the result a simulation.
 
 ## Modulators
 

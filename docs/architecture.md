@@ -66,7 +66,7 @@ Physical assembly is a separate explicit plan, bound to the submitted intent by 
 
 Accepted. A phase-shifter primitive has two optical and two electrical ports, a complete routed optical length and an explicitly commanded phase at the reference wavelength. The circuit backend projects the graph onto optical ports; it never treats exposed electrical terminals as optical S-parameters. Compiler and physical verification retain both domains and reject incompatible connections.
 
-Optical control state and actuator geometry are distinct evidence: `controls.json` records the phase/active-length request and uncalibrated electrical mapping; layout data records actual metal footprints and terminals. GDSFactory supplies metal geometry, while independent KLayout readback checks it. Changing control state preserves polygons. A future calibrated electrothermal adapter must supply its own units, validity range and evidence before accepting voltage or heating-power requests. Direct phase specification does not stand in for that calibration.
+Optical control state and actuator geometry are distinct evidence: `controls.json` records the phase/active-length request and uncalibrated electrical mapping; layout data records actual metal footprints and terminals. GDSFactory supplies metal geometry, while independent KLayout readback checks it. Changing control state preserves polygons. A process may state a simulated heater (`heating`); the core then derives power and temperature from the commanded phase, never the reverse. Voltage or heating-power requests still need a calibrated adapter with its own units, validity range and evidence.
 
 ## ADR-005: Target intent, bounded search and independently verified operating points
 

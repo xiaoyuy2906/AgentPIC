@@ -37,7 +37,7 @@ for (const phase_control of [
   { phase_rad: '180 degrees' },
   { phase_rad: 20 },
   { phase_rad: 0, active_length_um: 10 },
-  { phase_rad: 0, active_length_um: 201 },
+  { phase_rad: 0, active_length_um: 2001 },
   { voltage: 1 },
   { phase_rad: NaN },
 ])
@@ -62,7 +62,7 @@ test('changing the optical phase changes transmission but not core or metal geom
   phaseRun = await runtime.run(specification);
   assert.equal(phaseRun.status, 'completed', JSON.stringify(phaseRun));
   const off = await runtime.run(
-    mzi({ delta_length_um: 0, phase_control: { phase_rad: 0, active_length_um: 100 } }),
+    mzi({ delta_length_um: 0, phase_control: { phase_rad: 0, active_length_um: 280 } }),
   );
   assert.equal(off.status, 'completed', JSON.stringify(off));
   for (const [run, expected] of [

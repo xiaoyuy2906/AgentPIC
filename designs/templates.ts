@@ -421,12 +421,12 @@ export const designs: Record<string, DesignInput> = {
   mzi_tunable: mzi({
     name: 'mzi_tunable',
     delta_length_um: 0,
-    phase_control: { phase_rad: Math.PI, active_length_um: 100 },
+    phase_control: { phase_rad: Math.PI, active_length_um: 280 },
   }),
   mzi_target: mzi({
     name: 'mzi_target',
     delta_length_um: 0,
-    phase_control: { phase_rad: 0, active_length_um: 100 },
+    phase_control: { phase_rad: 0, active_length_um: 280 },
     tuning: {
       targets: [{ input_port: 'in0', output_port: 'out0', wavelength_nm: 1550, power: 0.8 }],
       variables: [{ instance_path: ['top_arm'], min_phase_rad: 0, max_phase_rad: fullTurn }],
@@ -444,23 +444,23 @@ export const designs: Record<string, DesignInput> = {
       {
         name: 'first',
         delta_length_um: 0,
-        phase_control: { phase_rad: Math.PI / 2, active_length_um: 100 },
+        phase_control: { phase_rad: Math.PI / 2, active_length_um: 280 },
       },
       {
         name: 'second',
         delta_length_um: 0,
-        phase_control: { phase_rad: Math.PI, active_length_um: 150 },
+        phase_control: { phase_rad: Math.PI, active_length_um: 270 },
       },
     ],
   }),
   mzi_cascade_target: cascade({
     name: 'mzi_cascade_target',
     stages: [
-      { name: 'first', delta_length_um: 0, phase_control: { phase_rad: 0, active_length_um: 100 } },
+      { name: 'first', delta_length_um: 0, phase_control: { phase_rad: 0, active_length_um: 280 } },
       {
         name: 'second',
         delta_length_um: 0,
-        phase_control: { phase_rad: 0, active_length_um: 150 },
+        phase_control: { phase_rad: 0, active_length_um: 270 },
       },
     ],
     tuning: {
@@ -478,7 +478,7 @@ export const designs: Record<string, DesignInput> = {
   ring: ring(),
   ring_target: ring({
     name: 'ring_target',
-    phase_control: { phase_rad: 0, active_length_um: 100 },
+    phase_control: { phase_rad: 0, active_length_um: 190 },
     tuning: {
       targets: [
         { input_port: 'in0', output_port: 'out1', wavelength_nm: 1550, power: 1 },

@@ -1,5 +1,5 @@
 /** One readable page per run: the drawn design and its simulation. Nothing new is computed here. */
-import { componentMode } from './pdk.js';
+import { componentMode, heaterPoint } from './pdk.js';
 import type {
   EngineeringIR,
   RunResult,
@@ -29,6 +29,8 @@ export interface RunSummary {
   /** Replaces the run's status in the first line when that alone would mislead. */
   headline?: string;
 }
+/** A heater that must run hotter than this above the chip gets a warning. */
+const HOT_K = 300;
 const COLORS = [
   '#257de0',
   '#f47230',
@@ -82,10 +84,23 @@ export function summarize(
     if (length) design.push({ label: `${name}: length`, value: `${number(length, 6)} µm` });
     if (phase) {
       design.push({ label: `${name}: phase held at`, value: `${number(phase.phase_rad)} rad` });
-      if (phase.phase_rad)
+      const { phase_rad, active_length_um } = phase;
+      const heater = heaterPoint(ir.technology, instance.kind, phase_rad, active_length_um);
+      if (phase_rad)
         cautions.push(
-          `These results hold only while the tuning section ${name} is kept at ${number(phase.phase_rad)} rad. The heater power or voltage for that is not known.`,
+          `These results hold only while the tuning section ${name} is kept at ${number(phase_rad)} rad. ${heater ? `By simulation its heater needs ${number(heater.power_mw, 3)} mW for that; the voltage is not known.` : 'The heater power or voltage for that is not known.'}`,
         );
+      if (heater) {
+        results.push({ label: `${name}: heater power`, value: `${number(heater.power_mw, 3)} mW` });
+        results.push({
+          label: `${name}: heater above chip`,
+          value: `${Math.round(heater.rise_k)} °C`,
+        });
+        if (heater.rise_k > HOT_K)
+          cautions.push(
+            `The heater of ${name} would run ${Math.round(heater.rise_k)} °C hotter than the chip and may burn out. At the same power, a heater of ${Math.ceil((active_length_um * heater.rise_k) / HOT_K / 10) * 10} µm instead of ${active_length_um} µm would stay below ${HOT_K} °C.`,
+          );
+      }
     }
     if (voltage) {
       design.push({ label: `${name}: electrodes`, value: voltage.electrodes });
