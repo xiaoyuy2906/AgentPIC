@@ -69,7 +69,7 @@ def test_recorded_rounds_are_judged_again_by_the_core():
     decisions = {
         f.stem: {v["strategy"]: v["decision"] for v in core("strategy-verdict", f)} for f in files
     }
-    # One start each, so these rounds could not tell a better strategy from a lucky one.
+    # Rounds 1 to 5 had one start each; in round 6 the difference was within the luck of the start.
     assert {d for r in decisions.values() for d in r.values()} == {"undecided"}
 
 
@@ -108,3 +108,8 @@ def test_every_strategy_runs_from_the_same_moved_starts(tmp_path, monkeypatch):
     assert len(set(starts["cobyla"])) == len(c.SEEDS)
     assert starts["cobyla"][0] == bowl(GOAL["start"])["loss_db"]
     assert len(log.read_text().splitlines()) == 30 * len(ran)
+    # A round can fix its own budget and use starts that no earlier round has seen.
+    ran.clear()
+    fresh = c.compete(tmp_path, ["cobyla"], 1, log, seeds=(4, 5), simulations=7)
+    assert [(t["seed"], t["simulations"]) for t in fresh] == [(4, 7), (5, 7)]
+    assert not {t["start_db"] for t in fresh} & set(starts["cobyla"])

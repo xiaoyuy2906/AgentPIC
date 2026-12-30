@@ -1,12 +1,16 @@
 """Compare search strategies on the same tasks with the same number of simulations.
 
     uv run --group em python -m agentpic.compare_strategies FILE [--only NAME ...]
+        [--simulations N] [--seeds N ...]
 
 Tasks are ordinary shape goals, simulated on a grid too coarse for a real loss but coarse for
 every strategy alike. Every strategy runs from the same few starts: the goal's own and others up to
-0.02 of each range away, because one start says little about the next. Every scored shape goes to FILE's neighbour `*.journal.jsonl`, for
-whoever writes the next strategy. Only strategies that win on `goals/practice` meet `goals/held-out`. This
-module runs the trials; the TypeScript core parses them and decides (`strategy-verdict.ts`).
+0.02 of each range away, because one start says little about the next. Every scored shape goes to
+FILE's neighbour `*.journal.jsonl`, for whoever writes the next strategy. Only strategies that win
+on `goals/practice` meet `goals/held-out`. This module runs the trials; the TypeScript core parses
+them and decides (`strategy-verdict.ts`).
+
+An idea found in one round's journals needs new seeds in the next, or it is tested on its own source.
 """
 
 from __future__ import annotations
@@ -14,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -45,9 +50,10 @@ def started(goal: dict, check, seed: int) -> dict:
     return {**goal, "start": start}
 
 
-def trial(job: tuple[str, str, int]) -> tuple[dict, list[dict]]:
-    goal_file, name, seed = Path(job[0]), job[1], job[2]
+def trial(job: tuple[str, str, int, int | None]) -> tuple[dict, list[dict]]:
+    goal_file, name, seed, simulations = Path(job[0]), *job[1:]
     goal = core("shape-goal", goal_file)
+    goal["max_evaluations"] = simulations or goal["max_evaluations"]
     check = checker(goal, goal_file)
     _, journal = search(
         started(goal, check, seed),
@@ -70,11 +76,19 @@ def trial(job: tuple[str, str, int]) -> tuple[dict, list[dict]]:
     return result, journal
 
 
-def compete(folder: Path, names: list[str], workers: int, log: Path) -> list[dict]:
-    jobs = [(str(f), n, s) for s in SEEDS for f in sorted(folder.glob("*.json")) for n in names]
+def compete(
+    folder: Path,
+    names: list[str],
+    workers: int,
+    log: Path,
+    seeds: Sequence[int] = SEEDS,
+    simulations: int | None = None,
+) -> list[dict]:
+    files = sorted(folder.glob("*.json"))
+    jobs = [(str(f), n, s, simulations) for s in seeds for f in files for n in names]
     trials: list[dict] = []
     with ProcessPoolExecutor(workers) as pool:
-        for (_, name, seed), (result, journal) in zip(jobs, pool.map(trial, jobs), strict=True):
+        for (_, name, seed, _), (result, journal) in zip(jobs, pool.map(trial, jobs), strict=True):
             with log.open("a") as file:
                 for row in journal:
                     where = {"task": result["task"], "strategy": name, "seed": seed}
@@ -89,6 +103,8 @@ def main() -> None:
     parser.add_argument("round", type=Path, help="JSON file for the trials")
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--only", nargs="+", choices=sorted(set(STRATEGIES) - {BASELINE}))
+    parser.add_argument("--simulations", type=int, help="per search, instead of each goal's own")
+    parser.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
     args = parser.parse_args()
     require("fdtdx")
     names = [BASELINE, *(args.only or [n for n in STRATEGIES if n != BASELINE])]
@@ -100,8 +116,11 @@ def main() -> None:
         "baseline": BASELINE,
         "strategies_sha256": hashlib.sha256(code).hexdigest(),
         "layers": LAYERS,
-        "max_simulations": max(core("shape-goal", g)["max_evaluations"] for g in goals),
-        "practice": compete(ROOT / "goals/practice", names, args.workers, log),
+        "max_simulations": args.simulations
+        or max(core("shape-goal", g)["max_evaluations"] for g in goals),
+        "practice": compete(
+            ROOT / "goals/practice", names, args.workers, log, args.seeds, args.simulations
+        ),
         "held_out": [],
     }
 
@@ -112,7 +131,12 @@ def main() -> None:
     winners = [v["strategy"] for v in verdicts() if v["decision"] == "needs_held_out"]
     if winners:
         record["held_out"] = compete(
-            ROOT / "goals/held-out", [BASELINE, *winners], args.workers, log
+            ROOT / "goals/held-out",
+            [BASELINE, *winners],
+            args.workers,
+            log,
+            args.seeds,
+            args.simulations,
         )
     print(json.dumps(verdicts(), indent=1))
 

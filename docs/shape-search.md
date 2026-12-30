@@ -57,6 +57,21 @@ On the splitter it varies by 0.22 dB, ten times the 0.02 dB margin of the verdic
 
 **Why the descent stood still.** The journals show that on the splitter its later steps had covered about 3 of the 10 directions; the surface it fits knows nothing about the others, however long or short the steps are. COBYQA keeps all of them covered. `one_sided_explorer` therefore follows every failed step with a look in the direction its nearest scores say least about. Round 6 compares it with the descent and COBYQA.
 
+Round 6 ([data](data/strategy-rounds/round-6.json), [every step](data/strategy-rounds/round-6.journal.jsonl)) could not separate them at 30 simulations. Means over the same four starts:
+
+| | COBYQA | `one_sided_descent` | `one_sided_explorer` |
+|---|---|---|---|
+| Crossing | 0.302 dB | 0.271 dB | 0.286 dB |
+| Splitter | 0.157 dB | 0.258 dB | 0.172 dB |
+| Mean gain over COBYQA | | −0.035 ± 0.025 dB | +0.001 ± 0.013 dB |
+| Verdict | in use | undecided | undecided |
+
+On the splitter the explorer beat the descent from all four starts, which supports the diagnosis above. It ends level with COBYQA, not ahead of it.
+
+It gets there sooner, though. Cut off after 20 shapes, the same searches stand at 0.386 dB (COBYQA) against 0.332 dB (explorer) on the crossing and 0.736 against 0.265 dB on the splitter, and the explorer leads from all eight starts. By 25 the lead has mostly gone. **This was noticed after the fact, so it is an idea and not a result.** Round 7 tests it with everything fixed beforehand: 20 simulations, `one_sided_explorer` against COBYQA, four starts nobody has used (seeds 4 to 7), the same judge, and the unseen tasks if it wins. A win would mean a better search when simulations are scarce, nothing more.
+
+    uv run --group em python -m agentpic.compare_strategies round-7.json --only one_sided_explorer --simulations 20 --seeds 4 5 6 7
+
 ## Check against published designs
 
 Two devices published in [autophotonicdesign](https://github.com/flexcompute/autophotonicdesign), drawn from their source code and simulated on an Apple M4. Silicon 3.47 in oxide 1.44, 500 × 220 nm guides. The authors' figures come from Tidy3D.

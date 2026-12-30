@@ -1,0 +1,249 @@
+{
+ "baseline": "cobyqa",
+ "strategies_sha256": "65bcec6bc9488eec20faee348178f9ce5dac37ed2897fa917acf6975593e9a82",
+ "layers": 4,
+ "max_simulations": 30,
+ "practice": [
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 0,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.2916967272758484,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_descent",
+   "seed": 0,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.3204376995563507,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_explorer",
+   "seed": 0,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.2748180329799652,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 0,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.10080717504024506,
+   "simulations": 30,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_descent",
+   "seed": 0,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.23856353759765625,
+   "simulations": 30,
+   "rejected": 1
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_explorer",
+   "seed": 0,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.1639070212841034,
+   "simulations": 30,
+   "rejected": 1
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 1,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.4882912635803223,
+   "best_db": 0.27248427271842957,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_descent",
+   "seed": 1,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.4882912635803223,
+   "best_db": 0.20375007390975952,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_explorer",
+   "seed": 1,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.4882912635803223,
+   "best_db": 0.27242860198020935,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 1,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.570523738861084,
+   "best_db": 0.2322882115840912,
+   "simulations": 30,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_descent",
+   "seed": 1,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.570523738861084,
+   "best_db": 0.20071400701999664,
+   "simulations": 30,
+   "rejected": 4
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_explorer",
+   "seed": 1,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.570523738861084,
+   "best_db": 0.17869770526885986,
+   "simulations": 30,
+   "rejected": 1
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 2,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 0.8510262966156006,
+   "best_db": 0.3433260917663574,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_descent",
+   "seed": 2,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 0.8510262966156006,
+   "best_db": 0.30393603444099426,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_explorer",
+   "seed": 2,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 0.8510262966156006,
+   "best_db": 0.31596747040748596,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 2,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 1.8562815189361572,
+   "best_db": 0.13015052676200867,
+   "simulations": 30,
+   "rejected": 3
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_descent",
+   "seed": 2,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 1.8562815189361572,
+   "best_db": 0.2974494695663452,
+   "simulations": 30,
+   "rejected": 4
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_explorer",
+   "seed": 2,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 1.8562815189361572,
+   "best_db": 0.13318249583244324,
+   "simulations": 30,
+   "rejected": 4
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 3,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 0.7043399810791016,
+   "best_db": 0.3017269968986511,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_descent",
+   "seed": 3,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 0.7043399810791016,
+   "best_db": 0.25744736194610596,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_explorer",
+   "seed": 3,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 0.7043399810791016,
+   "best_db": 0.279590368270874,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 3,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 1.9476221799850464,
+   "best_db": 0.16605350375175476,
+   "simulations": 30,
+   "rejected": 3
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_descent",
+   "seed": 3,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 1.9476221799850464,
+   "best_db": 0.29497385025024414,
+   "simulations": 30,
+   "rejected": 1
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_explorer",
+   "seed": 3,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 1.9476221799850464,
+   "best_db": 0.21292051672935486,
+   "simulations": 30,
+   "rejected": 1
+  }
+ ],
+ "held_out": []
+}
