@@ -1,0 +1,59 @@
+{
+  "name": "power_split",
+  "circuit": {
+    "instances": [
+      {
+        "name": "coupler",
+        "kind": "ideal_coupler",
+        "coupling_ratio": 0.3,
+        "ports": [
+          {
+            "name": "o1"
+          },
+          {
+            "name": "o2"
+          },
+          {
+            "name": "o3"
+          },
+          {
+            "name": "o4"
+          }
+        ]
+      }
+    ],
+    "connections": [],
+    "ports": {
+      "in0": {
+        "instance": "coupler",
+        "port": "o1"
+      },
+      "in1": {
+        "instance": "coupler",
+        "port": "o2"
+      },
+      "out0": {
+        "instance": "coupler",
+        "port": "o4"
+      },
+      "out1": {
+        "instance": "coupler",
+        "port": "o3"
+      }
+    }
+  },
+  "port_order": [
+    "in0",
+    "in1",
+    "out0",
+    "out1"
+  ],
+  "layout": {
+    "placements": {
+      "coupler": {
+        "x_um": 0,
+        "y_um": 0
+      }
+    }
+  }
+}

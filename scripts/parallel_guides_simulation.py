@@ -11,6 +11,9 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
+from scipy.optimize import least_squares
+
 from agentpic.backends.planar_fdtd import mode_transmission, output_field
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,6 +52,22 @@ def index(material: dict) -> float:
     return math.sqrt(
         1 + sum(t["b"] * 1.55**2 / (1.55**2 - t["c_um"] ** 2) for t in material["terms"])
     )
+
+
+def fitted(runs: list[dict]) -> dict:
+    """Share crossing over = sin²(per_um · (length + bend_length_um)), on the finest grid."""
+    fine = [r for r in runs if r["layers"] == max(r["layers"] for r in runs)]
+    lengths = np.array([r["length_um"] for r in fine])
+    bar, cross = (np.array([r[k] for r in fine]) for k in ("bar", "cross"))
+    share = cross / (bar + cross)
+    fits = [
+        least_squares(lambda p, y=y: np.sin(p[0] * (lengths + p[1])) ** 2 - y, [0.026, 9.0]).x
+        for y in share.T
+    ]
+    return {
+        "per_um": [round(float(k), 6) for k, _ in fits],
+        "bend_length_um": [round(float(b), 3) for _, b in fits],
+    }
 
 
 def main(pdk_name: str, output: str, lengths: list[float]) -> None:
@@ -99,6 +118,7 @@ def main(pdk_name: str, output: str, lengths: list[float]) -> None:
         "stack": stack,
         "cell": {"factory": "coupler", "settings": CELL},
         "wavelength_um": WAVELENGTHS_UM,
+        "fit": fitted(runs),
         "runs": runs,
     }
     Path(output).write_text(json.dumps(record, indent=1) + "\n")

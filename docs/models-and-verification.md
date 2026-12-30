@@ -29,9 +29,30 @@ Production verification never uses device formulas (ADR-007). `src/agentpic/circ
 
 The device closed forms below are the golden references the tests compare against.
 
+## Coupler whose length sets its ratio
+
+A `sin_demo_v1` coupler is two 1.0 × 0.4 µm guides 0.5 µm apart, joined to the circuit by S-bends. The share of the light that crosses over is
+
+```text
+κ(λ) = sin²(c(λ) · (L + b(λ)))
+```
+
+with L the straight length and b the length that couples as much as the two bends do. FDTDX simulated the drawn cell in 3D for L = 0.01, 10, 25 and 45 µm at five wavelengths, 1450 to 1650 nm, on two grids (`docs/data/sin_demo_v1_coupler.json`, made by `scripts/parallel_guides_simulation.py`). The law reproduces every share within 0.002. Fitted to the three shorter lengths only, it predicted the fourth within 0.003. The two grids agree within 0.007.
+
+| Share at 1550 nm | L | Same coupler at 1500 nm | at 1600 nm |
+|---|---|---|---|
+| 10 % | 2.4 µm | 7 % | 13 % |
+| 20 % | 7.7 µm | 15 % | 26 % |
+| 50 % | 19.8 µm | 39 % | 62 % |
+| 90 % | 37.3 µm | 77 % | 98 % |
+
+The engine draws the L that gives the requested ratio at 1550 nm. `splitting_characterization` checks the law against the simulations on every run; `drawn_cells_match_models` measures L between the drawn ports and turns it back into a ratio. The light is also delayed by the path through the cell, 44.198 µm + L, with the strip's own mode index.
+
+Left out: loss (at most 0.12 dB in the simulation, which is about its error), reflection, any phase difference between the two outputs other than 90°, and the change of the material indices with wavelength inside the 3D runs. Below 0.07 the bends alone couple too much at this gap.
+
 ## Ideal coupler and complete MZI
 
-The ideal reciprocal couplers have through amplitude √(1−κ) and cross amplitude i√κ with κ = 0.5. There is no reflection, loss, coupler dispersion, taper phase or bend-induced phase correction. Port names and the chosen orientation are explicit in the netlist.
+Processes without coupler data use an ideal reciprocal coupler: through amplitude √(1−κ), cross amplitude i√κ, no reflection, loss, dispersion or path. The formulas below use it with κ = 0.5; the tests put κ(λ) from above in its place.
 
 Let a = p(λ, L_top), b = p(λ, L_bottom). With ports ordered `[in0, in1, out0, out1]`, the independent analytic transfer block is:
 
@@ -58,7 +79,7 @@ For two stages with equal link lengths, the input-0 output-0 power also satisfie
 
 ## Layout
 
-The layout engine places `sin_demo_v1` cells and routes waveguides from a design's layout plan (see `docs/interfaces.md`). Couplers are GDSFactory MMI cells (width/length 5/40 µm, 10 µm tapers); waveguides are 1 µm wide with 50 µm circular bends. This creates actual polygons and port connectivity but does not establish that those MMI dimensions realize the declared coupling ratio in a real material stack.
+The layout engine places `sin_demo_v1` cells and routes waveguides from a design's layout plan (see `docs/interfaces.md`). Couplers are GDSFactory `coupler` cells at the length described above; waveguides are 1 µm wide with 50 µm circular bends.
 
 All primitive references appear in one top-level cell; logical module hierarchy remains traceable through the source-path map. Layout positions use a 0.001 µm grid. Backannotation error must be at most 0.001 µm; declared length constraints default to 0.001 µm and length-difference constraints to 0.002 µm.
 
@@ -100,4 +121,4 @@ The reverse block is Tᵀ by reciprocity; reflection blocks vanish in this ideal
 
 For total modeled return length L, reference wavelength λ₀ and commanded phase φ, the assumed linear dispersion gives round-trip phase divided by 2π as A/λ+B, where A=n_g L+φλ₀/(2π) and B=(n_eff−n_g)L/λ₀. Resonance order m has λ_m=A/(m−B). With ρ=t₁t₂, the half-maximum phase offset from resonance is δ=2 asin((1−ρ)/(2√ρ)); exact half-maximum wavelengths use denominators m−B±δ/(2π). Tests use these predictions as golden references for measured peak spacing; production verification relies on the generic sampling check and the declared `resonances` measurement.
 
-The compact model has zero internal coupler phase/delay, zero propagation/bend loss and prescribed coupling ratios. Physical MMI geometry is illustrative. Predicted extinction, resonant wavelength and loaded Q are properties of these assumptions, not calibrated device or fabrication claims. Actual GDS verification proves geometric/port consistency within the demonstration rules only.
+The return length includes the path through both couplers. Propagation, bend and coupler losses are zero. Predicted extinction, resonant wavelength and loaded Q are properties of these assumptions, not calibrated device or fabrication claims. Actual GDS verification proves geometric/port consistency within the demonstration rules only.

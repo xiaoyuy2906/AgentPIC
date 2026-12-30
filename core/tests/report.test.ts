@@ -7,6 +7,8 @@ import { projectRoot } from '../src/paths.js';
 import { reportHTML, summaryText, type RunSummary } from '../src/report.js';
 import { compile } from '../src/compiler.js';
 import { Runtime } from '../src/runtime.js';
+import type { LayoutResult } from '../src/contracts.js';
+import { coupledLength, coupledShare } from '../src/pdk.js';
 import { drawnCellChecks } from '../src/verification.js';
 
 const summary: RunSummary = {
@@ -61,20 +63,40 @@ test('a tuned ring says that it must stay tuned and where its peak is', async ()
     const design = await readFile(path.join(projectRoot, 'designs/ring_target.json'), 'utf8');
     const text = await runtime.summary(await runtime.run(JSON.parse(design)));
     assert.match(text!, /NOTE These results hold only while the tuning section/);
-    assert.match(text!, /NOTE Computed with ideal, loss-free parts/);
+    assert.match(text!, /NOTE Computed with loss-free guides and couplers/);
     assert.match(text!, /nearest peak +1550 nm/);
     assert.match(text!, /lowest between peaks +11\.\d %/);
-    assert.match(text!.split('\n')[1], /NOTE Do not make this layout as it is/);
+    assert.doesNotMatch(text!, /Do not make this layout/);
   } finally {
     await rm(runs, { recursive: true });
   }
 });
-test('one drawn shape for a range of ratios is flagged; a cell with one ratio is not', async () => {
+test('a coupler drawn for another ratio fails, and one shape for every ratio is flagged', async () => {
   const read = async (name: string) =>
     compile(JSON.parse(await readFile(path.join(projectRoot, `designs/${name}.json`), 'utf8')));
-  const [flag] = drawnCellChecks(await read('ring'));
-  assert.equal(flag.id, 'drawn_cells_match_models');
-  assert.equal(flag.status, 'not_run');
+  const ir = await read('mzi');
+  const { coupling, ports } = ir.technology.components.ideal_coupler!;
+  const layout = (length: number) =>
+    ({
+      ports: Object.fromEntries(
+        ['splitter', 'combiner'].map((name) => [
+          name,
+          Object.fromEntries(
+            ports.map((p) => {
+              const [x, y] = p.position_um!;
+              return [p.name, { center_um: [x > 0 ? x + length : x, y] }];
+            }),
+          ),
+        ]),
+      ),
+    }) as unknown as LayoutResult;
+  const half = coupledLength(coupling!, 0.5);
+  assert.ok(Math.abs(coupledShare(coupling!, half, 1.55) - 0.5) < 1e-4);
+  assert.equal(drawnCellChecks(ir, layout(half))[0].status, 'pass');
+  assert.equal(drawnCellChecks(ir, layout(half + 0.1))[0].status, 'fail');
+  assert.equal(drawnCellChecks(ir, { ports: {} } as LayoutResult)[0].status, 'fail');
+  ir.technology.components.ideal_coupler!.coupling = null;
+  assert.equal(drawnCellChecks(ir, layout(half))[0].status, 'not_run');
   for (const name of ['mzm', 'mzm_ltoi'])
-    assert.deepEqual(drawnCellChecks(await read(name)), [], name);
+    assert.deepEqual(drawnCellChecks(await read(name), layout(0)), [], name);
 });

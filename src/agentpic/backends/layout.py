@@ -12,7 +12,14 @@ from pathlib import Path
 import numpy as np
 
 from agentpic.ir import EngineeringIR
-from agentpic.pdk import FIXED_CELLS, actuator_section, electrode_layers, layer, optical_section
+from agentpic.pdk import (
+    FIXED_CELLS,
+    actuator_section,
+    coupled_length,
+    electrode_layers,
+    layer,
+    optical_section,
+)
 from agentpic.pdk import component as declared
 from agentpic.push_pull import PushPullLine, ribbon
 
@@ -134,22 +141,32 @@ def build_layout(ir: EngineeringIR, directory: Path) -> dict:
         )
     # Fixed cells come from GDSFactory factories named by the PDK, which also declares their
     # ports; a cell that disagrees with its declaration is a PDK error, not a layout detail.
+    # A cell whose length sets its ratio is declared at zero length; its far ports move out.
     cells = {}
-    for kind in kinds:
+    for instance in ir.netlist.instances:
+        kind = instance.kind
         definition = declared(ir, kind)
+        length = None
+        if definition.coupling:
+            length = coupled_length(definition.coupling, instance.coupling_ratio)
+        if (kind, length) in cells:
+            continue
         if definition.cell.factory in ("extrusion", "push_pull_line"):
             continue
         factory = getattr(gf.components, definition.cell.factory)
-        cell = factory(cross_section=sections[kind], **definition.cell.settings)
+        settings = definition.cell.settings | ({} if length is None else {"length": length})
+        cell = factory(cross_section=sections[kind], **settings)
         actual = {port.name: port for port in cell.ports}
         if set(actual) != {port.name for port in definition.ports}:
             raise ValueError(f"{tech.name} {kind} cell ports differ from the PDK declaration")
         for port in definition.ports:
-            offset = np.subtract(actual[port.name].center, port.position_um)
+            moved = (length or 0.0) if port.orientation_deg == 0 else 0.0
+            expected = (port.position_um[0] + moved, port.position_um[1])
+            offset = np.subtract(actual[port.name].center, expected)
             turn = (actual[port.name].orientation - port.orientation_deg) % 360
             if np.linalg.norm(offset) > 1e-6 or min(turn, 360 - turn) > 1e-6:
                 raise ValueError(f"{tech.name} {kind} port {port.name} is not where the PDK says")
-        cells[kind] = cell
+        cells[kind, length] = cell
     component = gf.Component(f"agentpic_{ir.specification.name}_{ir.design_id}")
     instances = {i.name: i for i in ir.netlist.instances}
     index = {"/".join(path): name for name, path in ir.instance_paths.items()}
@@ -225,8 +242,10 @@ def build_layout(ir: EngineeringIR, directory: Path) -> dict:
     def place(name: str) -> None:
         placement = placements[name]
         instance = instances[name]
-        if instance.kind in cells:
-            cell = cells[instance.kind]
+        coupling = declared(ir, instance.kind).coupling
+        length = coupled_length(coupling, instance.coupling_ratio) if coupling else None
+        if (instance.kind, length) in cells:
+            cell = cells[instance.kind, length]
         elif instance.kind == "electro_optic_line":
             cell = push_pull_cell(name)
         else:

@@ -15,7 +15,14 @@ import numpy as np
 from agentpic.circuit_reference import circuit_reference
 from agentpic.ir import CheckResult, EngineeringIR
 from agentpic.lvs import verify_lvs
-from agentpic.pdk import actuator_section, component, electrode_layers, optical_section
+from agentpic.pdk import (
+    actuator_section,
+    component,
+    coupled_length,
+    coupled_share,
+    electrode_layers,
+    optical_section,
+)
 from agentpic.pdk import layer as pdk_layer
 from agentpic.spectral import sampling_adequacy, verify_measurements
 
@@ -36,6 +43,8 @@ def _check(identifier: str, passed: bool, detail: str, **evidence) -> CheckResul
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE_KINDS = {"characterization", "measurement", "foundry"}
 SPLITTING_GRID_DB = 0.05  # largest change of loss between the two finest grids
+COUPLING_GRID = 0.01  # largest change of the coupled share between the two finest grids
+COUPLING_FIT = 0.005  # largest difference between the fitted and the simulated share
 
 
 def verify_models(ir: EngineeringIR) -> list[CheckResult]:
@@ -148,6 +157,11 @@ def verify_splitting(ir: EngineeringIR) -> tuple[list[dict], list[str]]:
     records, problems = [], []
     for kind in sorted({instance.kind for instance in ir.netlist.instances}):
         used = component(ir, kind)
+        if used.coupling and used.source.kind == "characterization":
+            record, found = verify_coupling(ir, kind)
+            records.append(record)
+            problems += found
+            continue
         if used.splitting is None or used.source.kind != "characterization":
             continue
         records.append({"component": kind, "evidence": used.source.evidence})
@@ -173,6 +187,74 @@ def verify_splitting(ir: EngineeringIR) -> tuple[list[dict], list[str]]:
         except (OSError, ValueError, KeyError, TypeError) as exc:
             problems.append(f"{kind}: {exc}")
     return records, problems
+
+
+def core_pieces(ir: EngineeringIR) -> int:
+    """Separate pieces of core the circuit should give when every connection touches."""
+    parent: dict[tuple[str, str], tuple[str, str]] = {}
+
+    def root(node):
+        parent.setdefault(node, node)
+        while parent[node] != node:
+            node = parent[node]
+        return node
+
+    for i in ir.netlist.instances:
+        ports = [(i.name, p.name) for p in i.ports if p.domain == "optical"]
+        # Side by side, each guide runs from its own input to its own output.
+        apart = component(ir, i.kind).coupling or i.kind == "electro_optic_line"
+        groups = [("o1", "o4"), ("o2", "o3")] if apart else [[name for _, name in ports]]
+        for first, *others in groups:
+            for other in others:
+                parent[root((i.name, other))] = root((i.name, first))
+    for edge in ir.netlist.connections:
+        a, b = (edge.a.instance, edge.a.port), (edge.b.instance, edge.b.port)
+        if a in parent and b in parent:
+            parent[root(a)] = root(b)
+    return len({root(node) for node in list(parent)})
+
+
+def verify_coupling(ir: EngineeringIR, kind: str) -> tuple[dict, list[str]]:
+    """The coupling law must reproduce every simulated length of the drawn cell."""
+    used, problems = component(ir, kind), []
+    record = {"component": kind, "evidence": used.source.evidence}
+    try:
+        path = (ROOT / (used.source.evidence or "")).resolve()
+        if ROOT not in path.parents or not path.is_file():
+            raise ValueError("evidence file missing")
+        evidence = json.loads(path.read_text())
+        law = used.coupling
+        grids: dict[int, dict[float, np.ndarray]] = {}
+        for run in evidence["runs"]:
+            bar, cross = np.array(run["bar"]), np.array(run["cross"])
+            grids.setdefault(run["layers"], {})[run["length_um"]] = cross / (bar + cross)
+        coarse, fine = (grids[k] for k in sorted(grids)[-2:])
+        shift = max(float(np.abs(fine[n] - coarse[n]).max()) for n in fine)
+        wavelengths = np.array(evidence["wavelength_um"])
+        error = max(
+            float(np.abs(coupled_share(law, n, wavelengths) - share).max())
+            for n, share in fine.items()
+        )
+        record |= {"fit_error": error, "grid_shift": shift, "lengths_um": sorted(fine)}
+        if evidence["pdk"] != ir.technology.name:
+            problems.append(f"{kind}: evidence belongs to another PDK")
+        cell = {"factory": used.cell.factory, "settings": used.cell.settings}
+        if evidence["cell"] != cell:
+            problems.append(f"{kind}: evidence describes another cell")
+        stated = [law.wavelength_um, law.per_um, law.bend_length_um]
+        fit = evidence["fit"]
+        if stated != [evidence["wavelength_um"], fit["per_um"], fit["bend_length_um"]]:
+            problems.append(f"{kind}: evidence and PDK disagree")
+        if error > COUPLING_FIT:
+            problems.append(f"{kind}: the law misses a simulated share")
+        if shift > COUPLING_GRID:
+            problems.append(f"{kind}: two grids do not agree on the share")
+        longest = coupled_length(law, used.validity.parameters["coupling_ratio"][1])
+        if longest > max(fine):
+            problems.append(f"{kind}: declared valid beyond the simulated lengths")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        problems.append(f"{kind}: {exc}")
+    return record, problems
 
 
 def verify_modulation(ir: EngineeringIR) -> list[CheckResult]:
@@ -400,9 +482,11 @@ def verify_geometry(ir: EngineeringIR, metadata: dict, gds_path: Path) -> list[C
     region = kdb.Region(top.begin_shapes_rec(layer)).merged()
     width = int(np.ceil(rules.minimum_width_um / layout.dbu))
     space = int(np.ceil(rules.minimum_spacing_um / layout.dbu))
-    width_errors = region.width_check(width).count()
+    # Corners of 80° and more are not narrow places: a guide cut off at its end may meet its own
+    # side at slightly less than a right angle.
+    width_errors = region.width_check(width, False, kdb.Metrics.Euclidian, 80).count()
     spacing_errors = region.space_check(space).count()
-    connected_regions = region.count()
+    connected_regions, expected_regions = region.count(), core_pieces(ir)
     corridor_missing_area = 0.0
     minimum_radius = float("inf")
     for points in metadata["centerlines_um"].values():
@@ -439,9 +523,11 @@ def verify_geometry(ir: EngineeringIR, metadata: dict, gds_path: Path) -> list[C
             ),
             _check(
                 "gds_connected_core",
-                connected_regions == 1,
-                "Merged core geometry forms one connected PIC region.",
+                connected_regions == expected_regions,
+                "The core geometry has as many separate pieces as the circuit says: guides that "
+                "only run side by side in a coupler do not touch.",
                 regions=connected_regions,
+                expected_regions=expected_regions,
             ),
             _check(
                 "demo_minimum_width",

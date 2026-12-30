@@ -43,10 +43,11 @@ The layout is beside it as `design.gds`, which opens in [KLayout](https://www.kl
 | Component | Simulation | Layout (GDS) |
 |---|---|---|
 | Electro-optic modulators | ✅ | ✅ |
-| Interferometers and multi-stage filters | ✅ | ⚠️ couplers are placeholders |
-| Ring resonators | ✅ | ⚠️ couplers are placeholders |
+| Interferometers and multi-stage filters | ✅ | ✅ demonstration process |
+| Ring resonators | ✅ | ✅ demonstration process |
+| Power splitters with a chosen ratio, 7 to 98 % | ✅ | ✅ demonstration process |
 | Waveguide routes | ✅ | ✅ |
-| New circuits made of couplers, waveguides, phase shifters and modulator lines | ✅ | ✅ or ⚠️, depending on the process |
+| New circuits made of couplers, waveguides, phase shifters and modulator lines | ✅ | ✅ |
 | Waveguide crossings, 1×2 splitters | ✅ one finished example of each; new shapes by slow 3D search | ✅ not tied to a foundry process |
 | Fibre couplers | tip width only | not yet |
 | Heaters, wavelength multiplexers, polarization devices | not yet | not yet |

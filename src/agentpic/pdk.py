@@ -1,5 +1,9 @@
 """Read process facts from the PDK data carried in the Engineering IR."""
 
+import math
+
+import numpy as np
+
 from agentpic.ir import EngineeringIR
 
 
@@ -27,3 +31,21 @@ def electrode_layers(ir: EngineeringIR) -> list[tuple[int, int]]:
 
 def layer(ir: EngineeringIR, section) -> tuple[int, int]:
     return tuple(ir.technology.layers[section.layer])
+
+
+def coupled_length(coupling, share: float) -> float:
+    """Shortest straight length, to 1 nm, that gives a share at the design wavelength."""
+    per_um, bends = (
+        float(np.interp(coupling.design_wavelength_um, coupling.wavelength_um, values))
+        for values in (coupling.per_um, coupling.bend_length_um)
+    )
+    return round(math.asin(math.sqrt(share)) / per_um - bends, 3)
+
+
+def coupled_share(coupling, length_um: float, wavelength_um):
+    """Share of the light that crosses over along a straight section of this length."""
+    per_um, bends = (
+        np.interp(wavelength_um, coupling.wavelength_um, values)
+        for values in (coupling.per_um, coupling.bend_length_um)
+    )
+    return np.sin(per_um * (length_um + bends)) ** 2

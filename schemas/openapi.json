@@ -3264,6 +3264,17 @@
               }
             ]
           },
+          "coupling": {
+            "default": null,
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coupling"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "validity": {
             "type": "object",
             "properties": {
@@ -3353,6 +3364,49 @@
           "wavelength_um",
           "bar",
           "cross"
+        ],
+        "additionalProperties": false
+      },
+      "Coupling": {
+        "type": "object",
+        "properties": {
+          "design_wavelength_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "wavelength_um": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "per_um": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "bend_length_um": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "access_path_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "design_wavelength_um",
+          "wavelength_um",
+          "per_um",
+          "bend_length_um",
+          "access_path_um"
         ],
         "additionalProperties": false
       },

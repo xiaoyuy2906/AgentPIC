@@ -843,6 +843,23 @@ class Splitting(ContractModel):
     cross: list[Cros]
 
 
+type PerUmItem = Annotated[float, Field(gt=0.0)]
+
+
+type BendLengthUmItem = Annotated[float, Field(ge=0.0)]
+
+
+class Coupling(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    design_wavelength_um: Annotated[float, Field(gt=0.0)]
+    wavelength_um: Annotated[list[WavelengthUmItem], Field(min_length=2)]
+    per_um: list[PerUmItem]
+    bend_length_um: list[BendLengthUmItem]
+    access_path_um: Annotated[float, Field(gt=0.0)]
+
+
 type LayersAdditionalPropertyItem = Annotated[int, Field(ge=0, le=9007199254740991)]
 
 
@@ -1564,6 +1581,7 @@ class PDKComponent(ContractModel):
     cell: Cell
     model: Model1
     splitting: Splitting | None = None
+    coupling: Coupling | None = None
     validity: Validity
     source: Source
 

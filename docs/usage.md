@@ -18,6 +18,7 @@ pnpm run acceptance --specification designs/mzi_cascade_target.json --output run
 | `ring`, `ring_target` | Feedback topology, resonance measurement, aligning a drop resonance to 1550 nm |
 | `mzi_cascade_offset` | Offset stages whose links are auto-routed together as a bundle |
 | `waveguide_chain` | Arbitrary port names and order, an automatically routed S-shaped waveguide |
+| `power_split` | One coupler drawn for a 70/30 split |
 | `coupler` | Simulation without any layout plan |
 | `mzm`, `mzm_low_voltage` | Voltage-driven modulators on lithium niobate, with electrodes and pads |
 | `mzm_ltoi`, `mzm_ltoi_100g`, `mzm_ltoi_fast` | The same modulator on lithium tantalate |

@@ -5,7 +5,7 @@ import {
   type EngineeringIR,
   type SimulationResult,
 } from '../core/src/contracts.js';
-import { componentMode } from '../core/src/pdk.js';
+import { componentMode, coupledLength, coupledShare } from '../core/src/pdk.js';
 
 /**
  * Returns null when a flat circuit has no closed form here (only chains and single couplers).
@@ -31,7 +31,13 @@ export function genericBenchmark(
     throw new Error('Port order changed');
   if (chain && result.ports.length !== 2)
     throw new Error('Chain reference requires two external ports');
-  const length = spec.circuit.instances.reduce((sum, i) => sum + (i.length_um ?? 0), 0);
+  const single = spec.circuit.instances[0];
+  const law = coupler ? resolved.technology.components[single.kind]!.coupling : null;
+  // A coupler whose straight length sets its ratio also delays the light along its own path.
+  const straight = law ? coupledLength(law, single.coupling_ratio!) : 0;
+  const length = law
+    ? law.access_path_um + straight
+    : spec.circuit.instances.reduce((sum, i) => sum + (i.length_um ?? 0), 0);
   let maxError = 0;
   for (const [k, wavelength] of result.wavelength_nm.entries()) {
     const wl = wavelength / 1000;
@@ -48,9 +54,12 @@ export function genericBenchmark(
           const pair = [spec.circuit.ports[output].port, spec.circuit.ports[incoming].port]
             .sort()
             .join(',');
-          const ratio = spec.circuit.instances[0].coupling_ratio!;
-          if (['o1,o4', 'o2,o3'].includes(pair)) real = Math.sqrt(1 - ratio);
-          if (['o1,o3', 'o2,o4'].includes(pair)) imag = Math.sqrt(ratio);
+          const ratio = law ? coupledShare(law, straight, wl) : single.coupling_ratio!;
+          const [through, over] = [Math.sqrt(1 - ratio), Math.sqrt(ratio)];
+          if (['o1,o4', 'o2,o3'].includes(pair))
+            [real, imag] = [through * Math.cos(phase), through * Math.sin(phase)];
+          if (['o1,o3', 'o2,o4'].includes(pair))
+            [real, imag] = [-over * Math.sin(phase), over * Math.cos(phase)];
         }
         maxError = Math.max(
           maxError,
@@ -63,7 +72,7 @@ export function genericBenchmark(
     status: 'pass',
     reference: chain
       ? 'exp(i beta sum(lengths)) with zero reflection'
-      : 'sqrt(1-k) through and i sqrt(k) cross',
+      : 'sqrt(1-k) through and i sqrt(k) cross, times exp(i beta path)',
     ports: spec.port_order,
     matrix_shape: [result.wavelength_nm.length, spec.port_order.length, spec.port_order.length],
     max_complex_error: maxError,

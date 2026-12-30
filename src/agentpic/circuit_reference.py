@@ -10,7 +10,7 @@ import numpy as np
 from scipy.special import ellipe
 
 from agentpic.ir import EngineeringIR
-from agentpic.pdk import component, optical_section
+from agentpic.pdk import component, coupled_length, coupled_share, optical_section
 
 
 def line_access_length(ir: EngineeringIR, line) -> float:
@@ -59,6 +59,30 @@ def circuit_reference(ir: EngineeringIR, wavelengths: np.ndarray) -> np.ndarray:
                     for p in (sampled.bar, sampled.cross)
                 )
                 through, cross = np.sqrt(bar), 1j * np.sqrt(over)
+            coupling = component(ir, instance.kind).coupling
+            if coupling:
+                length = coupled_length(coupling, instance.coupling_ratio)
+                share = coupled_share(coupling, length, wl)
+                mode = optical_section(ir, instance.kind).mode
+                wl0 = mode.reference_wavelength_um
+                path = coupling.access_path_um + length
+                index = mode.effective_index + (mode.effective_index - mode.group_index) * (
+                    wl / wl0 - 1
+                )
+                delay = 10 ** (-mode.loss_db_per_cm * path / 2e5) * np.exp(
+                    2j * np.pi * index * path / wl
+                )
+                # Past full transfer the amplitudes change sign; no drawable ratio gets there at
+                # the design wavelength, but a longer wavelength can.
+                k = [
+                    np.interp(wl, coupling.wavelength_um, v)
+                    for v in (coupling.per_um, coupling.bend_length_um)
+                ]
+                sign = np.where(k[0] * (length + k[1]) > np.pi / 2, -1, 1)
+                through, cross = (
+                    sign * np.sqrt(1 - share) * delay,
+                    1j * np.sqrt(share) * delay,
+                )
             pairs = [
                 ("o1", "o4", through),
                 ("o2", "o3", through),

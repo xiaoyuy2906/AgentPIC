@@ -11,7 +11,7 @@ import {
   backannotate,
 } from './compiler.js';
 import { pathIndex } from './design.js';
-import { componentMode, hasFixedCell, uncalibratedSources } from './pdk.js';
+import { componentMode, hasFixedCell, uncalibratedSources, coupledShare } from './pdk.js';
 import { applyOperatingPoint, resolveVariables } from './tuning.js';
 import { verifyTuning } from './tuning-verification.js';
 import {
@@ -154,24 +154,53 @@ function physicalChecks(ir: EngineeringIR, layout: LayoutResult): CheckResult[] 
       : []),
   ];
 }
-/** A fixed cell is drawn the same whatever its model is told, so one shape cannot stand for a
- * range of ratios. Such a layout shows size and routing but would not work as simulated. */
-export function drawnCellChecks(ir: EngineeringIR): CheckResult[] {
-  const ratios: Record<string, number> = {};
+/** Does each drawn coupler give the ratio it was simulated with? Its straight length is measured
+ * between its ports and turned back into a ratio. A process with one shape for a range of ratios
+ * cannot answer: that layout shows size and routing but would not work as simulated. */
+export function drawnCellChecks(ir: EngineeringIR, layout: LayoutResult): CheckResult[] {
+  const unknown: Record<string, number> = {};
+  const measured: Record<string, { asked: number; drawn: number; length_um: number }> = {};
   for (const i of ir.netlist.instances) {
     if (!hasFixedCell(i.kind) || i.coupling_ratio == null) continue;
-    const [low, high] = ir.technology.components[i.kind]?.validity.parameters.coupling_ratio ?? [];
-    if (low !== high) ratios[i.name] = i.coupling_ratio;
+    const component = ir.technology.components[i.kind];
+    const coupling = component?.coupling;
+    if (coupling) {
+      const span = (xy: (port: string) => number[] | null | undefined) => {
+        const [from, to] = ['o1', 'o4'].map(xy);
+        return from && to ? Math.hypot(to[0] - from[0], to[1] - from[1]) : NaN;
+      };
+      const length =
+        span((p) => layout.ports[i.name]?.[p]?.center_um) -
+        span((p) => component.ports.find((q) => q.name === p)?.position_um);
+      measured[i.name] = {
+        asked: i.coupling_ratio,
+        drawn: coupledShare(coupling, length, coupling.design_wavelength_um),
+        length_um: length,
+      };
+      continue;
+    }
+    const [low, high] = component?.validity.parameters.coupling_ratio ?? [];
+    if (low !== high) unknown[i.name] = i.coupling_ratio;
   }
-  return Object.keys(ratios).length
+  if (Object.keys(unknown).length)
+    return [
+      {
+        id: 'drawn_cells_match_models',
+        status: 'not_run',
+        detail:
+          'The process has one drawn coupler shape for every power ratio, and which ratio it really gives is unknown.',
+        evidence: { coupling_ratios: unknown },
+      },
+    ];
+  const cells = Object.values(measured);
+  return cells.length
     ? [
-        {
-          id: 'drawn_cells_match_models',
-          status: 'not_run',
-          detail:
-            'The process has one drawn coupler shape for every power ratio, and which ratio it really gives is unknown.',
-          evidence: { coupling_ratios: ratios },
-        },
+        check(
+          'drawn_cells_match_models',
+          cells.every((c) => c.length_um >= -0.001 && Math.abs(c.drawn - c.asked) <= 0.001),
+          'The straight length drawn in each coupler gives the power ratio it was simulated with.',
+          { couplers: measured },
+        ),
       ]
     : [];
 }
@@ -291,7 +320,7 @@ export async function verifyArtifacts(
         'Specification, compiled IR, measured pre-tuning state and final IR are rebuilt from the submitted design.',
       ),
     );
-    if (layout) checks.push(...physicalChecks(ir, layout), ...drawnCellChecks(ir));
+    if (layout) checks.push(...physicalChecks(ir, layout), ...drawnCellChecks(ir, layout));
     else
       checks.push(
         check(

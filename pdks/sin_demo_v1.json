@@ -5,14 +5,8 @@
   "foundry": null,
   "database_unit_um": 0.001,
   "layers": {
-    "core": [
-      1,
-      0
-    ],
-    "heater": [
-      2,
-      0
-    ]
+    "core": [1, 0],
+    "heater": [2, 0]
   },
   "rules": {
     "minimum_width_um": 0.5,
@@ -32,10 +26,7 @@
           "c_um": 1239.842
         }
       ],
-      "validity_wavelength_um": [
-        0.31,
-        5.504
-      ],
+      "validity_wavelength_um": [0.31, 5.504],
       "source": {
         "kind": "literature",
         "reference": "K. Luke et al., Broadband mid-infrared frequency comb generation in a Si3N4 microresonator, Opt. Lett. 40, 4823 (2015): LPCVD Si3N4 Sellmeier fit",
@@ -59,10 +50,7 @@
           "c_um": 9.896161
         }
       ],
-      "validity_wavelength_um": [
-        0.21,
-        6.7
-      ],
+      "validity_wavelength_um": [0.21, 6.7],
       "source": {
         "kind": "literature",
         "reference": "I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205 (1965)",
@@ -102,72 +90,59 @@
         {
           "name": "o1",
           "domain": "optical",
-          "position_um": [
-            -10,
-            -1.25
-          ],
+          "position_um": [-22, -1.75],
           "orientation_deg": 180
         },
         {
           "name": "o2",
           "domain": "optical",
-          "position_um": [
-            -10,
-            1.25
-          ],
+          "position_um": [-22, 3.25],
           "orientation_deg": 180
         },
         {
           "name": "o3",
           "domain": "optical",
-          "position_um": [
-            50,
-            1.25
-          ],
+          "position_um": [22, 3.25],
           "orientation_deg": 0
         },
         {
           "name": "o4",
           "domain": "optical",
-          "position_um": [
-            50,
-            -1.25
-          ],
+          "position_um": [22, -1.75],
           "orientation_deg": 0
         }
       ],
       "cell": {
-        "factory": "mmi2x2",
+        "factory": "coupler",
         "cross_section": "strip",
         "settings": {
-          "width_taper": 1.5,
-          "length_taper": 10,
-          "length_mmi": 40,
-          "width_mmi": 5,
-          "gap_mmi": 1
+          "gap": 0.5,
+          "dy": 5,
+          "dx": 22
         }
       },
       "model": {
-        "name": "ideal_coupler",
-        "version": "ideal_coupler_v1"
+        "name": "length_set_coupler",
+        "version": "length_set_coupler_v1"
+      },
+      "coupling": {
+        "design_wavelength_um": 1.55,
+        "wavelength_um": [1.45, 1.5, 1.55, 1.6, 1.65],
+        "per_um": [0.019559, 0.022906, 0.02651, 0.030449, 0.03458],
+        "bend_length_um": [9.427, 9.63, 9.779, 9.988, 10.289],
+        "access_path_um": 44.198
       },
       "validity": {
-        "wavelength_um": [
-          1.45,
-          1.65
-        ],
+        "wavelength_um": [1.45, 1.65],
         "parameters": {
-          "coupling_ratio": [
-            0,
-            1
-          ]
+          "coupling_ratio": [0.07, 0.98]
         }
       },
       "source": {
-        "kind": "assumption",
-        "reference": "Ideal reciprocal coupler with a prescribed power ratio and zero delay; the MMI polygon is not calibrated to any ratio.",
+        "kind": "characterization",
+        "reference": "FDTDX 3D simulation of the drawn cell at four straight lengths on two grids, fitted at each wavelength; core and cladding index fixed at their 1.55 um values. Loss, at most 0.12 dB in the simulation, is left out. A simulation, not a measurement.",
         "calibrated": false,
-        "evidence": null
+        "evidence": "docs/data/sin_demo_v1_coupler.json"
       }
     },
     "waveguide": {
@@ -190,15 +165,9 @@
         "version": "ideal_sin_waveguide_v1"
       },
       "validity": {
-        "wavelength_um": [
-          1.45,
-          1.65
-        ],
+        "wavelength_um": [1.45, 1.65],
         "parameters": {
-          "length_um": [
-            0,
-            100000
-          ]
+          "length_um": [0, 100000]
         }
       },
       "source": {
@@ -237,23 +206,11 @@
         "version": "ideal_phase_shifter_v1"
       },
       "validity": {
-        "wavelength_um": [
-          1.45,
-          1.65
-        ],
+        "wavelength_um": [1.45, 1.65],
         "parameters": {
-          "length_um": [
-            0,
-            100000
-          ],
-          "phase_rad": [
-            -12.566370614359172,
-            12.566370614359172
-          ],
-          "active_length_um": [
-            20,
-            200
-          ]
+          "length_um": [0, 100000],
+          "phase_rad": [-12.566370614359172, 12.566370614359172],
+          "active_length_um": [20, 200]
         }
       },
       "source": {

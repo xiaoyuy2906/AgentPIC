@@ -9,7 +9,7 @@ import { PythonBackend } from '../src/backends.js';
 import { simulateCircuit } from '../src/verification.js';
 import { designs, mzi, cascade, ring, type DesignInput } from '../../designs/templates.js';
 import { genericBenchmark } from '../../scripts/generic-benchmark.js';
-import { checked, neff, ng, power, wl0 } from './helpers.js';
+import { checked, couplerPath, crossing, neff, ng, power, wl0 } from './helpers.js';
 
 const backend = new PythonBackend();
 const center = 100;
@@ -33,7 +33,8 @@ for (const phase of [0, Math.PI / 2, Math.PI, 2 * Math.PI, -Math.PI / 2])
     assert.equal(result.verification.status, 'passed_with_limitations');
     assert.deepEqual(result.simulation.ports, ['in0', 'in1', 'out0', 'out1']);
     result.simulation.wavelength_nm.forEach((w, n) => {
-      const expected = Math.sin((phase * 1550) / w / 2) ** 2;
+      const k = crossing(0.5, w);
+      const expected = (1 - 2 * k) ** 2 + 4 * k * (1 - k) * Math.sin((phase * 1550) / w / 2) ** 2;
       assert.ok(Math.abs(power(result.simulation, 'out0', 'in0', n) - expected) < 1e-9);
     });
     assert.equal(checked(result.verification, 'phase_actuation_calibration')?.status, 'not_run');
@@ -51,7 +52,10 @@ for (const ratios of [
 ] as [number, number][])
   test(`ring drop and through powers at resonance follow the feedback formula for ${ratios}`, async () => {
     const nominal = compile(ring({ coupling_ratios: ratios }));
-    const length = nominal.netlist.instances.reduce((s, i) => s + (i.length_um ?? 0), 0);
+    const length = nominal.netlist.instances.reduce(
+      (s, i) => s + (i.length_um ?? couplerPath(i.coupling_ratio!)),
+      0,
+    );
     const cycles = (neff * length) / wl0;
     const phase = 2 * Math.PI * (Math.round(cycles) - cycles);
     const result = await simulateCircuit(
@@ -67,7 +71,7 @@ for (const ratios of [
       'passed_with_limitations',
       JSON.stringify(result.verification),
     );
-    const [k1, k2] = ratios;
+    const [k1, k2] = ratios.map((r) => crossing(r, 1550));
     const drop = (k1 * k2) / (1 - Math.sqrt((1 - k1) * (1 - k2))) ** 2;
     assert.ok(Math.abs(power(result.simulation, 'out1', 'in0', 500) - drop) < 1e-9);
     assert.ok(Math.abs(power(result.simulation, 'out0', 'in0', 500) - (1 - drop)) < 1e-9);
@@ -104,11 +108,8 @@ for (const name of ['waveguide_chain', 'coupler'] as const)
       assert.equal(checked(result.verification, id)?.status, 'pass', id);
     for (const id of ['layout_generation', 'layout_verification'])
       assert.equal(checked(result.verification, id)?.status, 'not_run', id);
-    // Waveguides inherit the FDTDX-characterized strip mode; the ideal coupler has no EM evidence.
-    assert.equal(
-      checked(result.verification, 'electromagnetic_characterization')?.status,
-      name === 'coupler' ? 'not_run' : 'pass',
-    );
+    // Waveguides rest on the FDTDX strip mode, the coupler on its own 3D simulation.
+    assert.equal(checked(result.verification, 'electromagnetic_characterization')?.status, 'pass');
   });
 test('a phase shifter keeps its electrical terminals outside the optical matrix', async () => {
   const spec = structuredClone(designs.waveguide_chain) as any;
@@ -153,7 +154,7 @@ test('a clipped window fails the declared resonance measurement', async () => {
   await failsOnly(ring({ sweep_span_nm: 0.1, sweep_points: 101 }), 'resonances_in0_to_out1');
 });
 test('narrow weakly coupled resonances need, and pass with, an explicitly refined grid', async () => {
-  const weak = { coupling_ratios: [0.05, 0.05] as [number, number], sweep_span_nm: 2.4 };
+  const weak = { coupling_ratios: [0.07, 0.07] as [number, number], sweep_span_nm: 2.4 };
   await failsOnly(ring(weak), 'spectral_sampling');
   const refined = await simulateCircuit(compile(ring({ ...weak, sweep_points: 5001 })));
   assert.equal(

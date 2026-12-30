@@ -8,7 +8,7 @@ import { PythonBackend } from '../src/backends.js';
 import { verifyArtifacts } from '../src/verification.js';
 import type { RunResult } from '../src/contracts.js';
 import { designs, cascade, ring, type DesignInput } from '../../designs/templates.js';
-import { checked, corruptCopy, json, klayout, tempRuntime } from './helpers.js';
+import { checked, corruptCopy, json, klayout, power, tempRuntime } from './helpers.js';
 
 const { root, runtime } = await tempRuntime('layout');
 const runs: Record<string, RunResult> = {};
@@ -28,6 +28,9 @@ for (const name of ['mzi', 'mzi_cascade', 'ring'] as const)
       'layout_plan',
       'layout_netlist_agreement',
       'physical_port_alignment',
+      'drawn_cells_match_models',
+      'splitting_characterization',
+      'electromagnetic_characterization',
       'physical_length_backannotation',
       'layout_constraints',
       'gds_readback',
@@ -43,18 +46,23 @@ for (const name of ['mzi', 'mzi_cascade', 'ring'] as const)
         .filter((c) => c.status === 'not_run')
         .map((c) => c.id)
         .sort(),
-      [
-        'drawn_cells_match_models',
-        'electromagnetic_characterization',
-        'foundry_signoff',
-        'measurement_validation',
-      ],
+      ['foundry_signoff', 'measurement_validation'],
     );
     const ir = await json(path.join(run.artifact_directory, 'engineering_ir.json'));
     assert.equal(ir.length_source, 'layout');
     const gds = await json(path.join(run.artifact_directory, 'layout.json'));
     assert.ok(gds.extracted_circuit);
   });
+test('one coupler alone is drawn at the length its split needs and passes every check', async () => {
+  const { run, report } = await completed(designs.power_split);
+  const sim = await json(path.join(run.artifact_directory, 'simulation.json'));
+  const middle = Math.floor(sim.wavelength_nm.length / 2);
+  assert.ok(Math.abs(power(sim, 'out1', 'in0', middle) - 0.3) < 1e-4);
+  const drawn = checked(report, 'drawn_cells_match_models')!;
+  assert.equal(drawn.status, 'pass');
+  const { asked, drawn: ratio } = (drawn.evidence.couplers as any).coupler;
+  assert.ok(asked === 0.3 && Math.abs(ratio - 0.3) < 1e-4);
+});
 test('arm imbalance and link lengths are measured from the routed geometry', async () => {
   const constraints = async (name: string) =>
     checked(await runtime.verifyRun(runs[name].run_id), 'layout_constraints')!.evidence
@@ -137,7 +145,8 @@ test('the layout engine rejects routes that cannot be drawn with the PDK bend ra
   clash.layout.placements.combiner.x_um = 60;
   const run = await runtime.run(clash);
   assert.equal(run.status, 'failed');
-  assert.ok(run.error);
+  const report = await runtime.verifyRun(run.run_id);
+  assert.equal(checked(report, 'waveguide_crossings')?.status, 'fail');
 });
 test('violated layout constraints fail verification with measured evidence', async () => {
   const wrong = structuredClone(designs.mzi) as any;
@@ -203,7 +212,7 @@ test('corrupt extraction, geometry, lengths, links and removed GDS segments cann
   klayout(
     `l=k.Layout();l.read(sys.argv[1]);idx=l.find_layer(1,0)
 r=k.Region(l.top_cell().begin_shapes_rec(idx)).merged()
-r-=k.Region(k.Box(248000,145000,252000,155000))
+r-=k.Region(k.Box(239000,145000,245000,155000))
 l.clear_layer(idx);l.top_cell().shapes(idx).insert(r);l.write(sys.argv[1])`,
     path.join(removed, 'design.gds'),
   );
@@ -282,7 +291,7 @@ test('independent LVS reports opens, shorts and pins without geometry', async ()
     assert.ok((lvs.evidence[evidence] as unknown[]).length > 0, `${fault}: ${evidence}`);
   }
 });
-test('a crossing waveguide fails even though connectivity-based checks cannot see it', async () => {
+test('a crossing waveguide fails even though pin connectivity cannot see it', async () => {
   const crossing = structuredClone(designs.mzi) as any;
   crossing.layout.routes.top_arm.steps = [{ dx_um: 200 }, { dy_um: -300 }, { x_from_end_um: -100 }];
   crossing.layout.constraints = [];
@@ -299,6 +308,8 @@ test('a crossing waveguide fails even though connectivity-based checks cannot se
     ],
     ['bottom_arm/top_arm'],
   );
-  for (const id of ['layout_netlist_agreement', 'lvs_connectivity', 'gds_connected_core'])
+  for (const id of ['layout_netlist_agreement', 'lvs_connectivity'])
     assert.equal(checked(report, id)?.status, 'pass', id);
+  // The arms belong to separate pieces of core, so touching also changes their number.
+  assert.equal(checked(report, 'gds_connected_core')?.status, 'fail');
 });

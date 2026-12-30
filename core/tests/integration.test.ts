@@ -51,12 +51,7 @@ test('full TS runtime creates real GDS and passes independent checks', async () 
       .filter((c) => c.status === 'not_run')
       .map((c) => c.id)
       .sort(),
-    [
-      'drawn_cells_match_models',
-      'electromagnetic_characterization',
-      'foundry_signoff',
-      'measurement_validation',
-    ],
+    ['foundry_signoff', 'measurement_validation'],
   );
   assert.ok(report.checks.filter((c) => c.status === 'pass').length >= 33);
   const data = await readFile(await runtime.artifactPath(run.run_id, 'design.gds'));

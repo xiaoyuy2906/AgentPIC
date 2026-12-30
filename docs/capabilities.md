@@ -13,13 +13,13 @@ What works, what works in part and what is missing. `core/src/capabilities.ts` i
 | pdk | `anisotropic_electro_optic_materials` | 🟡 partial | Uniaxial Sellmeier indices, clamped permittivity and Pockels coefficients, rib cross-sections, optic-axis orientation and electrodes are sourced PDK data (x-cut thin-film LN and LT on the public Luxtelligence stacks); used by rib and modulator characterization for one crystal orientation only. |
 | physics | `electro_optic_actuation` | 🟡 partial | Push-pull coplanar lines on x-cut film: steady voltage to phase and electrode absorption in circuits, with pads and tapers in the layout. A separate analysis gives the frequency response with pads, tapers and terminations, and a search finds electrodes for a bandwidth, reflection and loss goal; the circuit S-matrix itself is steady-state, and dielectric loss, probes and periodic electrodes are not modelled. |
 | pdk | `foundry_pdk` | ❌ missing | No foundry PDK or rule deck; cspdk and ubcpdk ship only placeholder compact models. |
-| simulation | `s_parameter_circuit_solver` | ✅ implemented | SAX frequency domain only; reciprocal compact models; couplers are ideal unless the PDK states simulated powers, and propagation loss is uniform. |
+| simulation | `s_parameter_circuit_solver` | ✅ implemented | SAX frequency domain only; reciprocal compact models; couplers use simulated powers where the PDK has them and are ideal otherwise, and propagation loss is uniform. |
 | simulation | `independent_network_reference` | ✅ implemented | Shares the compact-model equations with SAX: it checks the solver, not the physics. |
 | simulation | `spectral_sampling_and_resonances` | ✅ implemented | Resonance measurement finds peaks only, at half of the peak power. |
 | simulation | `loss_bend_and_dispersion_models` | ❌ missing | Only a uniform propagation loss stated by the PDK; no bend loss, and bends carry straight-guide phase; linear dispersion. |
 | simulation | `time_domain_circuit` | ❌ missing | No transient or modulated-signal circuit simulation. |
 | physics | `cross_section_mode_characterization` | 🟡 partial | The SiN strip is characterized by FDTDX with exact cell fill fractions; lithium niobate and tantalate ribs with sloped sidewalls use a local FDE solver checked against it. No bends and no roughness. |
-| physics | `device_level_em_characterization` | 🟡 partial | Only the lithium tantalate 2x2 coupler: FDTDX powers at three wavelengths on two grids, without phase or reflection. Other couplers use ideal prescribed ratios. |
+| physics | `device_level_em_characterization` | 🟡 partial | The demonstration process has a coupler whose length is set by the ratio asked for (four lengths, five wavelengths, two grids); lithium tantalate has one fixed 2x2 coupler. Reflection and phase error are not simulated, and lithium niobate couplers are ideal. |
 | physics | `planar_mode_experiment_loop` | ✅ implemented | Symmetric planar TE slab only. |
 | physics | `electrothermal_actuation` | ❌ missing | Optical phase is commanded directly; no voltage, power or temperature-to-phase model. |
 | devices | `lasers` | ❌ missing | No gain or laser model. |

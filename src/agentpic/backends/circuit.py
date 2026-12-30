@@ -5,13 +5,14 @@ from functools import partial
 import numpy as np
 
 from agentpic.ir import EngineeringIR
-from agentpic.pdk import component, optical_section
+from agentpic.pdk import component, coupled_length, optical_section
 from agentpic.push_pull import PushPullLine
 
 # Compact models this backend implements, keyed by PDK model name, with their versions.
 IMPLEMENTED = {
     "ideal_coupler": "ideal_coupler_v1",
     "sampled_coupler": "sampled_coupler_v1",
+    "length_set_coupler": "length_set_coupler_v1",
     "waveguide": "ideal_sin_waveguide_v1",
     "phase_shifter": "ideal_phase_shifter_v1",
     "electro_optic_line": "push_pull_line_v1",
@@ -68,6 +69,17 @@ def build_circuit(ir: EngineeringIR):
         propagation = amplitude * jnp.exp(2j * jnp.pi * index * length_um / wl)
         return sax.reciprocal({("o1", "o2"): propagation})
 
+    def length_set_coupler(
+        wl=1.55, length_um=0.0, path_um=0.0, at=None, per_um=None, bends=None, guide=None
+    ):
+        where = jnp.asarray(wl)
+        angle = jnp.interp(where, at, per_um) * (length_um + jnp.interp(where, at, bends))
+        delay = waveguide(wl, path_um, **guide)[("o1", "o2")]
+        through, over = jnp.cos(angle) * delay, 1j * jnp.sin(angle) * delay
+        return sax.reciprocal(
+            {("o1", "o4"): through, ("o2", "o3"): through, ("o1", "o3"): over, ("o2", "o4"): over}
+        )
+
     def phase_shifter(wl=1.55, length_um=1.0, neff=1.8, ng=1.9, wl0=1.55, loss=0.0, phase_rad=0.0):
         passive = waveguide(wl, length_um, neff, ng, wl0, loss)
         # Commanded optical path change; no electrical-to-phase calibration is implied.
@@ -114,6 +126,23 @@ def build_circuit(ir: EngineeringIR):
         if instance.kind == "ideal_coupler":
             if component(ir, instance.kind).splitting:
                 instances[instance.name] = {"component": "sampled_coupler", "settings": {}}
+                continue
+            coupling = component(ir, instance.kind).coupling
+            if coupling:
+                length = coupled_length(coupling, instance.coupling_ratio)
+                bound[f"coupler_{instance.name}"] = partial(
+                    length_set_coupler,
+                    length_um=length,
+                    path_um=coupling.access_path_um + length,
+                    at=jnp.asarray(coupling.wavelength_um),
+                    per_um=jnp.asarray(coupling.per_um),
+                    bends=jnp.asarray(coupling.bend_length_um),
+                    guide=guide_settings(optical_section(ir, instance.kind).mode),
+                )
+                instances[instance.name] = {
+                    "component": f"coupler_{instance.name}",
+                    "settings": {},
+                }
                 continue
             settings = {"coupling": instance.coupling_ratio}
         elif instance.kind == "electro_optic_line":

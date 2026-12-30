@@ -1,4 +1,5 @@
 /** One readable page per run: the drawn design and its simulation. Nothing new is computed here. */
+import { componentMode } from './pdk.js';
 import type {
   EngineeringIR,
   RunResult,
@@ -131,7 +132,9 @@ export function summarize(
         value: percent(Math.min(...o.sweep)),
       });
   }
-  const placeholder = checks.some((c) => c.id === 'drawn_cells_match_models');
+  const placeholder = checks.some(
+    (c) => c.id === 'drawn_cells_match_models' && c.status === 'not_run',
+  );
   if (placeholder)
     cautions.unshift(
       'Do not make this layout as it is: its couplers are placeholders, drawn the same whatever split they were given. The simulation used the split asked for; the drawn chip would not.',
@@ -142,6 +145,15 @@ export function summarize(
     cautions.push(
       `Computed with ideal, loss-free parts (${ideal.join(', ')}); a real chip loses more light.`,
     );
+  if (
+    !(Array.isArray(ideal) && ideal.length) &&
+    ir.netlist.instances.some(
+      (i) =>
+        ir.technology.components[i.kind]?.coupling ||
+        componentMode(ir.technology, i.kind)?.loss_db_per_cm === 0,
+    )
+  )
+    cautions.push('Computed with loss-free guides and couplers; a real chip loses more light.');
   const total = outputs.reduce((sum, o) => sum + o.share, 0);
   if (total > 0)
     results.push({

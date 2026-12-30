@@ -119,7 +119,7 @@ export const CAPABILITIES: Capability[] = [
       'tests/test_pdk.py::test_simulation_uses_the_pdk_mode_model',
     ],
     limitation:
-      'SAX frequency domain only; reciprocal compact models; couplers are ideal unless the PDK states simulated powers, and propagation loss is uniform.',
+      'SAX frequency domain only; reciprocal compact models; couplers use simulated powers where the PDK has them and are ideal otherwise, and propagation loss is uniform.',
   },
   {
     domain: 'simulation',
@@ -175,10 +175,12 @@ export const CAPABILITIES: Capability[] = [
     status: 'partial',
     evidence: [
       'tests/test_pdk.py::test_simulated_splitting_must_match_its_evidence',
+      'tests/test_pdk.py::test_the_coupling_law_must_reproduce_its_simulations',
+      'tests/test_pdk.py::test_a_coupler_is_drawn_and_simulated_at_the_length_its_ratio_needs',
       'tests/test_pdk.py::test_a_sampled_coupler_carries_its_simulated_loss_through_the_circuit',
     ],
     limitation:
-      'Only the lithium tantalate 2x2 coupler: FDTDX powers at three wavelengths on two grids, without phase or reflection. Other couplers use ideal prescribed ratios.',
+      'The demonstration process has a coupler whose length is set by the ratio asked for (four lengths, five wavelengths, two grids); lithium tantalate has one fixed 2x2 coupler. Reflection and phase error are not simulated, and lithium niobate couplers are ideal.',
   },
   {
     domain: 'physics',
@@ -255,7 +257,7 @@ export const CAPABILITIES: Capability[] = [
     status: 'implemented',
     evidence: [
       'independent LVS reports opens, shorts and pins without geometry',
-      'a crossing waveguide fails even though connectivity-based checks cannot see it',
+      'a crossing waveguide fails even though pin connectivity cannot see it',
       'tests/test_lvs.py::test_three_pins_at_one_point_are_ambiguous_and_domains_never_mix',
     ],
     limitation: 'Pin-based extraction with geometric evidence, not polygon device recognition.',

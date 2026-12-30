@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import type { z } from 'zod';
 import type { DesignSpecSchema, PhaseControl } from '../core/src/contracts.js';
-import { loadPDK } from '../core/src/pdk.js';
+import { coupledLength, loadPDK } from '../core/src/pdk.js';
 
 export type DesignInput = z.input<typeof DesignSpecSchema>;
 type Tuning = NonNullable<DesignInput['tuning']>;
@@ -28,11 +28,9 @@ const edge = (a: string, ap: string, b: string, bp: string) => ({
 const at = (prefix: string, name: string) => (prefix ? `${prefix}/${name}` : name);
 // Cell geometry comes from the PDK data, so these designs follow its declared ports.
 const pdk = JSON.parse(readFileSync(new URL('../pdks/sin_demo_v1.json', import.meta.url), 'utf8'));
-const mmiPort = (port: string): [number, number] =>
+const couplerPort = (port: string): [number, number] =>
   pdk.components.ideal_coupler.ports.find((p: { name: string }) => p.name === port).position_um;
-// Rotating a coupler by 180° and shifting it by o4.x + o1.x puts its o1 under the original o4.
-const MMI_FLIP_SHIFT_UM = mmiPort('o4')[0] + mmiPort('o1')[0];
-const MMI_LANE_PITCH_UM = mmiPort('o2')[1] - mmiPort('o1')[1];
+const LANE_PITCH_UM = couplerPort('o2')[1] - couplerPort('o1')[1];
 const BEND_RADIUS_UM: number = pdk.rules.bend_radius_um;
 
 /** Two ideal 50:50 couplers and two arms; `delta` lengthens the top (positive) or bottom arm. */
@@ -245,7 +243,7 @@ export function cascade(
 }
 
 /**
- * MMI-coupled add/drop feedback ring. Coupler centres are `loop_height_um` apart and the two
+ * Add/drop feedback ring. Coupler centres are `loop_height_um` apart and the two
  * return paths extend `side_extension_um` beyond the couplers; for excitation at in0, out0 is
  * the through port and out1 the drop port.
  */
@@ -267,8 +265,13 @@ export function ring(
     phase_control: control = null,
     tuning = null,
   } = options;
+  // Couplers of different ratios differ in length; centring them keeps the two returns equal.
+  const [top, bottom] = coupling_ratios.map((r) =>
+    coupledLength(pdk.components.ideal_coupler.coupling, r),
+  );
+  const inset = (top - bottom) / 2;
   // Two quarter circles replace four radius-length straight sections on each return path.
-  const length = height - MMI_LANE_PITCH_UM + 2 * extension + (Math.PI - 4) * BEND_RADIUS_UM;
+  const length = height - LANE_PITCH_UM + 2 * extension + inset + (Math.PI - 4) * BEND_RADIUS_UM;
   return {
     name,
     ...sweep({ sweep_span_nm: 4, sweep_points: 1001, ...options }),
@@ -309,7 +312,14 @@ export function ring(
     layout: {
       placements: {
         top_coupler: { x_um: 0, y_um: height },
-        bottom_coupler: { x_um: MMI_FLIP_SHIFT_UM, y_um: 0, rotation_deg: 180 },
+        // Hung from the upper coupler, so the two stay aligned when both ratios change together.
+        bottom_coupler: {
+          anchor: { instance: 'top_coupler', port: 'o4' },
+          port: 'o1',
+          x_um: -inset,
+          y_um: LANE_PITCH_UM - height,
+          rotation_deg: 180,
+        },
       },
       routes: {
         right_return: { steps: [{ dx_um: extension }] },
@@ -524,6 +534,28 @@ export const designs: Record<string, DesignInput> = {
     link_length_um: 300,
     stage_offset_um: 300,
   }),
+  power_split: {
+    name: 'power_split',
+    circuit: {
+      instances: [
+        {
+          name: 'coupler',
+          kind: 'ideal_coupler',
+          coupling_ratio: 0.3,
+          ports: optical('o1', 'o2', 'o3', 'o4'),
+        },
+      ],
+      connections: [],
+      ports: {
+        in0: endpoint('coupler', 'o1'),
+        in1: endpoint('coupler', 'o2'),
+        out0: endpoint('coupler', 'o4'),
+        out1: endpoint('coupler', 'o3'),
+      },
+    },
+    port_order: ['in0', 'in1', 'out0', 'out1'],
+    layout: { placements: { coupler: { x_um: 0, y_um: 0 } } },
+  },
   coupler: {
     name: 'coupler',
     circuit: {

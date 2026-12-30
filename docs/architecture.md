@@ -48,7 +48,7 @@ The circuit-only path simulates the lengths written in the design. When the desi
 
 Node.js 22+ runs the core; uv owns Python 3.12–3.13 in `.venv`. `pnpm-lock.yaml` and `uv.lock` pin environments. Runtime persists normalized specifications, compiled/resolved IR, task states, events, hashes and source/contract/environment provenance. A backend failure blocks dependent tasks and retains evidence. Execution is local and synchronous; automatic resume, distributed queues and crash recovery are not implemented.
 
-`sin_demo_v1` is an illustrative process, not a foundry PDK. Its ideal couplers and assumed waveguide indices are mathematically checked but are not calibrated to the GDS polygons or a fabricated material stack. Reports explicitly record EM calibration, measurement validation and foundry signoff as `not_run`; `foundry_signoff` is constrained to false.
+`sin_demo_v1` is an illustrative process, not a foundry PDK. Its waveguide index and couplers rest on 3D simulations of the drawn shapes, not on a fabricated material stack. Reports explicitly record EM calibration, measurement validation and foundry signoff as `not_run`; `foundry_signoff` is constrained to false.
 
 ## ADR-002: Evidence-driven physics investigations
 
@@ -118,7 +118,7 @@ Accepted; amended by ADR-011, which also lets cross-section modes come from tidy
 3. **Group index**: central difference of extrapolated indices across three wavelengths, so material dispersion is included.
 4. **Source radiation**: the plane source is not a mode. The coarsest grid is repeated in longer domains, and the channel index and group index may move by at most 1 × 10⁻³ and 5 × 10⁻³; the spread is recorded as the method's uncertainty.
 
-The evidence records the cross-section geometry (width at mid-height, thickness, sidewall angle) and the Sellmeier terms it simulated. Accepted results update the PDK mode model with source `characterization` (still `calibrated: false`: a simulation, not a measurement) and an evidence file. Every design run verifies that evidence, including that it simulated the geometry and materials the PDK now states (`mode_characterization`) and reports which used models still lack electromagnetic evidence (`electromagnetic_characterization`); the MMI coupler, a fixed cell, needs device-level characterization of its own and remains `not_run`.
+The evidence records the cross-section geometry (width at mid-height, thickness, sidewall angle) and the Sellmeier terms it simulated. Accepted results update the PDK mode model with source `characterization` (still `calibrated: false`: a simulation, not a measurement) and an evidence file. Every design run verifies that evidence, including that it simulated the geometry and materials the PDK now states (`mode_characterization`) and reports which used models still lack electromagnetic evidence (`electromagnetic_characterization`); a fixed cell such as a coupler needs device-level characterization of its own.
 
 ## ADR-010: The capability audit is code with test evidence
 

@@ -409,6 +409,35 @@ export const SplittingSchema = z
   .refine((s) => s.wavelength_um.every((w, i) => !i || w > s.wavelength_um[i - 1]), 'must ascend')
   .refine((s) => s.bar.every((b, i) => b + s.cross[i] <= 1), 'must not exceed the input power')
   .meta({ id: 'Splitting' });
+/**
+ * Two guides side by side: the share of the light that crosses over is
+ * sin²(per_um · (length + bend_length_um)), linear in both between the wavelengths. The engine
+ * draws the straight length that gives an instance's coupling_ratio at the design wavelength.
+ */
+export const CouplingSchema = z
+  .strictObject({
+    design_wavelength_um: positive(),
+    wavelength_um: z.array(positive()).min(2),
+    per_um: z.array(positive()),
+    // The straight length that would couple as much as the two bends do.
+    bend_length_um: z.array(z.number().nonnegative()),
+    // Path along one guide through both bends, without the straight section.
+    access_path_um: positive(),
+  })
+  .refine(
+    (c) =>
+      c.per_um.length === c.wavelength_um.length &&
+      c.bend_length_um.length === c.wavelength_um.length,
+    'needs one strength and one bend length per wavelength',
+  )
+  .refine((c) => c.wavelength_um.every((w, i) => !i || w > c.wavelength_um[i - 1]), 'must ascend')
+  .refine(
+    (c) =>
+      c.design_wavelength_um >= c.wavelength_um[0] &&
+      c.design_wavelength_um <= c.wavelength_um.at(-1)!,
+    'must be designed inside its wavelengths',
+  )
+  .meta({ id: 'Coupling' });
 export const PDKComponentSchema = z
   .strictObject({
     // Fixed cells declare local port positions; path-extruded cells have none.
@@ -433,6 +462,8 @@ export const PDKComponentSchema = z
     model: z.strictObject({ name: z.string().min(1), version: z.string().min(1) }),
     // Only for the sampled_coupler model.
     splitting: SplittingSchema.nullable().default(null),
+    // Only for the length_set_coupler model; the engine adds the cell's `length` setting.
+    coupling: CouplingSchema.nullable().default(null),
     validity: z.strictObject({
       wavelength_um: range(),
       parameters: record(range()).default({}),

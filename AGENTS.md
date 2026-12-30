@@ -21,7 +21,7 @@ Always say that the results are simulated, not measured. If something was not co
 | Tunable interferometer | `designs/mzi_tunable.json` (phase is set directly; heater power is not modelled) |
 | Several filter stages | `designs/mzi_cascade.json`, `designs/mzi_cascade_target.json` |
 | Ring resonator or add-drop filter | `designs/ring.json`; resonance at a wavelength `designs/ring_target.json`, which works only while its tuning section is held at the printed phase. Say so. See rings below. |
-| Split light in a chosen ratio | 50/50: the 1×2 splitter below. Other ratios: `designs/mzi_target.json` with the shares as targets, which holds only while tuned. `designs/coupler.json` only repeats the ratio typed in and has no layout |
+| Split light in a chosen ratio | `designs/power_split.json`: `coupling_ratio` is the share that leaves at `out1`, the rest leaves at `out0`. The ratio drifts with wavelength; for an even split over 1500–1600 nm use the 1×2 splitter below |
 | Waveguide route | `designs/waveguide_chain.json` |
 | Something new made of these parts | combine couplers, waveguides, phase shifters and electro-optic lines in one `circuit` |
 | Waveguide crossing or 1×2 splitter shape | copy `goals/soi_crossing.json` or `goals/soi_1x2_broadband.json`; see below |
@@ -41,8 +41,9 @@ For light from a fibre, only the width of the tip at the chip's edge can be foun
 
 ## Rings and interferometers
 
-The demonstration process `sin_demo_v1` draws every coupler as the same placeholder shape, whatever `coupling_ratio` says. The simulation is right for the ratio asked for, but the layout must not be made as it is. Say this whenever the summary does.
+The demonstration process `sin_demo_v1` draws each coupler as two guides side by side, as long as `coupling_ratio` needs, and the run checks the drawn length. Say that this process belongs to no foundry.
 
+- `coupling_ratio` can be 0.07 to 0.98. It holds at 1550 nm; a 0.5 coupler gives about 0.39 at 1500 nm and 0.62 at 1600 nm, and the simulation includes this.
 - `coupling_ratio` of a ring's couplers sets its sharpness: 0.5 gives broad peaks and lets about 11 % through between them, 0.1 gives peaks about seven times narrower and lets about 0.3 % through.
 - A longer ring puts the peaks closer together.
 - If `spectral_sampling` fails, the peaks are too narrow for the wavelength steps: raise `sweep_points` or lower `sweep_span_nm`.

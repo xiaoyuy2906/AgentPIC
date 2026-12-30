@@ -54,7 +54,7 @@
             "name": "o2"
           }
         ],
-        "length_um": 654.5796326794897,
+        "length_um": 652.0796326794897,
         "phase_control": null
       },
       {
@@ -68,7 +68,7 @@
             "name": "o2"
           }
         ],
-        "length_um": 654.5796326794897
+        "length_um": 652.0796326794897
       }
     ],
     "connections": [
@@ -145,8 +145,13 @@
         "y_um": 300
       },
       "bottom_coupler": {
-        "x_um": 40,
-        "y_um": 0,
+        "anchor": {
+          "instance": "top_coupler",
+          "port": "o4"
+        },
+        "port": "o1",
+        "x_um": 0,
+        "y_um": -295,
         "rotation_deg": 180
       }
     },

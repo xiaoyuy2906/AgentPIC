@@ -71,7 +71,7 @@ test('a hierarchical design flattens with source paths and keeps its module defi
 test('the PDK is loaded from data, binds the design identity and rejects unknown names', () => {
   const ir = compile(base);
   assert.equal(ir.technology.name, 'sin_demo_v1');
-  assert.equal(ir.technology.components.ideal_coupler?.cell.factory, 'mmi2x2');
+  assert.equal(ir.technology.components.ideal_coupler?.cell.factory, 'coupler');
   assert.ok(ir.assumptions.some((a) => a.includes('(assumption)')));
   assert.throws(() => compile({ ...base, pdk: 'no_such_process' }), /pdk_reference/);
   assert.deepEqual(
@@ -139,6 +139,11 @@ const mutations: Record<string, [(ir: ReturnType<typeof compile>) => void, strin
   ],
   coupler_without_its_data: [
     (ir) => (ir.technology.components.ideal_coupler!.model.name = 'sampled_coupler'),
+    'pdk_geometry',
+  ],
+  coupler_beyond_its_shortest: [
+    (ir) =>
+      (ir.technology.components.ideal_coupler!.validity.parameters.coupling_ratio = [0.01, 0.98]),
     'pdk_geometry',
   ],
   undeclared_port: [

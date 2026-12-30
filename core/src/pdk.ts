@@ -1,10 +1,17 @@
 /** PDK data files in pdks/ hold every process fact; the engine hard-codes none of them. */
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import type { z } from 'zod';
 import { check } from './check.js';
 import { canonical } from './json.js';
 import { projectRoot } from './paths.js';
-import { PDKSchema, type CheckResult, type EngineeringIR, type PDK } from './contracts.js';
+import {
+  PDKSchema,
+  type CheckResult,
+  type CouplingSchema,
+  type EngineeringIR,
+  type PDK,
+} from './contracts.js';
 
 const directory = () => path.join(projectRoot, 'pdks');
 // PDK names cannot contain dots, so evidence files such as <pdk>.<section>.characterization.json
@@ -30,6 +37,26 @@ export const componentMode = (pdk: PDK, kind: Kind) => {
   const component = pdk.components[kind];
   return component ? (pdk.cross_sections[component.cell.cross_section]?.mode ?? null) : null;
 };
+type Coupling = z.infer<typeof CouplingSchema>;
+/** Coupling per µm and the bends' share of it at a wavelength, linear between the given ones. */
+function couplingAt(c: Coupling, wavelength_um: number) {
+  const after = c.wavelength_um.findIndex((w) => w >= wavelength_um);
+  const k = Math.max(1, after === -1 ? c.wavelength_um.length - 1 : after);
+  const t =
+    (wavelength_um - c.wavelength_um[k - 1]) / (c.wavelength_um[k] - c.wavelength_um[k - 1]);
+  const at = (values: number[]) => values[k - 1] + (values[k] - values[k - 1]) * t;
+  return { per_um: at(c.per_um), bends: at(c.bend_length_um) };
+}
+/** Share of the light that crosses over along a straight section of this length. */
+export function coupledShare(c: Coupling, length_um: number, wavelength_um: number) {
+  const { per_um, bends } = couplingAt(c, wavelength_um);
+  return Math.sin(per_um * (length_um + bends)) ** 2;
+}
+/** Shortest straight length, to 1 nm, that gives a share at the design wavelength. */
+export function coupledLength(c: Coupling, share: number) {
+  const { per_um, bends } = couplingAt(c, c.design_wavelength_um);
+  return Math.round((Math.asin(Math.sqrt(share)) / per_um - bends) * 1000) / 1000;
+}
 /** Every PDK source that is not calibrated, as "where: reference". */
 export function uncalibratedSources(pdk: PDK) {
   return [
@@ -184,7 +211,7 @@ export function pdkChecks(ir: EngineeringIR): CheckResult[] {
       geometry.push(`${kind} uses unknown cross-section ${component!.cell.cross_section}`);
     else if (kind !== 'ideal_coupler' && !optical.mode)
       geometry.push(`${kind} cross-section ${component!.cell.cross_section} has no mode model`);
-    const { splitting, model, validity: valid } = component!;
+    const { splitting, coupling, model, validity: valid, cell } = component!;
     if ((splitting !== null) !== (model.name === 'sampled_coupler'))
       geometry.push(`${kind} must state its splitting exactly when its model is sampled`);
     else if (
@@ -193,6 +220,20 @@ export function pdkChecks(ir: EngineeringIR): CheckResult[] {
         valid.wavelength_um[1] > splitting.wavelength_um.at(-1)!)
     )
       geometry.push(`${kind} is declared valid beyond its simulated wavelengths`);
+    if ((coupling !== null) !== (model.name === 'length_set_coupler'))
+      geometry.push(`${kind} must state its coupling exactly when its length sets it`);
+    else if (coupling) {
+      const shares = valid.parameters.coupling_ratio;
+      if (!shares || shares[0] < 0 || shares[1] > 1 || !(coupledLength(coupling, shares[0]) >= 0))
+        geometry.push(`${kind} cannot be drawn for every coupling ratio it is declared valid for`);
+      if (
+        valid.wavelength_um[0] < coupling.wavelength_um[0] ||
+        valid.wavelength_um[1] > coupling.wavelength_um.at(-1)!
+      )
+        geometry.push(`${kind} is declared valid beyond its simulated wavelengths`);
+      if ('length' in cell.settings)
+        geometry.push(`${kind} fixes the length that its coupling ratio must set`);
+    }
     const actuator = component!.cell.actuator_cross_section;
     if ((kind === 'phase_shifter') !== (actuator !== null))
       geometry.push(`${kind} must declare an actuator cross-section exactly when it has one`);
