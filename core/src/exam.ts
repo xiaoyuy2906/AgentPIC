@@ -6,6 +6,15 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
+/** Standard deviations of what fabrication gets wrong. Assumptions, stated before the exam. */
+const FabricationSchema = z.strictObject({
+  width_nm: z.number().nonnegative(),
+  thickness_nm: z.number().nonnegative(),
+  core_index: z.number().nonnegative(),
+  local_width_nm: z.number().nonnegative(),
+  maximum_heater_rise_k: z.number().positive(),
+  basis: z.string().min(1),
+});
 const range = z
   .tuple([z.number().positive(), z.number().positive()])
   .refine(([low, high]) => low < high, 'a range needs low < high');
@@ -21,6 +30,8 @@ export const ChallengeSchema = z
     maximum_heater_mw: z.number().nonnegative(),
     tasks: z.number().int().min(10),
     pass_rate: z.number().min(0.9).max(1),
+    // With it, every task is judged on a virtual chip with random errors.
+    fabrication: FabricationSchema.optional(),
   })
   .refine((c) => new Set(c.output_ports).size === c.output_ports.length, 'outputs must differ')
   .refine(
@@ -38,11 +49,28 @@ export interface Measured {
   spectrum: { wavelength_nm: number; input_port: string; output_port: string; power: number }[];
   heater_mw: number;
 }
+/** Errors of one virtual chip; `local_width_nm` is a deviation from which each guide draws its own. */
+export interface ChipErrors {
+  width_nm: number;
+  thickness_nm: number;
+  core_index: number;
+  local_width_nm: number;
+  seed: number;
+}
+export const ChipResultSchema = z.strictObject({
+  as_made: z.array(z.number()),
+  calibrated: z.array(z.number()),
+  phases: z.record(z.string(), z.number()),
+});
 export interface Outcome {
   passed: boolean;
   powers: (number | null)[];
   heater_mw: number | null;
   reasons: string[];
+  chip?: ChipErrors;
+  /** Whether the chip passed before anyone touched its heaters, and the powers it then had. */
+  zero_shot?: boolean;
+  as_made?: number[];
 }
 
 /** Whole numbers from a seed: the same seed gives the same exam on every computer. */
@@ -72,6 +100,55 @@ export function examTasks(input: unknown, seed: string): ExamTask[] {
     };
   });
 }
+/** Errors never reach the policy: it has to design for chips it does not know. */
+export function examChips(input: unknown, seed: string): ChipErrors[] {
+  const { fabrication, tasks } = ChallengeSchema.parse(input);
+  if (!fabrication) return [];
+  return Array.from({ length: tasks }, (_, i) => {
+    const uniform = (name: string) =>
+      (createHash('sha256').update(`${seed}:chip:${i}:${name}`).digest().readUIntBE(0, 6) + 1) /
+      (2 ** 48 + 1);
+    const normal = (name: string) =>
+      Math.sqrt(-2 * Math.log(uniform(`${name}:a`))) * Math.cos(2 * Math.PI * uniform(`${name}:b`));
+    return {
+      width_nm: fabrication.width_nm * normal('width'),
+      thickness_nm: fabrication.thickness_nm * normal('thickness'),
+      core_index: fabrication.core_index * normal('index'),
+      local_width_nm: fabrication.local_width_nm,
+      seed: Math.floor(uniform('local') * 2 ** 32),
+    };
+  });
+}
+/** `heaters` are the power and temperature that the calibrated phases need, worked out by the core. */
+export function judgeChip(
+  input: unknown,
+  task: ExamTask,
+  measured: unknown,
+  heaters: { power_mw: number; rise_k: number }[],
+  problems: string[] = [],
+): Outcome {
+  const challenge = ChallengeSchema.parse(input);
+  const chip = ChipResultSchema.parse(measured);
+  const limits = challenge.fabrication;
+  if (!limits) throw new Error('this challenge has no fabrication errors');
+  if ([chip.as_made, chip.calibrated].some((p) => p.length !== task.channels.length))
+    throw new Error('one power per channel is required');
+  const reasons = [...problems];
+  const enough = (power: number) => power >= challenge.minimum_power && power <= 1 + 1e-6;
+  chip.calibrated.forEach((power, i) => {
+    if (!enough(power))
+      reasons.push(`${task.channels[i].wavelength_nm} nm: ${(100 * power).toFixed(1)} % arrives`);
+  });
+  const heater_mw = heaters.reduce((sum, h) => sum + h.power_mw, 0);
+  if (!(heater_mw <= challenge.maximum_heater_mw * (1 + 1e-9)))
+    reasons.push(`heaters take ${heater_mw.toFixed(1)} mW`);
+  const hottest = Math.max(0, ...heaters.map((h) => h.rise_k));
+  if (!(hottest <= limits.maximum_heater_rise_k * (1 + 1e-9)))
+    reasons.push(`a heater is ${hottest.toFixed(0)} K hotter than the chip`);
+  const zero_shot = !problems.length && chip.as_made.every(enough);
+  const { calibrated: powers, as_made } = chip;
+  return { passed: !reasons.length, powers, heater_mw, reasons, zero_shot, as_made };
+}
 export function judgeTask(input: unknown, task: ExamTask, measured: Measured): Outcome {
   const challenge = ChallengeSchema.parse(input);
   const reasons = [...measured.problems];
@@ -96,5 +173,11 @@ export function judgeExam(input: unknown, outcomes: Outcome[]) {
   const challenge = ChallengeSchema.parse(input);
   if (outcomes.length !== challenge.tasks) throw new Error('every task needs an outcome');
   const passed = outcomes.filter((o) => o.passed).length;
-  return { passed, tasks: outcomes.length, met: passed / outcomes.length >= challenge.pass_rate };
+  const zero_shot = challenge.fabrication ? outcomes.filter((o) => o.zero_shot).length : undefined;
+  return {
+    passed,
+    zero_shot,
+    tasks: outcomes.length,
+    met: passed / outcomes.length >= challenge.pass_rate,
+  };
 }

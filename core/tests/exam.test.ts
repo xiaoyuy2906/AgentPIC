@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
-import { examTasks, judgeExam, judgeTask, type Measured } from '../src/exam.js';
+import {
+  examChips,
+  examTasks,
+  judgeChip,
+  judgeExam,
+  judgeTask,
+  type Measured,
+} from '../src/exam.js';
 import { projectRoot } from '../src/paths.js';
 
 const challenge = JSON.parse(
@@ -67,4 +74,36 @@ test('nine of ten tasks meet the goal, eight do not, and none may be left out', 
   assert.equal(judgeExam(challenge, outcomes(8)).met, false);
   assert.throws(() => judgeExam(challenge, outcomes(9).slice(1)), /every task/);
   assert.throws(() => judgeExam({ ...challenge, pass_rate: 0.5 }, outcomes(9)));
+});
+
+const made = JSON.parse(
+  await readFile(path.join(projectRoot, 'challenges/two_wavelengths_made/challenge.json'), 'utf8'),
+);
+test('virtual chips spread as stated, differ from seed to seed and are not shown to the policy', () => {
+  const chips = Array.from({ length: 200 }, (_, i) => examChips(made, `${i}`)).flat();
+  for (const key of ['width_nm', 'thickness_nm', 'core_index'] as const) {
+    const mean = chips.reduce((sum, c) => sum + c[key], 0) / chips.length;
+    const sd = Math.sqrt(chips.reduce((sum, c) => sum + (c[key] - mean) ** 2, 0) / chips.length);
+    assert.ok(Math.abs(mean) < 0.1 * made.fabrication[key], key);
+    assert.ok(Math.abs(sd / made.fabrication[key] - 1) < 0.1, key);
+  }
+  assert.equal(new Set(chips.map((c) => c.seed)).size, chips.length);
+  assert.deepEqual(Object.keys(examTasks(made, 'a')[0]), ['input_port', 'channels']);
+  assert.deepEqual(examChips(challenge, 'a'), []);
+});
+test('a chip passes once its heaters are set, within their limits, and zero-shot is kept apart', () => {
+  const [task] = examTasks(made, 'a');
+  const cool = [{ power_mw: 100, rise_k: 200 }];
+  const chip = { as_made: [0.5, 0.5], calibrated: [0.99, 0.99], phases: {} };
+  const good = judgeChip(made, task, chip, cool);
+  assert.deepEqual([good.passed, good.zero_shot], [true, false]);
+  assert.equal(judgeChip(made, task, { ...chip, as_made: [0.96, 0.96] }, cool).zero_shot, true);
+  const refused = (c: object, heaters = cool, problems: string[] = []) =>
+    judgeChip(made, task, { ...chip, ...c }, heaters, problems).reasons.join();
+  assert.match(refused({ calibrated: [0.99, 0.94] }), /94.0 % arrives/);
+  assert.match(refused({ calibrated: [0.99, 1.2] }), /arrives/);
+  assert.match(refused({}, [...cool, { power_mw: 60, rise_k: 10 }]), /160.0 mW/);
+  assert.match(refused({}, [{ power_mw: 10, rise_k: 400 }]), /400 K hotter/);
+  assert.match(refused({}, cool, ['a check failed']), /a check failed/);
+  assert.throws(() => judgeChip(made, task, { ...chip, calibrated: [1] }, cool), /per channel/);
 });

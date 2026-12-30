@@ -12,7 +12,20 @@ import { createHash } from 'node:crypto';
 import { access, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { examTasks, judgeExam, judgeTask, type ExamTask, type Outcome } from '../core/src/exam.js';
+import {
+  ChallengeSchema,
+  examChips,
+  examTasks,
+  judgeChip,
+  judgeExam,
+  judgeTask,
+  type ChipErrors,
+  type ExamTask,
+  type Outcome,
+} from '../core/src/exam.js';
+import { pythonRequest } from '../core/src/backends.js';
+import { EngineeringIRSchema } from '../core/src/contracts.js';
+import { heaterPoint } from '../core/src/pdk.js';
 import { projectRoot } from '../core/src/paths.js';
 import { Runtime } from '../core/src/runtime.js';
 
@@ -27,7 +40,7 @@ if (final && (await git('status', '--porcelain')))
 const commit = await git('rev-parse', 'HEAD');
 const seed = final ? commit : seedArgument;
 const json = async (file: string) => JSON.parse(await readFile(file, 'utf8'));
-const challenge = await json(path.join(folder, 'challenge.json'));
+const challenge = ChallengeSchema.parse(await json(path.join(folder, 'challenge.json')));
 const policy = path.join(folder, 'policy.py');
 const output = path.join(
   folder,
@@ -62,11 +75,35 @@ function design(task: ExamTask): Promise<unknown> {
     child.stdin.end(JSON.stringify(task));
   });
 }
-async function sit(task: ExamTask): Promise<Outcome> {
+/** The finished design as a chip with errors: once as made, once with its heaters set. */
+async function make(task: ExamTask, directory: string, chip: ChipErrors, problems: string[]) {
+  const ir = EngineeringIRSchema.parse(await json(path.join(directory, 'engineering_ir.json')));
+  const measured: any = await pythonRequest({
+    operation: 'virtual_chip',
+    ir,
+    chip,
+    ...task,
+    limits: {
+      maximum_heater_mw: challenge.maximum_heater_mw,
+      maximum_heater_rise_k: challenge.fabrication!.maximum_heater_rise_k,
+    },
+  });
+  const heaters = Object.entries<number>(measured.phases).map(([name, phase]) => {
+    const heater = ir.netlist.instances.find((i) => i.name === name);
+    const point =
+      heater?.phase_control &&
+      heaterPoint(ir.technology, heater.kind, phase, heater.phase_control.active_length_um);
+    if (!point) throw new Error(`${name} is not a heater with a known power`);
+    return point;
+  });
+  return { ...judgeChip(challenge, task, measured, heaters, problems), chip };
+}
+async function sit(task: ExamTask, chip?: ChipErrors): Promise<Outcome> {
   try {
     const result = await runtime.run(await design(task));
     const problems = result.status === 'completed' ? [] : [result.error ?? 'the run failed'];
     if (result.verification_status === 'failed') problems.push('a check failed');
+    if (chip) return await make(task, result.artifact_directory, chip, problems);
     const at = (file: string) => path.join(result.artifact_directory, file);
     const [, ...rows] = (await readFile(at('spectrum.csv'), 'utf8')).trim().split('\n');
     const spectrum = rows.map((row) => {
@@ -82,16 +119,18 @@ async function sit(task: ExamTask): Promise<Outcome> {
   }
 }
 const tasks = examTasks(challenge, seed);
+const chips = examChips(challenge, seed);
 const outcomes: Outcome[] = new Array(tasks.length);
 let next = 0;
 await Promise.all(
   Array.from({ length: WORKERS }, async () => {
     for (let i = next++; i < tasks.length; i = next++) {
-      outcomes[i] = await sit(tasks[i]);
+      outcomes[i] = await sit(tasks[i], chips[i]);
       const channels = tasks[i].channels.map((c) => c.wavelength_nm).join(' / ');
       const shown = outcomes[i].powers.map((p) => p?.toFixed(4)).join(' / ');
+      const made = outcomes[i].as_made?.map((p) => p.toFixed(3)).join(' / ');
       console.log(
-        `${outcomes[i].passed ? 'pass' : 'FAIL'}  ${channels} nm  ${shown}  ${outcomes[i].heater_mw?.toFixed(1)} mW  ${outcomes[i].reasons.join('; ')}`,
+        `${outcomes[i].passed ? 'pass' : 'FAIL'}  ${channels} nm  ${made ? `as made ${made}, set ` : ''}${shown}  ${outcomes[i].heater_mw?.toFixed(1)} mW  ${outcomes[i].reasons.join('; ')}`,
       );
     }
   }),
@@ -112,4 +151,6 @@ const record = {
   })),
 };
 await writeFile(output, JSON.stringify(record, null, 1) + '\n');
+if (chips.length)
+  console.log(`${verdict.zero_shot}/${verdict.tasks} passed before their heaters were set`);
 console.log(`${verdict.passed}/${verdict.tasks} passed; ${verdict.met ? 'met' : 'NOT met'}`);

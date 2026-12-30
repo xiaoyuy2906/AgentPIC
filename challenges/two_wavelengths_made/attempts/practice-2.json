@@ -1,0 +1,263 @@
+{
+ "challenge": "two_wavelengths_made",
+ "final": false,
+ "seed": "practice-2",
+ "commit": "19dc685b527e00867d8dd0212b1a47d880014360",
+ "policy_sha256": "b6bc80a7a7943e2c09ae98c11ee893145a379e53933ac5f623b3d51c7f91db8f",
+ "passed": 10,
+ "zero_shot": 4,
+ "tasks": 10,
+ "met": true,
+ "results": [
+  {
+   "wavelength_nm": [
+    1567,
+    1587
+   ],
+   "passed": true,
+   "powers": [
+    0.9999916280850906,
+    0.9998767080683392
+   ],
+   "heater_mw": 125.83499524455317,
+   "reasons": [],
+   "zero_shot": false,
+   "as_made": [
+    0.8926484265715462,
+    0.8927269467382106
+   ],
+   "chip": {
+    "width_nm": 8.047149011431111,
+    "thickness_nm": -7.440219474573702,
+    "core_index": 0.004651974264960676,
+    "local_width_nm": 1,
+    "seed": 466135574
+   }
+  },
+  {
+   "wavelength_nm": [
+    1544,
+    1514
+   ],
+   "passed": true,
+   "powers": [
+    0.9989900282166111,
+    0.9989900279007304
+   ],
+   "heater_mw": 35.34101826433569,
+   "reasons": [],
+   "zero_shot": true,
+   "as_made": [
+    0.997210224909836,
+    0.9985270227517344
+   ],
+   "chip": {
+    "width_nm": -10.760397812284383,
+    "thickness_nm": -6.426456712313792,
+    "core_index": 0.0065188516483282,
+    "local_width_nm": 1,
+    "seed": 3759170196
+   }
+  },
+  {
+   "wavelength_nm": [
+    1520,
+    1556
+   ],
+   "passed": true,
+   "powers": [
+    0.9994500374694273,
+    0.999186580574666
+   ],
+   "heater_mw": 110.2644381716049,
+   "reasons": [],
+   "zero_shot": false,
+   "as_made": [
+    0.952607865502014,
+    0.941998681722449
+   ],
+   "chip": {
+    "width_nm": -11.547256060967568,
+    "thickness_nm": -3.285061303915573,
+    "core_index": 0.004356603935227439,
+    "local_width_nm": 1,
+    "seed": 1042637613
+   }
+  },
+  {
+   "wavelength_nm": [
+    1558,
+    1529
+   ],
+   "passed": true,
+   "powers": [
+    0.9993414849536344,
+    0.9979978202523709
+   ],
+   "heater_mw": 139.78756671608568,
+   "reasons": [],
+   "zero_shot": false,
+   "as_made": [
+    0.9056854476743649,
+    0.8833202438598963
+   ],
+   "chip": {
+    "width_nm": -1.5730285041918446,
+    "thickness_nm": -0.015296613220759429,
+    "core_index": 0.006727898243176378,
+    "local_width_nm": 1,
+    "seed": 921529196
+   }
+  },
+  {
+   "wavelength_nm": [
+    1565,
+    1525
+   ],
+   "passed": true,
+   "powers": [
+    0.9991770634960871,
+    0.9991770634802154
+   ],
+   "heater_mw": 57.07696425325202,
+   "reasons": [],
+   "zero_shot": false,
+   "as_made": [
+    0.7922190408960245,
+    0.7484419610697717
+   ],
+   "chip": {
+    "width_nm": -3.396563864081899,
+    "thickness_nm": -1.5240911320103794,
+    "core_index": 0.004689468810074162,
+    "local_width_nm": 1,
+    "seed": 1318425499
+   }
+  },
+  {
+   "wavelength_nm": [
+    1585,
+    1552
+   ],
+   "passed": true,
+   "powers": [
+    0.9999212188196227,
+    0.9996427480518075
+   ],
+   "heater_mw": 98.08758636568372,
+   "reasons": [],
+   "zero_shot": true,
+   "as_made": [
+    0.9724683554417023,
+    0.9667932204041324
+   ],
+   "chip": {
+    "width_nm": 13.562132825822191,
+    "thickness_nm": 0.5741998368186279,
+    "core_index": -0.00044479282227809745,
+    "local_width_nm": 1,
+    "seed": 1714360492
+   }
+  },
+  {
+   "wavelength_nm": [
+    1542,
+    1524
+   ],
+   "passed": true,
+   "powers": [
+    0.9998395417854886,
+    0.9997387817143155
+   ],
+   "heater_mw": 33.94468094666934,
+   "reasons": [],
+   "zero_shot": true,
+   "as_made": [
+    0.998587540517451,
+    0.9991000557590717
+   ],
+   "chip": {
+    "width_nm": 1.0662556771384306,
+    "thickness_nm": 9.064854474496205,
+    "core_index": -0.003154421917309414,
+    "local_width_nm": 1,
+    "seed": 3577848602
+   }
+  },
+  {
+   "wavelength_nm": [
+    1583,
+    1543
+   ],
+   "passed": true,
+   "powers": [
+    0.9994209975592196,
+    0.999359118381036
+   ],
+   "heater_mw": 144.79838105781155,
+   "reasons": [],
+   "zero_shot": true,
+   "as_made": [
+    0.998094123890891,
+    0.9943969354937068
+   ],
+   "chip": {
+    "width_nm": 2.3564310469073906,
+    "thickness_nm": 0.5593813588487291,
+    "core_index": 0.0043591363849187804,
+    "local_width_nm": 1,
+    "seed": 324446489
+   }
+  },
+  {
+   "wavelength_nm": [
+    1576,
+    1554
+   ],
+   "passed": true,
+   "powers": [
+    0.9994088876664824,
+    0.9982728093973278
+   ],
+   "heater_mw": 36.13669710191403,
+   "reasons": [],
+   "zero_shot": false,
+   "as_made": [
+    0.8864971118265096,
+    0.8949188985101239
+   ],
+   "chip": {
+    "width_nm": 2.16849949515453,
+    "thickness_nm": -8.751194007882416,
+    "core_index": -0.0008657971747369114,
+    "local_width_nm": 1,
+    "seed": 3823931074
+   }
+  },
+  {
+   "wavelength_nm": [
+    1559,
+    1536
+   ],
+   "passed": true,
+   "powers": [
+    0.9999726006702789,
+    0.9999726006695722
+   ],
+   "heater_mw": 57.21718774230539,
+   "reasons": [],
+   "zero_shot": false,
+   "as_made": [
+    0.7406093510793637,
+    0.7388622480467034
+   ],
+   "chip": {
+    "width_nm": -1.3183022807575826,
+    "thickness_nm": -0.3331933289558656,
+    "core_index": -0.0005031871587780553,
+    "local_width_nm": 1,
+    "seed": 2969919260
+   }
+  }
+ ]
+}

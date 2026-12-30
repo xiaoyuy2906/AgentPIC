@@ -74,6 +74,12 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any] | list[dict[str, Any]]:
         from agentpic.backends.circuit import simulate
 
         return SimulationResult.model_validate(simulate(ir)).model_dump(mode="json")
+    if operation == "virtual_chip":
+        from agentpic.virtual_chip import measure
+
+        return measure(
+            ir, request["chip"], request["input_port"], request["channels"], request["limits"]
+        )
     if operation == "voltage_curves":
         from agentpic.backends.circuit import voltage_curves
 

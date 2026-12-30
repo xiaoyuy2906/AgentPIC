@@ -1,0 +1,36 @@
+{
+ "solver": "meow FDE, central differences; a simulation, not a measurement",
+ "grid_um": 0.03,
+ "steps": {
+  "width_nm": 20,
+  "thickness_nm": 10,
+  "core_index": 0.01
+ },
+ "nominal": {
+  "effective_index": 1.63773,
+  "group_index": 2.05462,
+  "per_um": 0.02641
+ },
+ "pdk": {
+  "effective_index": 1.63804,
+  "group_index": 2.0552,
+  "per_um": 0.02651
+ },
+ "per_unit": {
+  "width_nm": {
+   "effective_index": 0.00015568,
+   "group_index": 6.1266e-05,
+   "per_um": 2.3214e-05
+  },
+  "thickness_nm": {
+   "effective_index": 0.00055823,
+   "group_index": 0.000727632,
+   "per_um": -6.5512e-05
+  },
+  "core_index": {
+   "effective_index": 0.74223691,
+   "group_index": 1.492807665,
+   "per_um": -0.10046146
+  }
+ }
+}

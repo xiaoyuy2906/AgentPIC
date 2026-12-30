@@ -1,0 +1,65 @@
+"""Virtual chips: no errors change nothing, errors change what they should."""
+
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from agentpic.backends.circuit import simulate
+from agentpic.ir import EngineeringIR
+from agentpic.pdk import component, coupled_length
+from agentpic.virtual_chip import measure, sensitivities, with_errors
+
+ROOT = Path(__file__).resolve().parent.parent
+NONE = {"width_nm": 0, "thickness_nm": 0, "core_index": 0, "local_width_nm": 0, "seed": 1}
+LIMITS = {"maximum_heater_mw": 150, "maximum_heater_rise_k": 300}
+CHANNELS = [
+    {"wavelength_nm": 1540, "output_port": "out0"},
+    {"wavelength_nm": 1560, "output_port": "out1"},
+]
+
+
+@pytest.fixture(scope="module")
+def ir():
+    command = ["node_modules/.bin/tsx", "core/src/cli.ts", "compile", "designs/wdm_2ch.json"]
+    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True)
+    return EngineeringIR.model_validate_json(done.stdout, strict=True)
+
+
+def test_a_chip_without_errors_is_the_simulated_design(ir):
+    found = measure(ir, NONE, "in0", CHANNELS, LIMITS)
+    result = simulate(ir)
+    s = np.abs(np.array(result["s_real"]) + 1j * np.array(result["s_imag"])) ** 2
+    ports, wavelengths = result["ports"], result["wavelength_nm"]
+    for power, c in zip(found["as_made"], CHANNELS, strict=True):
+        row = int(np.argmin(np.abs(np.array(wavelengths) - c["wavelength_nm"])))
+        expected = s[row, ports.index(c["output_port"]), ports.index("in0")]
+        assert power == pytest.approx(expected, abs=1e-9)
+
+
+def test_one_heater_repairs_an_error_of_one_sign_only(ir):
+    chips = [{**NONE, "core_index": e} for e in (-0.006, 0.006)]
+    results = [measure(ir, c, "in0", CHANNELS, LIMITS) for c in chips]
+    assert all(min(r["as_made"]) < 0.95 for r in results)
+    # More index adds phase, as the heater does; only the lack of it can be made up.
+    assert min(results[0]["calibrated"]) > 0.99 > 0.95 > min(results[1]["calibrated"])
+
+
+def test_errors_change_the_coupling_and_not_the_drawn_coupler(ir):
+    law = component(ir, "ideal_coupler").coupling
+    chip = with_errors(ir, {**NONE, "thickness_nm": 10}, sensitivities(ir))
+    made = component(chip, "ideal_coupler").coupling
+    before, after = (
+        next(i for i in x.netlist.instances if i.kind == "ideal_coupler").coupling_ratio
+        for x in (ir, chip)
+    )
+    assert after < before  # a thicker core holds its light better
+    assert coupled_length(made, after) == pytest.approx(coupled_length(law, before), abs=0.002)
+
+
+def test_the_solved_sensitivities_belong_to_the_guide_in_the_pdk():
+    solved = json.loads((ROOT / "pdks/sin_demo_v1.strip.sensitivity.json").read_text())
+    for quantity, value in solved["pdk"].items():
+        assert solved["nominal"][quantity] == pytest.approx(value, rel=0.005), quantity
