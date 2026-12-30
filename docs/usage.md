@@ -7,6 +7,7 @@ pnpm --silent agentpic design designs/mzi.json        # compile → layout → s
 pnpm --silent agentpic verify <run_id>                # re-check persisted artifacts
 pnpm --silent agentpic compile designs/ring.json      # typed, semantically validated IR only
 pnpm --silent agentpic flatten examples/cascaded_mzi.hierarchy.json
+pnpm --silent agentpic shape-layout GOAL RESULT        # GDS and report of a finished shape search
 pnpm run acceptance --specification designs/mzi_cascade_target.json --output runs/acceptance
 ```
 

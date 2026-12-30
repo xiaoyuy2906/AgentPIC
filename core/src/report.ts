@@ -19,6 +19,7 @@ export interface RunSummary {
   design: Fact[];
   results: Fact[];
   checks: { pass: number; fail: string[]; not_run: string[] };
+  note?: string;
 }
 const COLORS = [
   '#257de0',
@@ -105,7 +106,12 @@ export function summarize(
 }
 
 /** What a person reads in the terminal. */
-export function summaryText(s: RunSummary, run: RunResult): string {
+export function summaryText(
+  s: RunSummary,
+  run: Pick<RunResult, 'status' | 'artifact_directory' | 'error'> & {
+    artifacts: { name: string }[];
+  },
+): string {
   const facts = (rows: Fact[]) => rows.map((r) => `  ${r.label.padEnd(34)}${r.value}`);
   return [
     `${s.title}: ${run.status}`,
@@ -221,7 +227,7 @@ i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:mid
 <section><h2>Design</h2>${layoutSVG ? drawing(layoutSVG) : '<p class="note">This design has no layout.</p>'}${table(s.design)}</section>
 <section><h2>Simulation: light entering ${escape(s.input)}</h2>${plot(s, grid)}
 <div class="two"><div><h2>At ${s.wavelength_nm} nm</h2>${table(s.outputs.map((o) => ({ label: `leaves at ${o.port}`, value: percent(o.share) })))}</div>${s.results.length ? `<div><h2>Performance</h2>${table(s.results)}</div>` : ''}</div>
-<p class="note">Steady state. Bandwidth is a separate analysis and is not part of a run.</p></section>
+<p class="note">${escape(s.note ?? 'Steady state. Bandwidth is a separate analysis and is not part of a run.')}</p></section>
 <section><h2>Checks</h2>${table([
     { label: 'Pass', value: String(s.checks.pass) },
     { label: 'Fail', value: s.checks.fail.join(', ') || '0' },

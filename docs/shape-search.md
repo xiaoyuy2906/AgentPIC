@@ -6,6 +6,12 @@ A goal file describes a planar device as strips whose widths and positions name 
 
 Python computes and TypeScript checks. The finished search goes back to the core (`core/src/shape-result.ts`), which judges every simulated shape again, counts the simulations against the budget, recomputes the loss from the transmitted powers and alone decides whether the goal was met. Scoring lives in `src/agentpic/evaluate_shape.py`, apart from the search; each result carries a fingerprint of the scorer, and a test fails when a stored result was scored by another one.
 
+## Layout and report
+
+    pnpm --silent agentpic shape-layout goals/soi_crossing.json docs/data/soi_crossing.search.json
+
+This takes seconds and writes `design.gds`, `report.html` and `verification.json` to a new folder in `runs/`. Python redraws the winner from its parameters, writes the file, reads it back and measures it. The core (`core/src/shape-layout.ts`) decides whether the file is the simulated shape, keeps the minimum width and spacing, is one piece and brings every port to the edge. The core is on layer 1/0 and the pins on 1/10; these belong to no foundry, so foundry DRC is `not_run`.
+
 ## Changing the search itself
 
     uv run --group em python -m agentpic.compare_strategies round.json
@@ -56,4 +62,4 @@ Two errors were found on the way:
 - Outputs must leave to the east, so no bends yet.
 - Losses below about 0.02 dB cannot be resolved.
 - The search is local and has no gradients. Goal files describe a core with vertical walls and no slab. The FDTDX adapter also accepts a slab and sloped walls, but searches do not use them yet.
-- Results do not enter a PDK, a circuit or a layout, and nothing has been fabricated.
+- Results do not enter a PDK or a circuit yet, and nothing has been fabricated.

@@ -26,7 +26,7 @@ Always say that the results are simulated, not measured. If something was not co
 | Something new made of these parts | combine couplers, waveguides, phase shifters and electro-optic lines in one `circuit` |
 | Waveguide crossing or 1×2 splitter shape | copy `goals/soi_crossing.json` or `goals/soi_1x2.json`; see below |
 
-Crossing and splitter shapes are searched with 3D simulation: `uv sync --group em` once, then `uv run --group em python -m agentpic.optimize_shape my-designs/<goal>.json --write my-designs/<goal>.search.json`. Warn the person first: a search runs dozens of 3D simulations and can take hours. It gives an outline and a loss, but no GDS or `report.html` yet.
+Crossing and splitter shapes are searched with 3D simulation: `uv sync --group em` once, then `uv run --group em python -m agentpic.optimize_shape my-designs/<goal>.json --write my-designs/<goal>.search.json`. Warn the person first: a search runs dozens of 3D simulations and can take hours. Then write the layout and the report: `pnpm --silent agentpic shape-layout my-designs/<goal>.json my-designs/<goal>.search.json`. To show a finished one at once, use `goals/soi_crossing.json docs/data/soi_crossing.search.json`. Say whether the goal was met or missed, and that the layer numbers belong to no foundry.
 
 ## Modulators
 

@@ -546,6 +546,19 @@ export const ShapeResultSchema = z
     journal: z.array(z.record(z.string(), z.unknown())).min(1),
   })
   .meta({ id: 'ShapeResult' });
+/** What was measured on a shape's layout file after it was written and read back. */
+export const ShapeLayoutSchema = z
+  .strictObject({
+    drawing_problems: z.array(z.string()),
+    // Area by which the file and the simulated shape differ.
+    difference_um2: z.number().nonnegative(),
+    width_violations: z.number().int().nonnegative(),
+    space_violations: z.number().int().nonnegative(),
+    pieces: z.number().int().nonnegative(),
+    size_um: z.tuple([positive(), positive()]),
+    port_widths_um: z.record(name, z.number().nonnegative()),
+  })
+  .meta({ id: 'ShapeLayout' });
 /** One search of one task by one strategy. */
 export const StrategyTrialSchema = z
   .strictObject({
@@ -972,6 +985,7 @@ export const Contracts = {
   ShapeGoal: ShapeGoalSchema,
   ShapeCandidate: ShapeCandidateSchema,
   ShapeResult: ShapeResultSchema,
+  ShapeLayout: ShapeLayoutSchema,
   StrategyTrial: StrategyTrialSchema,
   StrategyRound: StrategyRoundSchema,
   ReferenceFile: ReferenceFileSchema,
@@ -994,6 +1008,7 @@ export type LineCandidate = z.infer<typeof LineCandidateSchema>;
 export type ShapeGoal = z.infer<typeof ShapeGoalSchema>;
 export type ShapeCandidate = z.infer<typeof ShapeCandidateSchema>;
 export type ShapeResult = z.infer<typeof ShapeResultSchema>;
+export type ShapeLayout = z.infer<typeof ShapeLayoutSchema>;
 export type StrategyTrial = z.infer<typeof StrategyTrialSchema>;
 export type StrategyRound = z.infer<typeof StrategyRoundSchema>;
 export type PDK = z.infer<typeof PDKSchema>;

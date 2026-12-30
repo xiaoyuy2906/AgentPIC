@@ -274,11 +274,14 @@ export const CAPABILITIES: Capability[] = [
       'a mirrored shape is drawn on both sides and keeps clear of itself',
       'tests/test_optimize_shape.py::test_a_published_1x2_design_splits_the_light_evenly',
       'shape candidates are resolved to numbers or rejected with reasons',
+      'each fault measured on the file fails its own check',
+      'a stored search becomes a layout and a report that says the goal was missed',
+      'tests/test_shape_layout.py::test_the_file_is_the_simulated_shape_with_its_ports',
       'tests/test_optimize_shape.py::test_the_shape_search_improves_on_its_start_and_never_simulates_a_rejected_shape',
       'tests/test_optimize_shape.py::test_fdtdx_passes_a_straight_guide_and_loses_light_at_a_gap',
     ],
     limitation:
-      'Local search over a few widths and positions with 3D FDTDX; east-facing outputs only, vertical walls, no slab, about 0.02 dB accuracy. Results do not enter a PDK or a layout. No adjoint gradients.',
+      'Local search over a few widths and positions with 3D FDTDX; east-facing outputs only, vertical walls, no slab, about 0.02 dB accuracy. The layout belongs to no foundry process and results do not enter a PDK. No adjoint gradients.',
   },
   {
     domain: 'verification',

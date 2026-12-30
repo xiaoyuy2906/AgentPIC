@@ -56,6 +56,12 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any] | list[dict[str, Any]]:
         return solve(configuration, reference=operation == "reference_planar_te").model_dump(
             mode="json"
         )
+    if operation == "shape_layout":
+        from agentpic.backends.shape_layout import shape_layout
+
+        return shape_layout(
+            request["goal"], request["strips"], request["outline_um"], request["directory"]
+        )
     ir = EngineeringIR.model_validate_json(json.dumps(request["ir"]), strict=True)
     if operation == "optimize":
         from agentpic.backends.tuning import optimize

@@ -4619,6 +4619,73 @@
         ],
         "additionalProperties": false
       },
+      "ShapeLayout": {
+        "type": "object",
+        "properties": {
+          "drawing_problems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "difference_um2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "width_violations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "space_violations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "pieces": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "size_um": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "port_widths_um": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "required": [
+          "drawing_problems",
+          "difference_um2",
+          "width_violations",
+          "space_violations",
+          "pieces",
+          "size_um",
+          "port_widths_um"
+        ],
+        "additionalProperties": false
+      },
       "StrategyTrial": {
         "type": "object",
         "properties": {

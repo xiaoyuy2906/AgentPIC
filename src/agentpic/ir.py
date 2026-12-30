@@ -1119,6 +1119,27 @@ class ShapeResult(ContractModel):
     journal: Annotated[list[dict[str, Any]], Field(min_length=1)]
 
 
+type SizeUmItem = Annotated[float, Field(gt=0.0)]
+
+
+PortWidthsUmAdditionalProperty = TypeAliasType(
+    "PortWidthsUmAdditionalProperty", Annotated[float, Field(ge=0.0)]
+)
+
+
+class ShapeLayout(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    drawing_problems: list[str]
+    difference_um2: Annotated[float, Field(ge=0.0)]
+    width_violations: Annotated[int, Field(ge=0, le=9007199254740991)]
+    space_violations: Annotated[int, Field(ge=0, le=9007199254740991)]
+    pieces: Annotated[int, Field(ge=0, le=9007199254740991)]
+    size_um: tuple[SizeUmItem, SizeUmItem]
+    port_widths_um: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), PortWidthsUmAdditionalProperty]
+
+
 class StrategyTrial(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -1745,6 +1766,7 @@ class Contracts(ContractModel):
     ShapeGoal_1: Annotated[ShapeGoal, Field(alias="ShapeGoal")]
     ShapeCandidate: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), float]
     ShapeResult_1: Annotated[ShapeResult, Field(alias="ShapeResult")]
+    ShapeLayout_1: Annotated[ShapeLayout, Field(alias="ShapeLayout")]
     StrategyTrial_1: Annotated[StrategyTrial, Field(alias="StrategyTrial")]
     StrategyRound_1: Annotated[StrategyRound, Field(alias="StrategyRound")]
     ReferenceFile_1: Annotated[ReferenceFile, Field(alias="ReferenceFile")]
