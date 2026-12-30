@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/FibreTipScan",
+  "$defs": {
+    "FibreTipScan": {
+      "type": "object",
+      "properties": {
+        "cladding_index": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "grid_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tips": {
+          "minItems": 3,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "width_um": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "effective_index": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "overlap": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "width_um",
+              "effective_index",
+              "overlap"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "finer_grid_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "finer": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "width_um": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "effective_index": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "overlap": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "width_um",
+              "effective_index",
+              "overlap"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "cladding_index",
+        "grid_um",
+        "tips",
+        "finer_grid_um",
+        "finer"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

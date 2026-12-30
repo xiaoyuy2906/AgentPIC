@@ -28,6 +28,8 @@ Always say that the results are simulated, not measured. If something was not co
 
 Crossing and splitter shapes are searched with 3D simulation: `uv sync --group em` once, then `uv run --group em python -m agentpic.optimize_shape my-designs/<goal>.json --write my-designs/<goal>.search.json`. Warn the person first: a search runs dozens of 3D simulations and can take hours. Then write the layout and the report: `pnpm --silent agentpic shape-layout my-designs/<goal>.json my-designs/<goal>.search.json`. To show a finished one at once, use `goals/soi_crossing.json docs/data/soi_crossing.search.json`. Say whether the goal was met or missed, and that the layer numbers belong to no foundry.
 
+For light from a fibre, only the width of the tip at the chip's edge can be found so far: copy `goals/ltoi_fibre_tip.json`, set the spot size (`mode_field_diameter_um`), then `uv run --group em python -m agentpic.fibre_tip my-designs/<goal>.json`. It takes about a minute. Say that the taper behind the tip and the reflection at the edge are not included.
+
 ## Modulators
 
 - `length_um` of the `electro_optic_line`: a longer line needs less voltage and has less bandwidth. The switching voltage Vπ scales as 1 / length and is printed as `voltage to switch`.
@@ -37,7 +39,7 @@ Crossing and splitter shapes are searched with 3D simulation: `uv sync --group e
 
 ## What cannot be designed yet
 
-Lasers, detectors and fibre couplers, among others. Check `pnpm --silent agentpic capabilities --missing`, say so plainly and offer the nearest thing that works.
+Lasers, detectors and complete fibre couplers, among others. Check `pnpm --silent agentpic capabilities --missing`, say so plainly and offer the nearest thing that works.
 
 ## Changing the code
 

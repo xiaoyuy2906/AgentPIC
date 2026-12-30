@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/FibreTipGoal",
+  "$defs": {
+    "FibreTipGoal": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "pdk": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "cross_section": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "wavelength_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "mode_field_diameter_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tip_width_um": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "width_error_um": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maximum_loss_db": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "name",
+        "pdk",
+        "cross_section",
+        "wavelength_um",
+        "mode_field_diameter_um",
+        "tip_width_um",
+        "width_error_um",
+        "maximum_loss_db"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

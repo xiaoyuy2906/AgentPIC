@@ -1,0 +1,10 @@
+{
+  "name": "ltoi_fibre_tip",
+  "pdk": "ltoi300",
+  "cross_section": "rwg900",
+  "wavelength_um": 1.55,
+  "mode_field_diameter_um": 2.5,
+  "tip_width_um": [0.3, 2.0],
+  "width_error_um": 0.05,
+  "maximum_loss_db": 0.5
+}

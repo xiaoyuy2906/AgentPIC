@@ -48,7 +48,8 @@ The layout is beside it as `design.gds`, which opens in [KLayout](https://www.kl
 | Waveguide routes | ✅ | ✅ |
 | New circuits made of couplers, waveguides, phase shifters and modulator lines | ✅ | ✅ |
 | Waveguide crossings, 1×2 splitters | ✅ 3D shape search, slow | ✅ not tied to a foundry process |
-| Fibre couplers, heaters, wavelength multiplexers, polarization devices | not yet | not yet |
+| Fibre couplers | tip width only | not yet |
+| Heaters, wavelength multiplexers, polarization devices | not yet | not yet |
 | Lasers, detectors | not yet | not yet |
 
 For example: *"Design a ring filter with a resonance at 1550 nm"* or *"Make a two-stage interferometer that splits 1550 nm light 80/20."*

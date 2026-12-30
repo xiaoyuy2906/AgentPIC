@@ -1023,6 +1023,52 @@ class LineCandidate(ContractModel):
     gap_um: Annotated[float, Field(gt=0.0)]
 
 
+type TipWidthUmItem = Annotated[float, Field(gt=0.0)]
+
+
+class FibreTipGoal(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    name: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    pdk: Annotated[str, Field(pattern="^[a-z][a-z0-9_]*$")]
+    cross_section: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    wavelength_um: Annotated[float, Field(gt=0.0)]
+    mode_field_diameter_um: Annotated[float, Field(gt=0.0)]
+    tip_width_um: tuple[TipWidthUmItem, TipWidthUmItem]
+    width_error_um: Annotated[float, Field(gt=0.0)]
+    maximum_loss_db: Annotated[float, Field(gt=0.0)]
+
+
+class Tip(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    width_um: Annotated[float, Field(gt=0.0)]
+    effective_index: Annotated[float, Field(gt=0.0)]
+    overlap: Annotated[float, Field(gt=0.0, le=1.0)]
+
+
+class FinerItem(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    width_um: Annotated[float, Field(gt=0.0)]
+    effective_index: Annotated[float, Field(gt=0.0)]
+    overlap: Annotated[float, Field(gt=0.0, le=1.0)]
+
+
+class FibreTipScan(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    cladding_index: Annotated[float, Field(gt=0.0)]
+    grid_um: Annotated[float, Field(gt=0.0)]
+    tips: Annotated[list[Tip], Field(min_length=3)]
+    finer_grid_um: Annotated[float, Field(gt=0.0)]
+    finer: list[FinerItem]
+
+
 class Stack(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -1763,6 +1809,8 @@ class Contracts(ContractModel):
     ElectromagneticResult_1: Annotated[ElectromagneticResult, Field(alias="ElectromagneticResult")]
     LineGoal_1: Annotated[LineGoal, Field(alias="LineGoal")]
     LineCandidate_1: Annotated[LineCandidate, Field(alias="LineCandidate")]
+    FibreTipGoal_1: Annotated[FibreTipGoal, Field(alias="FibreTipGoal")]
+    FibreTipScan_1: Annotated[FibreTipScan, Field(alias="FibreTipScan")]
     ShapeGoal_1: Annotated[ShapeGoal, Field(alias="ShapeGoal")]
     ShapeCandidate: dict[constr(pattern=r"^[A-Za-z][A-Za-z0-9_]*$"), float]
     ShapeResult_1: Annotated[ShapeResult, Field(alias="ShapeResult")]

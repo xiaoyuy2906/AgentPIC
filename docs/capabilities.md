@@ -30,6 +30,7 @@ What works, what works in part and what is missing. `core/src/capabilities.ts` i
 | optimization | `phase_target_tuning` | ✅ implemented | Bounded local search over at most four phases; no global optimality or feasibility proof. |
 | optimization | `geometry_inverse_design` | 🟡 partial | Local search over a few widths and positions with 3D FDTDX; east-facing outputs only, vertical walls, no slab, about 0.02 dB accuracy. The layout belongs to no foundry process and results do not enter a PDK. No adjoint gradients. |
 | verification | `evidence_provenance_and_integrity` | ✅ implemented | Local SHA-256 inventory; not a signed attestation. |
+| optimization | `fibre_coupling` | 🟡 partial | Width of the tip at the chip edge only, by mode overlap with a Gaussian beam. No facet reflection, no taper, no misalignment and no layout. |
 | verification | `variability_and_yield` | ❌ missing | No automatic process variation, corners, Monte Carlo or yield; one offline sweep of rib angle, etch depth and width is recorded in docs/eom-designs.md. |
 | verification | `measured_reference_comparison` | ❌ missing | No measured reference data in the repository. |
 | verification | `measurement_validation_and_signoff` | ❌ missing | Designs are not validated against measurements of themselves, and there is no foundry signoff. |

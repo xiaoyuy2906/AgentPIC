@@ -295,6 +295,18 @@ export const CAPABILITIES: Capability[] = [
     limitation: 'Local SHA-256 inventory; not a signed attestation.',
   },
   {
+    domain: 'optimization',
+    name: 'fibre_coupling',
+    status: 'partial',
+    evidence: [
+      'the chosen tip is the one that survives the width error, not the best on paper',
+      'a scan that is incomplete, unguided or not converged is refused',
+      'tests/test_fibre_tip.py::test_overlap_of_two_gaussians_matches_the_formula',
+    ],
+    limitation:
+      'Width of the tip at the chip edge only, by mode overlap with a Gaussian beam. No facet reflection, no taper, no misalignment and no layout.',
+  },
+  {
     domain: 'verification',
     name: 'variability_and_yield',
     status: 'missing',

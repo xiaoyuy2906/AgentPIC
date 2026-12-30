@@ -62,7 +62,7 @@ uv sync --group em       # optional: field and mode solvers
 uv run --group em python -m agentpic.characterize_modulator lnoi400 cpw_15_4
 ```
 
-See [models and verification](models-and-verification.md).
+Fibre tips are covered in [fibre coupling](fibre-coupling.md). See [models and verification](models-and-verification.md).
 
 A separate physics workflow (`pnpm --silent agentpic physics examples/straight_waveguide.json`) runs a planar TE slab benchmark with independent dispersion evidence; see [physics verification](physics-verification.md).
 

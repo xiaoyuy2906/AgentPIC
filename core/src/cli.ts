@@ -4,6 +4,7 @@ import { compile, validateIR } from './compiler.js';
 import { compileLineGoal, compileLineCandidates } from './line-goal.js';
 import { compileShapeCandidates, compileShapeGoal } from './shape-goal.js';
 import { checkShapeResult } from './shape-result.js';
+import { compileTipGoal, judgeTipScan } from './fibre-tip.js';
 import { layoutShape } from './shape-layout.js';
 import { judgeStrategies } from './strategy-verdict.js';
 import { flattenCircuit } from './hierarchy.js';
@@ -55,6 +56,13 @@ try {
     let text = '';
     for await (const chunk of process.stdin) text += chunk;
     print(checkShapeResult(goal, JSON.parse(text)));
+  } else if (command === 'fibre-tip-goal') {
+    print(compileTipGoal(JSON.parse(await readFile(args[1], 'utf8'))));
+  } else if (command === 'fibre-tip-result') {
+    const goal = JSON.parse(await readFile(args[1], 'utf8'));
+    let text = '';
+    for await (const chunk of process.stdin) text += chunk;
+    print(judgeTipScan(goal, JSON.parse(text)));
   } else if (command === 'shape-layout') {
     const [goal, result] = await Promise.all(
       [args[1], args[2]].map(async (file) => JSON.parse(await readFile(file, 'utf8'))),
@@ -91,7 +99,7 @@ try {
     );
   } else {
     console.error(
-      'Usage: agentpic physics GOAL; compile|flatten|validate|simulate|design FILE; line-goal|line-candidates|shape-goal|shape-candidates GOAL; shape-result GOAL; shape-layout GOAL RESULT; strategy-verdict ROUND; verify RUN_ID; serve; mcp; capabilities [--missing]; schema [--runs-dir DIR]; design prints a summary, or JSON with --json',
+      'Usage: agentpic physics GOAL; compile|flatten|validate|simulate|design FILE; line-goal|line-candidates|shape-goal|shape-candidates GOAL; shape-result GOAL; shape-layout GOAL RESULT; fibre-tip-goal|fibre-tip-result GOAL; strategy-verdict ROUND; verify RUN_ID; serve; mcp; capabilities [--missing]; schema [--runs-dir DIR]; design prints a summary, or JSON with --json',
     );
     process.exitCode = command === '--help' ? 0 : 2;
   }

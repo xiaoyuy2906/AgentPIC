@@ -465,6 +465,38 @@ export const LineGoalSchema = z
 export const LineCandidateSchema = z
   .strictObject({ signal_width_um: positive(), gap_um: positive() })
   .meta({ id: 'LineCandidate' });
+/** Light from a fibre into the narrowed slab of a rib guide at the edge of the chip. */
+export const FibreTipGoalSchema = z
+  .strictObject({
+    name,
+    pdk: pdkName,
+    // The rib guide whose slab forms the tip.
+    cross_section: name,
+    wavelength_um: positive(),
+    // Diameter at which the fibre's intensity has fallen to 1/e².
+    mode_field_diameter_um: positive(),
+    tip_width_um: orderedSpan(),
+    // The tip must still reach the goal when it comes out this much wider or narrower.
+    width_error_um: positive(),
+    maximum_loss_db: positive(),
+  })
+  .meta({ id: 'FibreTipGoal' });
+const tip = z.strictObject({
+  width_um: positive(),
+  effective_index: positive(),
+  // Share of the fibre's power that the tip's mode takes up, without reflection.
+  overlap: z.number().gt(0).max(1),
+});
+export const FibreTipScanSchema = z
+  .strictObject({
+    cladding_index: positive(),
+    grid_um: positive(),
+    tips: z.array(tip).min(3),
+    finer_grid_um: positive(),
+    finer: z.array(tip),
+  })
+  .refine((s) => s.finer_grid_um < s.grid_um, 'the finer grid must be finer')
+  .meta({ id: 'FibreTipScan' });
 // A length in a shape: a number, or the name of a parameter the search may change.
 const shapeLength = () => z.union([z.number(), name]);
 /** A strip along x or y. Its edges run through the stations by monotone cubic interpolation,
@@ -982,6 +1014,8 @@ export const Contracts = {
   ElectromagneticResult: ElectromagneticResultSchema,
   LineGoal: LineGoalSchema,
   LineCandidate: LineCandidateSchema,
+  FibreTipGoal: FibreTipGoalSchema,
+  FibreTipScan: FibreTipScanSchema,
   ShapeGoal: ShapeGoalSchema,
   ShapeCandidate: ShapeCandidateSchema,
   ShapeResult: ShapeResultSchema,
@@ -1005,6 +1039,8 @@ export type ResolvedTuningVariable = z.infer<typeof ResolvedTuningVariableSchema
 export type EngineeringIR = z.infer<typeof EngineeringIRSchema>;
 export type LineGoal = z.infer<typeof LineGoalSchema>;
 export type LineCandidate = z.infer<typeof LineCandidateSchema>;
+export type FibreTipGoal = z.infer<typeof FibreTipGoalSchema>;
+export type FibreTipScan = z.infer<typeof FibreTipScanSchema>;
 export type ShapeGoal = z.infer<typeof ShapeGoalSchema>;
 export type ShapeCandidate = z.infer<typeof ShapeCandidateSchema>;
 export type ShapeResult = z.infer<typeof ShapeResultSchema>;

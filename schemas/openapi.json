@@ -4240,6 +4240,146 @@
         ],
         "additionalProperties": false
       },
+      "FibreTipGoal": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "pdk": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "cross_section": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "wavelength_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "mode_field_diameter_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "tip_width_um": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "width_error_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "maximum_loss_db": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "name",
+          "pdk",
+          "cross_section",
+          "wavelength_um",
+          "mode_field_diameter_um",
+          "tip_width_um",
+          "width_error_um",
+          "maximum_loss_db"
+        ],
+        "additionalProperties": false
+      },
+      "FibreTipScan": {
+        "type": "object",
+        "properties": {
+          "cladding_index": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "grid_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "tips": {
+            "minItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "width_um": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "effective_index": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "overlap": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "width_um",
+                "effective_index",
+                "overlap"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "finer_grid_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "finer": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "width_um": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "effective_index": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "overlap": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "width_um",
+                "effective_index",
+                "overlap"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "cladding_index",
+          "grid_um",
+          "tips",
+          "finer_grid_um",
+          "finer"
+        ],
+        "additionalProperties": false
+      },
       "ShapeGoal": {
         "type": "object",
         "properties": {
