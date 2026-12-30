@@ -94,7 +94,9 @@ def spread_then_cobyqa(score: Score, start: np.ndarray, rng: np.random.Generator
     cobyqa(score, min(points, key=score), rng)
 
 
-def one_sided_descent(score: Score, start: np.ndarray, rng: np.random.Generator) -> None:
+def one_sided_descent(
+    score: Score, start: np.ndarray, rng: np.random.Generator, shortest: float = 0.01
+) -> None:
     """Rules read from the journals of rounds 2 and 3, not a textbook method.
 
     - A probe up and one down say the same, so each parameter is tried once, not twice.
@@ -152,7 +154,16 @@ def one_sided_descent(score: Score, start: np.ndarray, rng: np.random.Generator)
         if gained > 0.5 * promised and np.linalg.norm(d) > 0.8:
             radius = min(0.5, 1.6 * radius)
         elif gained < 0.1 * promised:
-            radius = max(0.01, 0.55 * radius)
+            radius = max(shortest, 0.55 * radius)
+
+
+def one_sided_strides(score: Score, start: np.ndarray, rng: np.random.Generator) -> None:
+    """The same, but never stepping shorter than 0.05.
+
+    In round 4 one_sided_descent led after 15 simulations, then its steps shrank to a fifth of
+    this and it stood still, while COBYQA kept its stride and overtook it.
+    """
+    one_sided_descent(score, start, rng, shortest=0.05)
 
 
 STRATEGIES = {
@@ -165,5 +176,6 @@ STRATEGIES = {
         spread_then_cobyqa,
         surrogate,
         one_sided_descent,
+        one_sided_strides,
     )
 }

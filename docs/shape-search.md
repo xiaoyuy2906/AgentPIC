@@ -42,6 +42,8 @@ Round 3 ([data](data/strategy-rounds/round-3.json), [every step](data/strategy-r
 
 The next strategy, `one_sided_descent`, is not a textbook method. It was written from these journals: a probe in one direction already tells what the other would, loss cannot fall below zero, and the best steps were short.
 
+Round 4 ([data](data/strategy-rounds/round-4.json), [every step](data/strategy-rounds/round-4.journal.jsonl)) rejected it: crossing 0.320 / 0.294 against 0.292, splitter 0.239 / 0.241 against 0.101. Its journal shows why. After 15 simulations it was ahead, 0.40 against 0.41 on the crossing and 0.35 against 1.46 on the splitter. Then its steps shrank to about a tenth of COBYQA's and it hardly moved. The rule about short steps was wrong; `one_sided_strides` drops it and keeps the other two. It has not competed yet.
+
 ## Check against published designs
 
 Two devices published in [autophotonicdesign](https://github.com/flexcompute/autophotonicdesign), drawn from their source code and simulated on an Apple M4. Silicon 3.47 in oxide 1.44, 500 × 220 nm guides. The authors' figures come from Tidy3D.
