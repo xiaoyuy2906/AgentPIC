@@ -35,7 +35,8 @@ export const TuningSpecSchema = z
       )
       .min(1)
       .max(4),
-    power_tolerance: z.number().min(1e-9).max(1e-3).default(1e-6),
+    // Couplers drift with wavelength, so targets at several wavelengths need a coarser one.
+    power_tolerance: z.number().min(1e-9).max(0.1).default(1e-6),
     max_evaluations: z.number().int().min(1).max(512).default(128),
   })
   .meta({ id: 'TuningSpec' });

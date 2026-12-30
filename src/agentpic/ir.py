@@ -39,7 +39,7 @@ class TuningSpec(ContractModel):
     )
     targets: Annotated[list[Target], Field(max_length=16, min_length=1)]
     variables: Annotated[list[Variable], Field(max_length=4, min_length=1)]
-    power_tolerance: Annotated[float, Field(ge=1e-09, le=0.001)] = 1e-06
+    power_tolerance: Annotated[float, Field(ge=1e-09, le=0.1)] = 1e-06
     max_evaluations: Annotated[int, Field(ge=1, le=512)] = 128
 
 

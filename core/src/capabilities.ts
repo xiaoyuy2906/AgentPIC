@@ -223,9 +223,10 @@ export const CAPABILITIES: Capability[] = [
   {
     domain: 'devices',
     name: 'wavelength_multiplexers',
-    status: 'missing',
-    evidence: [],
-    limitation: 'No dedicated design; cascaded interferometers and rings filter a few wavelengths.',
+    status: 'partial',
+    evidence: ['a two-channel multiplexer sends each wavelength to its own output'],
+    limitation:
+      'Two channels, by one unbalanced interferometer with a heater in the demonstration process; narrow, rounded channels. No arrayed-waveguide gratings and no flat-top channels.',
   },
   {
     domain: 'devices',

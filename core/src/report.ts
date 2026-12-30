@@ -79,6 +79,19 @@ export function summarize(
   ];
   const results: Fact[] = [];
   const cautions: string[] = [];
+  const targets = ir.specification.tuning?.targets ?? [];
+  // One wavelength is the table below; several are channels, each with its own way out.
+  if (new Set(targets.map((t) => t.wavelength_nm)).size > 1)
+    for (const t of targets) {
+      const k = grid.findIndex((w) => Math.abs(w - t.wavelength_nm) < 1e-6);
+      const [o, i] = [ports.indexOf(t.output_port), ports.indexOf(t.input_port)];
+      if (k < 0) continue;
+      const share = simulation.s_real[k][o][i] ** 2 + simulation.s_imag[k][o][i] ** 2;
+      results.push({
+        label: `${number(t.wavelength_nm, 6)} nm, ${t.input_port} to ${t.output_port}`,
+        value: `${(100 * share).toFixed(1)} %`,
+      });
+    }
   for (const instance of ir.netlist.instances) {
     const { name, length_um: length, phase_control: phase, voltage_control: voltage } = instance;
     if (length) design.push({ label: `${name}: length`, value: `${number(length, 6)} µm` });

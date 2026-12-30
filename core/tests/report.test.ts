@@ -130,3 +130,33 @@ test('heater power follows the phase, only ever adds it, and is unknown without 
   assert.ok(Math.abs(at(1, 200).rise_k - at(1).rise_k / 2) < 1e-9);
   assert.equal(heaterPoint(pdk, 'waveguide', 1, 100), null);
 });
+test('a two-channel multiplexer sends each wavelength to its own output', async () => {
+  const runs = await mkdtemp(path.join(tmpdir(), 'agentpic-'));
+  try {
+    const design = await readFile(path.join(projectRoot, 'designs/wdm_2ch.json'), 'utf8');
+    const run = await new Runtime(runs).run(JSON.parse(design));
+    assert.equal(run.status, 'completed', JSON.stringify(run));
+    const spectrum = await readFile(path.join(run.artifact_directory, 'spectrum.csv'), 'utf8');
+    const [head, ...rows] = spectrum
+      .trim()
+      .split(/\r?\n/)
+      .map((line) => line.split(','));
+    const column = (name: string) => head.indexOf(name);
+    const power = (wavelength: number, output: string) =>
+      Number(
+        rows.find(
+          (r) =>
+            Number(r[column('wavelength_nm')]) === wavelength &&
+            r[column('input_port')] === 'in0' &&
+            r[column('output_port')] === output,
+        )![column('power')],
+      );
+    assert.ok(power(1540, 'out0') > 0.99 && power(1540, 'out1') < 0.01);
+    assert.ok(power(1560, 'out1') > 0.99 && power(1560, 'out0') < 0.01);
+    const text = await readFile(path.join(run.artifact_directory, 'report.html'), 'utf8');
+    assert.match(text, /1540 nm, in0 to out0/);
+    assert.match(text, /1560 nm, in0 to out1/);
+  } finally {
+    await rm(runs, { recursive: true });
+  }
+});

@@ -475,6 +475,22 @@ export const designs: Record<string, DesignInput> = {
       ],
     },
   }),
+  // Free spectral range twice the channel spacing: 1540 nm leaves at out0, 1560 nm at out1.
+  wdm_2ch: mzi({
+    name: 'wdm_2ch',
+    delta_length_um: 29.568,
+    sweep_span_nm: 80,
+    sweep_points: 401,
+    phase_control: { phase_rad: 0, active_length_um: 280 },
+    tuning: {
+      targets: [
+        { input_port: 'in0', output_port: 'out0', wavelength_nm: 1540, power: 1 },
+        { input_port: 'in0', output_port: 'out1', wavelength_nm: 1560, power: 1 },
+      ],
+      variables: [{ instance_path: ['top_arm'], min_phase_rad: 0, max_phase_rad: fullTurn }],
+      power_tolerance: 0.01,
+    },
+  }),
   ring: ring(),
   ring_target: ring({
     name: 'ring_target',
