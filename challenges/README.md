@@ -19,6 +19,7 @@ A **policy** here is a short program that turns a request into a chip design at 
 |---|---|---|---|
 | [Two wavelengths](two_wavelengths/README.md), ideal chips | 0 / 10 | 1 | 10 / 10 |
 | [Two wavelengths](two_wavelengths_made/README.md), chips with fabrication errors | 5 / 10 | 1 | 10 / 10 |
+| [Modulator](modulator_made/README.md), chips with fabrication errors | 6 / 10 | 1 | 9 / 10 |
 
 ## Sit an exam
 

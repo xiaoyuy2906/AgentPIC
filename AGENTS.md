@@ -77,9 +77,12 @@ A `phase_shifter` is a guide under a heater. The design states the phase, `phase
   | Lithium niobate | `cpw_15_4` | 2.79 V·cm |
   | Lithium niobate | `cpw_10_3` | 2.45 V·cm |
 
-  Aim lower than asked, because a made device is expected to need more: 12 % for lithium tantalate, 20 % for lithium niobate (`docs/eom-designs.md`).
+  Aim lower than asked, because a made device is expected to need more: divide by 1.14 for lithium tantalate, by 1.2 for lithium niobate (`docs/eom-designs.md`).
+- **Lithium tantalate below a voltage, 2.8 to 6.2 V:** a program that has passed an exam writes the design, with that reserve:
 
-  Example: below 3 V with `cpw_15_5p85`. 3 / 1.12 = 2.7 V, so length = VπL / 2.7 V, then × 10 000 for µm.
+      echo '{"maximum_half_wave_voltage_v": 3}' | uv run --locked python challenges/modulator_made/policy.py > my-designs/modulator.json
+
+  Set its `name` and run it. It gives the shortest line that meets the voltage, so also the fastest with these electrodes; it does not check a bandwidth that was asked for.
 - The report plots the output against the voltage, from 0 to 2 Vπ.
 - `voltage_v` is the applied voltage: at 0 the light leaves at one output, at Vπ at the other, and at Vπ / 2 it is split evenly. If you change the length, scale `voltage_v` with it.
 - `electrodes` names an entry in the design's PDK file, `pdks/<pdk>.json`. Use the ones there.

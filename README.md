@@ -83,7 +83,7 @@ After six rounds without a proven gain, the seventh was kept. With 20 simulation
 
 The agent also writes [short programs that turn a request into a design](challenges/README.md) at once, without a neural network. It sits an exam of ten random tasks, reads what failed and rewrites the program; the final exam uses tasks nobody can choose. The first one separates any two wavelengths: its first version passed 0 of 10, and after one revision the frozen program passed 10 of 10.
 
-Then the same program met virtual chips with random fabrication errors, and only 5 of 10 could be made to work. The agent saw why, put a heater on each arm, and the next frozen version passed 10 of 10. No real chip has been made yet. Sit it yourself: `pnpm -s exam challenges/two_wavelengths_made my-seed`
+Then the same program met virtual chips with random fabrication errors, and only 5 of 10 could be made to work. The agent saw why, put a heater on each arm, and the next frozen version passed 10 of 10. The [modulator program](challenges/modulator_made/README.md) turns a voltage, a bandwidth and a loss into a layout: 6 of 10 chips worked as made at first, 9 of 10 after one revision. No real chip has been made yet. Sit an exam yourself: `pnpm -s exam challenges/two_wavelengths_made my-seed`
 
 ## Connect another agent
 
