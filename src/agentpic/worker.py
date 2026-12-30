@@ -80,6 +80,10 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any] | list[dict[str, Any]]:
         return measure(
             ir, request["chip"], request["input_port"], request["channels"], request["limits"]
         )
+    if operation == "line_chip":
+        from agentpic.line_chip import measure as measure_line
+
+        return measure_line(ir, **request["chip"])
     if operation == "voltage_curves":
         from agentpic.backends.circuit import voltage_curves
 

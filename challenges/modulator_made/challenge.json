@@ -1,0 +1,24 @@
+{
+  "kind": "line",
+  "name": "modulator_made",
+  "request": "A lithium tantalate modulator that switches below the stated voltage, is at least this fast between 50 ohm ends and loses at most this much light, as made.",
+  "pdk": "ltoi300",
+  "input_port": "in0",
+  "half_wave_voltage_v": [2.8, 6.2],
+  "ideal_bandwidth_ghz": [
+    [2.44, 38.9],
+    [3.17, 58.2],
+    [3.73, 73.4],
+    [4.53, 94.8],
+    [6.34, 142.1]
+  ],
+  "bandwidth_share": [0.62, 0.72],
+  "maximum_loss_db": 1.2,
+  "tasks": 10,
+  "pass_rate": 0.9,
+  "fabrication": {
+    "efficiency": [0.88, 1],
+    "metal_resistance": [1, 1.3],
+    "basis": "Uniform ranges. The electro-optic coefficient measured at 1558 nm is 12 % below the clamped value in the PDK (OSTI 975672). The extra resistance of deposited gold is an assumption."
+  }
+}

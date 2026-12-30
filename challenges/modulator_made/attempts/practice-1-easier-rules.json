@@ -1,0 +1,203 @@
+{
+ "challenge": "modulator_made",
+ "final": false,
+ "seed": "practice-1",
+ "commit": "073c6c3f454a0d9fdfb97b12e2798082e219b2e0",
+ "policy_sha256": "931850e6504cd060f016b7388cc938a8cab05218d685fdd4c6dae013607d2b77",
+ "passed": 10,
+ "zero_shot": 0,
+ "tasks": 10,
+ "met": true,
+ "results": [
+  {
+   "task": {
+    "pdk": "ltoi300",
+    "maximum_half_wave_voltage_v": 3.93,
+    "minimum_bandwidth_ghz": 40.3,
+    "maximum_loss_db": 1.2
+   },
+   "chip": {
+    "efficiency": 0.92187088,
+    "metal_resistance": 1.0993498
+   },
+   "passed": true,
+   "powers": [],
+   "heater_mw": null,
+   "reasons": [],
+   "half_wave_voltage_v": 3.806353149978049,
+   "bandwidth_ghz": 64.3099469966171,
+   "loss_db": 0.807016148014073
+  },
+  {
+   "task": {
+    "pdk": "ltoi300",
+    "maximum_half_wave_voltage_v": 5.55,
+    "minimum_bandwidth_ghz": 66.8,
+    "maximum_loss_db": 1.2
+   },
+   "chip": {
+    "efficiency": 0.99515764,
+    "metal_resistance": 1.2992443
+   },
+   "passed": true,
+   "powers": [],
+   "heater_mw": null,
+   "reasons": [],
+   "half_wave_voltage_v": 4.979560691698328,
+   "bandwidth_ghz": 96.78415669013324,
+   "loss_db": 0.6432848180140737
+  },
+  {
+   "task": {
+    "pdk": "ltoi300",
+    "maximum_half_wave_voltage_v": 5.19,
+    "minimum_bandwidth_ghz": 67,
+    "maximum_loss_db": 1.2
+   },
+   "chip": {
+    "efficiency": 0.93654748,
+    "metal_resistance": 1.2961282
+   },
+   "passed": true,
+   "powers": [],
+   "heater_mw": null,
+   "reasons": [],
+   "half_wave_voltage_v": 4.947774205866673,
+   "bandwidth_ghz": 88.95578489045164,
+   "loss_db": 0.6708527780140737
+  },
+  {
+   "task": {
+    "pdk": "ltoi300",
+    "maximum_half_wave_voltage_v": 2.89,
+    "minimum_bandwidth_ghz": 24.1,
+    "maximum_loss_db": 1.2
+   },
+   "chip": {
+    "efficiency": 0.95272408,
+    "metal_resistance": 1.084831
+   },
+   "passed": true,
+   "powers": [],
+   "heater_mw": null,
+   "reasons": [],
+   "half_wave_voltage_v": 2.7084259068822742,
+   "bandwidth_ghz": 40.512465450394814,
+   "loss_db": 1.0088707380140747
+  },
+  {
+   "task": {
+    "pdk": "ltoi300",
+    "maximum_half_wave_voltage_v": 3.11,
+    "minimum_bandwidth_ghz": 29,
+    "maximum_loss_db": 1.2
+   },
+   "chip": {
+    "efficiency": 0.9887878,
+    "metal_resistance": 1.0004845
+   },
+   "passed": true,
+   "powers": [],
+   "heater_mw": null,
+   "reasons": [],
+   "half_wave_voltage_v": 2.808291612147143,
+   "bandwidth_ghz": 48.16643608313582,
+   "loss_db": 0.9549145280140738
+  },
+  {
+   "task": {
+    "pdk": "ltoi300",
+    "maximum_half_wave_voltage_v": 4.72,
+    "minimum_bandwidth_ghz": 52.3,
+    "maximum_loss_db": 1.2
+   },
+   "chip": {
+    "efficiency": 0.89568016,
+    "metal_resistance": 1.1281519
+   },
+   "passed": true,
+   "powers": [],
+   "heater_mw": null,
+   "reasons": [],
+   "half_wave_voltage_v": 4.705144642475012,
+   "bandwidth_ghz": 82.53020329932019,
+   "loss_db": 0.7131360680140724
+  },
+  {
+   "task": {
+    "pdk": "ltoi300",
+    "maximum_half_wave_voltage_v": 4.86,
+    "minimum_bandwidth_ghz": 50.7,
+    "maximum_loss_db": 1.2
+   },
+   "chip": {
+    "efficiency": 0.94997236,
+    "metal_resistance": 1.2693685000000001
+   },
+   "passed": true,
+   "powers": [],
+   "heater_mw": null,
+   "reasons": [],
+   "half_wave_voltage_v": 4.568020797578133,
+   "bandwidth_ghz": 81.95374094177164,
+   "loss_db": 0.6996625380140735
+  },
+  {
+   "task": {
+    "pdk": "ltoi300",
+    "maximum_half_wave_voltage_v": 3.14,
+    "minimum_bandwidth_ghz": 26.1,
+    "maximum_loss_db": 1.2
+   },
+   "chip": {
+    "efficiency": 0.99428956,
+    "metal_resistance": 1.1838085
+   },
+   "passed": true,
+   "powers": [],
+   "heater_mw": null,
+   "reasons": [],
+   "half_wave_voltage_v": 2.8196745904394596,
+   "bandwidth_ghz": 43.74909069467531,
+   "loss_db": 0.9481467180140724
+  },
+  {
+   "task": {
+    "pdk": "ltoi300",
+    "maximum_half_wave_voltage_v": 3.38,
+    "minimum_bandwidth_ghz": 32.7,
+    "maximum_loss_db": 1.2
+   },
+   "chip": {
+    "efficiency": 0.93194632,
+    "metal_resistance": 1.0504036
+   },
+   "passed": true,
+   "powers": [],
+   "heater_mw": null,
+   "reasons": [],
+   "half_wave_voltage_v": 3.2382744358500366,
+   "bandwidth_ghz": 53.067158913288274,
+   "loss_db": 0.8982884480140723
+  },
+  {
+   "task": {
+    "pdk": "ltoi300",
+    "maximum_half_wave_voltage_v": 3.96,
+    "minimum_bandwidth_ghz": 45.3,
+    "maximum_loss_db": 1.2
+   },
+   "chip": {
+    "efficiency": 0.9756634,
+    "metal_resistance": 1.2067432
+   },
+   "passed": true,
+   "powers": [],
+   "heater_mw": null,
+   "reasons": [],
+   "half_wave_voltage_v": 3.623769071840097,
+   "bandwidth_ghz": 62.26960304670444,
+   "loss_db": 0.8027940280140737
+  }
+ ]
+}

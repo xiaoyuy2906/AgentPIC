@@ -23,6 +23,13 @@ import {
   type ExamTask,
   type Outcome,
 } from '../core/src/exam.js';
+import {
+  judgeLine,
+  LineChallengeSchema,
+  lineTasks,
+  type LineErrors,
+  type LineTask,
+} from '../core/src/line-exam.js';
 import { pythonRequest } from '../core/src/backends.js';
 import { EngineeringIRSchema } from '../core/src/contracts.js';
 import { heaterPoint } from '../core/src/pdk.js';
@@ -40,7 +47,10 @@ if (final && (await git('status', '--porcelain')))
 const commit = await git('rev-parse', 'HEAD');
 const seed = final ? commit : seedArgument;
 const json = async (file: string) => JSON.parse(await readFile(file, 'utf8'));
-const challenge = ChallengeSchema.parse(await json(path.join(folder, 'challenge.json')));
+const stated = await json(path.join(folder, 'challenge.json'));
+const forLine = stated.kind === 'line';
+const lineChallenge = forLine ? LineChallengeSchema.parse(stated) : null;
+const challenge = forLine ? (null as never) : ChallengeSchema.parse(stated);
 const policy = path.join(folder, 'policy.py');
 const output = path.join(
   folder,
@@ -56,7 +66,7 @@ if (
   throw new Error(`${output} exists; an exam is not repeated`);
 const runtime = new Runtime();
 
-function design(task: ExamTask): Promise<unknown> {
+function design(task: ExamTask | LineTask): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const child = spawn('uv', ['run', '--locked', 'python', policy], { cwd: projectRoot });
     let out = '',
@@ -118,26 +128,65 @@ async function sit(task: ExamTask, chip?: ChipErrors): Promise<Outcome> {
     return { passed: false, powers: [], heater_mw: null, reasons: [reason.slice(0, 300)] };
   }
 }
-const tasks = examTasks(challenge, seed);
-const chips = examChips(challenge, seed);
-const outcomes: Outcome[] = new Array(tasks.length);
+async function sitLine({ task, chip }: { task: LineTask; chip: LineErrors }): Promise<Outcome> {
+  try {
+    const result = await runtime.run(await design(task));
+    const problems = result.status === 'completed' ? [] : [result.error ?? 'the run failed'];
+    if (result.verification_status === 'failed') problems.push('a check failed');
+    const at = (file: string) => path.join(result.artifact_directory, file);
+    const ir = EngineeringIRSchema.parse(await json(at('engineering_ir.json')));
+    const [, ...rows] = (await readFile(at('spectrum.csv'), 'utf8')).trim().split('\n');
+    const leaving = rows
+      .map((row) => row.split(','))
+      .filter(([w, , from]) => Number(w) === 1550 && from === lineChallenge!.input_port)
+      .reduce((sum, row) => sum + Number(row[5]), 0);
+    const measured = await pythonRequest({ operation: 'line_chip', ir, chip });
+    return judgeLine(task, ir.technology.name, measured, leaving, problems);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return { passed: false, powers: [], heater_mw: null, reasons: [reason.slice(0, 300)] };
+  }
+}
+interface Sitting {
+  request: object;
+  run: () => Promise<Outcome>;
+  show: (o: any) => string;
+}
+let sittings: Sitting[];
+if (lineChallenge)
+  sittings = lineTasks(lineChallenge, seed).map(({ task, chip }) => ({
+    request: { task, chip },
+    run: () => sitLine({ task, chip }),
+    show: (o) =>
+      `below ${task.maximum_half_wave_voltage_v} V, above ${task.minimum_bandwidth_ghz} GHz:  ${o.half_wave_voltage_v?.toFixed(2)} V  ${o.bandwidth_ghz?.toFixed(1)} GHz  ${o.loss_db?.toFixed(2)} dB`,
+  }));
+else {
+  const chips = examChips(challenge, seed);
+  sittings = examTasks(challenge, seed).map((task, i) => ({
+    request: { wavelength_nm: task.channels.map((c) => c.wavelength_nm) },
+    run: () => sit(task, chips[i]),
+    show: (o) => {
+      const made = o.as_made?.map((p: number) => p.toFixed(3)).join(' / ');
+      const powers = o.powers.map((p: number | null) => p?.toFixed(4)).join(' / ');
+      const channels = task.channels.map((c) => c.wavelength_nm).join(' / ');
+      return `${channels} nm  ${made ? `as made ${made}, set ` : ''}${powers}  ${o.heater_mw?.toFixed(1)} mW`;
+    },
+  }));
+}
+const outcomes: Outcome[] = new Array(sittings.length);
 let next = 0;
 await Promise.all(
   Array.from({ length: WORKERS }, async () => {
-    for (let i = next++; i < tasks.length; i = next++) {
-      outcomes[i] = await sit(tasks[i], chips[i]);
-      const channels = tasks[i].channels.map((c) => c.wavelength_nm).join(' / ');
-      const shown = outcomes[i].powers.map((p) => p?.toFixed(4)).join(' / ');
-      const made = outcomes[i].as_made?.map((p) => p.toFixed(3)).join(' / ');
-      console.log(
-        `${outcomes[i].passed ? 'pass' : 'FAIL'}  ${channels} nm  ${made ? `as made ${made}, set ` : ''}${shown}  ${outcomes[i].heater_mw?.toFixed(1)} mW  ${outcomes[i].reasons.join('; ')}`,
-      );
+    for (let i = next++; i < sittings.length; i = next++) {
+      const outcome = (outcomes[i] = await sittings[i].run());
+      const reasons = outcome.reasons.join('; ');
+      console.log(`${outcome.passed ? 'pass' : 'FAIL'}  ${sittings[i].show(outcome)}  ${reasons}`);
     }
   }),
 );
-const verdict = judgeExam(challenge, outcomes);
+const verdict = judgeExam(stated, outcomes);
 const record = {
-  challenge: challenge.name,
+  challenge: stated.name,
   final,
   seed,
   commit,
@@ -145,12 +194,9 @@ const record = {
     .update(await readFile(policy))
     .digest('hex'),
   ...verdict,
-  results: tasks.map((task, i) => ({
-    wavelength_nm: task.channels.map((c) => c.wavelength_nm),
-    ...outcomes[i],
-  })),
+  results: sittings.map((s, i) => ({ ...s.request, ...outcomes[i] })),
 };
 await writeFile(output, JSON.stringify(record, null, 1) + '\n');
-if (chips.length)
+if (stated.fabrication && !forLine)
   console.log(`${verdict.zero_shot}/${verdict.tasks} passed before their heaters were set`);
 console.log(`${verdict.passed}/${verdict.tasks} passed; ${verdict.met ? 'met' : 'NOT met'}`);

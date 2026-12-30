@@ -15,7 +15,7 @@ const FabricationSchema = z.strictObject({
   maximum_heater_rise_k: z.number().positive(),
   basis: z.string().min(1),
 });
-const range = z
+export const range = z
   .tuple([z.number().positive(), z.number().positive()])
   .refine(([low, high]) => low < high, 'a range needs low < high');
 export const ChallengeSchema = z
@@ -74,7 +74,7 @@ export interface Outcome {
 }
 
 /** Whole numbers from a seed: the same seed gives the same exam on every computer. */
-function* draws(seed: string): Generator<(low: number, high: number) => number> {
+export function* draws(seed: string): Generator<(low: number, high: number) => number> {
   for (let i = 0; ; i++) {
     const value = createHash('sha256').update(`${seed}:${i}`).digest().readUIntBE(0, 6) / 2 ** 48;
     yield (low, high) => low + Math.floor(value * (high - low + 1));
@@ -169,8 +169,11 @@ export function judgeTask(input: unknown, task: ExamTask, measured: Measured): O
   return { passed: !reasons.length, powers, heater_mw: measured.heater_mw, reasons };
 }
 /** Every task counts, also those that crashed. */
-export function judgeExam(input: unknown, outcomes: Outcome[]) {
-  const challenge = ChallengeSchema.parse(input);
+export function judgeExam(
+  challenge: { tasks: number; pass_rate: number; fabrication?: unknown },
+  outcomes: Outcome[],
+) {
+  if (!(challenge.pass_rate >= 0.9)) throw new Error('the pass rate is at least 90 %');
   if (outcomes.length !== challenge.tasks) throw new Error('every task needs an outcome');
   const passed = outcomes.filter((o) => o.passed).length;
   const zero_shot = challenge.fabrication ? outcomes.filter((o) => o.zero_shot).length : undefined;
