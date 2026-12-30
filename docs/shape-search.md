@@ -42,7 +42,9 @@ Round 3 ([data](data/strategy-rounds/round-3.json), [every step](data/strategy-r
 
 The next strategy, `one_sided_descent`, is not a textbook method. It was written from these journals: a probe in one direction already tells what the other would, loss cannot fall below zero, and the best steps were short.
 
-Round 4 ([data](data/strategy-rounds/round-4.json), [every step](data/strategy-rounds/round-4.journal.jsonl)) rejected it: crossing 0.320 / 0.294 against 0.292, splitter 0.239 / 0.241 against 0.101. Its journal shows why. After 15 simulations it was ahead, 0.40 against 0.41 on the crossing and 0.35 against 1.46 on the splitter. Then its steps shrank to about a tenth of COBYQA's and it hardly moved. The rule about short steps was wrong; `one_sided_strides` drops it and keeps the other two. It has not competed yet.
+Round 4 ([data](data/strategy-rounds/round-4.json), [every step](data/strategy-rounds/round-4.journal.jsonl)) rejected it: crossing 0.320 / 0.294 against 0.292, splitter 0.239 / 0.241 against 0.101. Its journal shows why. After 15 simulations it was ahead, 0.40 against 0.41 on the crossing and 0.35 against 1.46 on the splitter. Then its steps shrank to about a tenth of COBYQA's and it hardly moved. The rule about short steps looked wrong, so `one_sided_strides` dropped it and kept the other two.
+
+Round 5 ([data](data/strategy-rounds/round-5.json), [every step](data/strategy-rounds/round-5.journal.jsonl)) rejected that too: crossing 0.363 / 0.314, splitter 0.288 / 0.188. Longer steps did not help, so step length was not the reason, or not the only one. The early lead is real in both rounds; what stops the descent is not yet known. The two runs on the splitter differ by 0.10 dB through chance alone, while COBYQA, which draws no random numbers, ran once. How much of its 0.101 is luck has not been measured, and should be before the next rule is judged.
 
 ## Check against published designs
 

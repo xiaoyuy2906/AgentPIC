@@ -161,7 +161,7 @@ def one_sided_strides(score: Score, start: np.ndarray, rng: np.random.Generator)
     """The same, but never stepping shorter than 0.05.
 
     In round 4 one_sided_descent led after 15 simulations, then its steps shrank to a fifth of
-    this and it stood still, while COBYQA kept its stride and overtook it.
+    this and it stood still. Round 5 showed that longer steps alone do not cure that.
     """
     one_sided_descent(score, start, rng, shortest=0.05)
 

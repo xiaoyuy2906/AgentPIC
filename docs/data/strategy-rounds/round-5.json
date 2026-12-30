@@ -1,0 +1,89 @@
+{
+ "baseline": "cobyqa",
+ "strategies_sha256": "6a5547621046fe1cc2cd11a327900e3bd199b5c4292eca6b759ba397167ce277",
+ "layers": 4,
+ "max_simulations": 30,
+ "practice": [
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 0,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.2916967272758484,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 1,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.2916967272758484,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_strides",
+   "seed": 0,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.36313527822494507,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 0,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.10080717504024506,
+   "simulations": 30,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 1,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.10080717504024506,
+   "simulations": 30,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_strides",
+   "seed": 0,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.2881183624267578,
+   "simulations": 30,
+   "rejected": 2
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_strides",
+   "seed": 1,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.31449583172798157,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_strides",
+   "seed": 1,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.1880810558795929,
+   "simulations": 30,
+   "rejected": 3
+  }
+ ],
+ "held_out": []
+}

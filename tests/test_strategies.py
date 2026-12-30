@@ -69,6 +69,7 @@ def test_recorded_rounds_are_judged_again_by_the_core():
     decisions = {
         f.stem: {v["strategy"]: v["decision"] for v in core("strategy-verdict", f)} for f in files
     }
+    assert decisions["round-5"] == {"one_sided_strides": "reject"}
     assert decisions["round-4"] == {"one_sided_descent": "reject"}
     assert decisions["round-3"] == {"surrogate": "reject"}
     assert decisions["round-2"] == {"cobyla": "reject", "cobyla_wide": "reject"}
