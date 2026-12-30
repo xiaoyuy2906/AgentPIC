@@ -53,9 +53,9 @@ The demonstration process `sin_demo_v1` draws each coupler as two guides side by
 
 For any two wavelengths within 1510–1590 nm and 10–40 nm apart, a small program writes the design; the first wavelength leaves at `out0`, the second at `out1`:
 
-    echo '{"input_port": "in0", "channels": [{"wavelength_nm": 1540, "output_port": "out0"}, {"wavelength_nm": 1560, "output_port": "out1"}]}' | uv run --locked python challenges/two_wavelengths/policy.py > my-designs/two.json
+    echo '{"input_port": "in0", "channels": [{"wavelength_nm": 1540, "output_port": "out0"}, {"wavelength_nm": 1560, "output_port": "out1"}]}' | uv run --locked python challenges/two_wavelengths_made/policy.py > my-designs/two.json
 
-Set its `name`, run it as usual and read the power at both wavelengths in the report. Outside that range it has not been examined. Pass on that a made chip needs the heater to correct small errors, and that the channels are narrow: for channels 20 nm apart, about 15 % of the light takes the wrong output 5 nm away from a channel's centre.
+Set its `name`, run it as usual and read the power at both wavelengths in the report. Outside that range it has not been examined. Pass on that a made chip needs its two heaters set (as made, only 2 of 10 virtual chips with fabrication errors worked; after setting, all 10), and that the channels are narrow: for channels 20 nm apart, about 15 % of the light takes the wrong output 5 nm away from a channel's centre.
 
 ## Heaters
 

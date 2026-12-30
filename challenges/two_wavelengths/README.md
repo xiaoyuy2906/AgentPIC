@@ -17,4 +17,4 @@ Light of two wavelengths enters one guide; the program must send each to its own
 
 ## What this does not show
 
-The policy and the judge use the same compact model of the guides and couplers, without fabrication errors, so a formula that inverts the model can be nearly perfect. It proves the rules and the code, not a chip. Next come virtual chips with random fabrication errors.
+The policy and the judge use the same compact model of the guides and couplers, without fabrication errors, so a formula that inverts the model can be nearly perfect. It proves the rules and the code, not a chip. On [virtual chips with fabrication errors](../two_wavelengths_made/README.md) the same program passed only 5 of 10.

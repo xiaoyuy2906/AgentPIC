@@ -10,7 +10,15 @@ A **policy** here is a short program that turns a request into a chip design at 
 4. **Practice is free, the final is not.** Any seed may be used for practice. The final exam runs on a clean commit and draws its tasks from that commit's hash, so nobody can pick easy ones. An exam file is never overwritten.
 5. **Failures stay.** Every exam and every earlier version of the policy is kept in `attempts/`, with the commit, the seed and the result of each task.
 6. **Two numbers are reported:** how many tasks the first version passed, and how many times the policy was changed.
+   With fabrication errors a third is added: how many chips work as made, before anyone sets their heaters.
 7. **Say what is real.** All of this is simulation. The counterpart of a real robot is a fabricated, measured chip, and there is none yet.
+
+## Challenges so far
+
+| Challenge | First version | Revisions | Final exam |
+|---|---|---|---|
+| [Two wavelengths](two_wavelengths/README.md), ideal chips | 0 / 10 | 1 | 10 / 10 |
+| [Two wavelengths](two_wavelengths_made/README.md), chips with fabrication errors | 5 / 10 | 1 | 10 / 10 |
 
 ## Sit an exam
 
