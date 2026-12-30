@@ -69,14 +69,11 @@ def test_recorded_rounds_are_judged_again_by_the_core():
     decisions = {
         f.stem: {v["strategy"]: v["decision"] for v in core("strategy-verdict", f)} for f in files
     }
-    assert decisions["round-5"] == {"one_sided_strides": "reject"}
-    assert decisions["round-4"] == {"one_sided_descent": "reject"}
-    assert decisions["round-3"] == {"surrogate": "reject"}
-    assert decisions["round-2"] == {"cobyla": "reject", "cobyla_wide": "reject"}
-    assert decisions["round-1"] == {"random_points": "reject", "spread_then_cobyqa": "reject"}
+    # One start each, so these rounds could not tell a better strategy from a lucky one.
+    assert {d for r in decisions.values() for d in r.values()} == {"undecided"}
 
 
-def test_only_strategies_that_draw_are_simulated_again(tmp_path, monkeypatch):
+def test_every_strategy_runs_from_the_same_moved_starts(tmp_path, monkeypatch):
     from agentpic import compare_strategies as c
 
     class Pool:
@@ -102,8 +99,12 @@ def test_only_strategies_that_draw_are_simulated_again(tmp_path, monkeypatch):
     (tmp_path / "bowl.json").write_text("{}")
     log = tmp_path / "round.journal.jsonl"
     trials = c.compete(tmp_path, ["cobyla", "random_points"], 1, log)
-    assert len(ran) == 3
-    assert sorted((t["strategy"], t["seed"]) for t in trials) == [
-        (s, i) for s in ("cobyla", "random_points") for i in (0, 1)
-    ]
-    assert len(log.read_text().splitlines()) == 90
+    assert len(ran) == 2 * len(c.SEEDS)
+    starts = {
+        s: [t["start_db"] for t in trials if t["strategy"] == s]
+        for s in ("cobyla", "random_points")
+    }
+    assert starts["cobyla"] == starts["random_points"]
+    assert len(set(starts["cobyla"])) == len(c.SEEDS)
+    assert starts["cobyla"][0] == bowl(GOAL["start"])["loss_db"]
+    assert len(log.read_text().splitlines()) == 30 * len(ran)

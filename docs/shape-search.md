@@ -16,9 +16,9 @@ This takes seconds and writes `design.gds`, `report.html` and `verification.json
 
     uv run --group em python -m agentpic.compare_strategies round.json
 
-`src/agentpic/strategies.py` holds the search strategies and is the one file meant to be rewritten. Strategies compete with the same number of simulations on `goals/practice`; only those that win there meet `goals/held-out`. The core decides (`core/src/strategy-verdict.ts`): a strategy is kept only if it also wins on the unseen tasks, and an unfair comparison gets no verdict.
+`src/agentpic/strategies.py` holds the search strategies and is the one file meant to be rewritten. Strategies compete with the same number of simulations on `goals/practice`, each from the same four starts: the task's own and three moved by up to 2 % of each range. Only those that win there meet `goals/held-out`. The core decides (`core/src/strategy-verdict.ts`): a strategy is kept only if its mean gain is at least 0.02 dB and 2.5 standard errors, on practice and again on the unseen tasks. A difference within the luck of the start is `undecided`, and an unfair comparison gets no verdict.
 
-**So far no strategy has been shown to beat COBYQA, the one in use.** Round 1 ([data](data/strategy-rounds/round-1.json)), 30 simulations per trial, two seeds, loss on a coarse grid that only ranks strategies:
+**So far no strategy has been shown to beat COBYQA, the one in use.** Rounds 1 to 5 used one start per task and a fixed margin. The verdicts in their tables and text are those given then; judged by today's rules all of them are `undecided`, for the reason measured after round 5. Round 1 ([data](data/strategy-rounds/round-1.json)), 30 simulations per trial, two seeds, loss on a coarse grid that only ranks strategies:
 
 | Practice task | Start | COBYQA | Random points | Spread, then COBYQA |
 |---|---|---|---|---|
@@ -53,7 +53,9 @@ Round 5 ([data](data/strategy-rounds/round-5.json), [every step](data/strategy-r
 | Crossing | 0.292 dB | 0.351, 0.274, 0.345 dB | 0.315 dB |
 | Splitter | 0.101 dB | 0.096, 0.314, 0.132 dB | 0.161 dB |
 
-On the splitter it varies by 0.22 dB, ten times the 0.02 dB margin of the verdict, and the run used in the rounds was one of its better ones. The close rejections are therefore not evidence that COBYQA is better: on the crossing, the round 4 rule (0.320 / 0.294) is level with it. On the splitter the rules' runs, 0.19 to 0.24 dB in the better cases, lie inside its spread but above its mean. Until each strategy runs from the same several starts and the means are compared against their spread, a round can only reject clear losers.
+On the splitter it varies by 0.22 dB, ten times the 0.02 dB margin of the verdict, and the run used in the rounds was one of its better ones. The close rejections are therefore not evidence that COBYQA is better: on the crossing, the round 4 rule (0.320 / 0.294) is level with it. On the splitter the rules' runs, 0.19 to 0.24 dB in the better cases, lie inside its spread but above its mean. The judge now asks for several starts and compares the gain with its spread.
+
+**Why the descent stood still.** The journals show that on the splitter its later steps had covered about 3 of the 10 directions; the surface it fits knows nothing about the others, however long or short the steps are. COBYQA keeps all of them covered. `one_sided_explorer` therefore follows every failed step with a look in the direction its nearest scores say least about. Round 6 compares it with the descent and COBYQA.
 
 ## Check against published designs
 

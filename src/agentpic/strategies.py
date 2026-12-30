@@ -95,7 +95,11 @@ def spread_then_cobyqa(score: Score, start: np.ndarray, rng: np.random.Generator
 
 
 def one_sided_descent(
-    score: Score, start: np.ndarray, rng: np.random.Generator, shortest: float = 0.01
+    score: Score,
+    start: np.ndarray,
+    rng: np.random.Generator,
+    shortest: float = 0.01,
+    explore: bool = False,
 ) -> None:
     """Rules read from the journals of rounds 2 and 3, not a textbook method.
 
@@ -105,7 +109,7 @@ def one_sided_descent(
     """
     from scipy.optimize import minimize
 
-    n, radius = len(start), 0.08
+    n, radius, failed = len(start), 0.08, False
     points, values = [np.array(start, dtype=float)], [score(start)]
     for i in range(n):
         step = np.zeros(n)
@@ -125,6 +129,16 @@ def one_sided_descent(
         right = np.concatenate([root[near] - root[best], np.zeros(n)])
         solved = np.linalg.lstsq(system, right, rcond=1e-10)[0]
         slope, curvature = solved[len(z) :], (z.T * solved[: len(z)]) @ z
+
+        if explore and failed:
+            # Look along the direction the nearest scores say least about, on its promising side.
+            lengths = np.linalg.norm(z, axis=1, keepdims=True)
+            unknown = np.linalg.svd(z / np.maximum(lengths, 1))[2][-1]
+            unknown = -unknown if unknown @ slope > 0 else unknown
+            points.append(np.clip(points[best] + max(radius, 0.05) * unknown, 0, 1))
+            values.append(score(points[-1]))
+            failed = False
+            continue
 
         def loss(d, slope=slope, curvature=curvature, floor=root[best]):
             value = max(floor + slope @ d + d @ curvature @ d / 2, 0)
@@ -155,6 +169,7 @@ def one_sided_descent(
             radius = min(0.5, 1.6 * radius)
         elif gained < 0.1 * promised:
             radius = max(shortest, 0.55 * radius)
+            failed = True
 
 
 def one_sided_strides(score: Score, start: np.ndarray, rng: np.random.Generator) -> None:
@@ -164,6 +179,15 @@ def one_sided_strides(score: Score, start: np.ndarray, rng: np.random.Generator)
     this and it stood still. Round 5 showed that longer steps alone do not cure that.
     """
     one_sided_descent(score, start, rng, shortest=0.05)
+
+
+def one_sided_explorer(score: Score, start: np.ndarray, rng: np.random.Generator) -> None:
+    """one_sided_descent, but a failed step is followed by a look in the least known direction.
+
+    The journals of rounds 4 and 5 show why the descent stood still: on one task its steps had
+    covered about 3 of 10 directions, while COBYQA keeps all of them covered.
+    """
+    one_sided_descent(score, start, rng, explore=True)
 
 
 STRATEGIES = {
@@ -177,5 +201,6 @@ STRATEGIES = {
         surrogate,
         one_sided_descent,
         one_sided_strides,
+        one_sided_explorer,
     )
 }
