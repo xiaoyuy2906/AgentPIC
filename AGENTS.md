@@ -19,7 +19,7 @@ Always say that the results are simulated, not measured. If something was not co
 | Electro-optic modulator or voltage switch | `designs/mzm_ltoi_100g.json` (lithium tantalate), `designs/mzm.json` (lithium niobate), `designs/mzm_low_voltage.json` (lithium niobate, below 2 V) |
 | Interferometer or wavelength filter | `designs/mzi.json`; with a target `designs/mzi_target.json` |
 | Tunable interferometer | `designs/mzi_tunable.json` (you set the phase; the run gives the heater power for it, see heaters below) |
-| Separate or combine two wavelengths (WDM) | `designs/wdm_2ch.json`: 1540 nm leaves at `out0`, 1560 nm at `out1`. See two wavelengths below |
+| Separate or combine two wavelengths (WDM) | the program under two wavelengths below; `designs/wdm_2ch.json` is a finished example for 1540 and 1560 nm |
 | Several filter stages | `designs/mzi_cascade.json`, `designs/mzi_cascade_target.json` |
 | Ring resonator or add-drop filter | `designs/ring.json`; resonance at a wavelength `designs/ring_target.json`, which works only while its tuning section is held at the printed phase. Say so. See rings below. |
 | Split light in a chosen ratio | `designs/power_split.json`: `coupling_ratio` is the share that leaves at `out1`, the rest leaves at `out0`. The ratio drifts with wavelength; for an even split over 1500–1600 nm use the 1×2 splitter below |
@@ -51,13 +51,11 @@ The demonstration process `sin_demo_v1` draws each coupler as two guides side by
 
 ## Two wavelengths
 
-For wavelengths a and b in µm, both within 1.5–1.6 µm, change `designs/wdm_2ch.json`:
+For any two wavelengths within 1510–1590 nm and 10–40 nm apart, a small program writes the design; the first wavelength leaves at `out0`, the second at `out1`:
 
-- Extra length of the upper arm in µm: D = a · b / (2 · 2.055 · |b − a|). Write it in three places: `top_arm` `length_um` = 800 + D, its route's `dy_um` = 150 + D / 2, and the `length_difference` constraint = D.
-- Set the two `targets`, and a sweep that contains both wavelengths as sample points.
-- The run finds the heater's phase φ. If it is not near 0, move that phase into the length: add 0.946 · φ / 2π to D, or, if φ is above π, subtract 0.946 · (1 − φ / 2π). Set `max_phase_rad` to 3.1416, so that the search does not pick a whole turn, and run again; the heater then needs almost no power.
-- `power_tolerance` is the share of light that may go wrong at each target: 0.01 for wavelengths 20 nm apart. At 40 nm the couplers drift too far for that; use 0.02 and tell the person.
-- Pass on that a made chip needs the heater to correct small errors, and that the channels are narrow: 5 nm away from its centre, about 15 % of the light takes the wrong output in the stored example.
+    echo '{"input_port": "in0", "channels": [{"wavelength_nm": 1540, "output_port": "out0"}, {"wavelength_nm": 1560, "output_port": "out1"}]}' | uv run --locked python challenges/two_wavelengths/policy.py > my-designs/two.json
+
+Set its `name`, run it as usual and read the power at both wavelengths in the report. Outside that range it has not been examined. Pass on that a made chip needs the heater to correct small errors, and that the channels are narrow: for channels 20 nm apart, about 15 % of the light takes the wrong output 5 nm away from a channel's centre.
 
 ## Heaters
 

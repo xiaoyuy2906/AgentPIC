@@ -77,6 +77,10 @@ AI 阅读以往的搜索记录，然后改写搜索程序。裁判用 TypeScript
 
 前六轮都没能证明有进步，第七轮通过了。每次搜索只做 20 次仿真时，在没见过的分束器上，新版本平均做到 0.15 dB 损耗，标准方法是 0.40 dB；在没见过的交叉波导上两者持平。这些是四次粗网格搜索的平均值，只用来比较搜索方法。超过 20 次时仍用原来的标准方法。[每一轮的记录，包括失败的](docs/shape-search.md#changing-the-search-itself)
 
+## 直接出设计的程序
+
+AI 还会写[把需求直接变成设计的小程序](challenges/README.md)，不用神经网络。程序先考十道随机题，AI 看哪里不合格再改写；正式考试的题目谁也挑不了。第一个程序能分开任意两个波长：第一版 10 题全错，改了一次后，冻结的程序 10 题全对。这些都是理想芯片，下一步加入制造误差。你也可以自己考它：`pnpm -s exam challenges/two_wavelengths my-seed`
+
 ## 接入其他 AI
 
 [AGENTS.md](AGENTS.md) 告诉各种编程智能体怎么使用这个文件夹。其他程序可以通过 MCP（`pnpm --silent agentpic mcp`）或 HTTP（`pnpm --silent agentpic serve`）接入。

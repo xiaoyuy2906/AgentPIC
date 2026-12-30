@@ -79,6 +79,10 @@ An AI agent reads the record of past searches and rewrites the search program. A
 
 After six rounds without a proven gain, the seventh was kept. With 20 simulations per search, the new version reached 0.15 dB of loss on an unseen splitter where the standard method reached 0.40 dB; on an unseen crossing the two were level. These are averages of four searches on a coarse grid that only ranks search methods. Longer searches still use the standard method. [Every round, including the failures](docs/shape-search.md#changing-the-search-itself)
 
+## Programs that design
+
+The agent also writes [short programs that turn a request into a design](challenges/README.md) at once, without a neural network. It sits an exam of ten random tasks, reads what failed and rewrites the program; the final exam uses tasks nobody can choose. The first one separates any two wavelengths: its first version passed 0 of 10, and after one revision the frozen program passed 10 of 10. These are ideal chips; fabrication errors come next. Sit it yourself: `pnpm -s exam challenges/two_wavelengths my-seed`
+
 ## Connect another agent
 
 [AGENTS.md](AGENTS.md) tells any coding agent how to use this folder. Other programs can connect through MCP (`pnpm --silent agentpic mcp`) or HTTP (`pnpm --silent agentpic serve`).

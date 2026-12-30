@@ -1,0 +1,142 @@
+{
+ "challenge": "two_wavelengths",
+ "final": true,
+ "seed": "89509e97d24e22a5d192bbeaaa9d3595953a086b",
+ "commit": "89509e97d24e22a5d192bbeaaa9d3595953a086b",
+ "policy_sha256": "7f3acebf10fc0b9e95518df122e4d0a4fb98cb0e14bc9e64d0cf6573a8600ca7",
+ "passed": 10,
+ "tasks": 10,
+ "met": true,
+ "results": [
+  {
+   "wavelength_nm": [
+    1518,
+    1536
+   ],
+   "passed": true,
+   "powers": [
+    0.9999295051533901,
+    0.9999619373207157
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1587,
+    1558
+   ],
+   "passed": true,
+   "powers": [
+    0.9999372155616719,
+    0.9999346069043779
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1546,
+    1580
+   ],
+   "passed": true,
+   "powers": [
+    0.9999999875881904,
+    0.999993566908723
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1520,
+    1551
+   ],
+   "passed": true,
+   "powers": [
+    0.9996475334782129,
+    0.999681682771116
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1556,
+    1587
+   ],
+   "passed": true,
+   "powers": [
+    0.9999755448889809,
+    0.9999815480345431
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1585,
+    1549
+   ],
+   "passed": true,
+   "powers": [
+    0.9996008388116454,
+    0.999571008684403
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1555,
+    1581
+   ],
+   "passed": true,
+   "powers": [
+    0.9999094022595085,
+    0.9999143015338475
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1536,
+    1524
+   ],
+   "passed": true,
+   "powers": [
+    0.9999739871791622,
+    0.9999964573633404
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1584,
+    1566
+   ],
+   "passed": true,
+   "powers": [
+    0.9999994067719786,
+    0.9999999227801848
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1550,
+    1588
+   ],
+   "passed": true,
+   "powers": [
+    0.9999494582946413,
+    0.9999438880514298
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  }
+ ]
+}
