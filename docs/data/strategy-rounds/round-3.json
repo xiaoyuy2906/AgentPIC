@@ -1,0 +1,89 @@
+{
+ "baseline": "cobyqa",
+ "strategies_sha256": "6c8aa5a1cf661f9c18a1249d5858f005db324691816884f6bb23a668611f8414",
+ "layers": 4,
+ "max_simulations": 30,
+ "practice": [
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 0,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.2916967272758484,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 1,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.2916967272758484,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "surrogate",
+   "seed": 0,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.3449288606643677,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 0,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.10080717504024506,
+   "simulations": 30,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 1,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.10080717504024506,
+   "simulations": 30,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "surrogate",
+   "seed": 0,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.2470027506351471,
+   "simulations": 30,
+   "rejected": 2
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "surrogate",
+   "seed": 1,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.1350595951080322,
+   "best_db": 0.31925487518310547,
+   "simulations": 30,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "surrogate",
+   "seed": 1,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.161417007446289,
+   "best_db": 0.2395210862159729,
+   "simulations": 30,
+   "rejected": 2
+  }
+ ],
+ "held_out": []
+}

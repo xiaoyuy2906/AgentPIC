@@ -38,6 +38,10 @@ Round 2 ([data](data/strategy-rounds/round-2.json), [every step](data/strategy-r
 
 COBYLA falls faster at first and then stalls; COBYQA is slow to start and gains most in its last ten steps. Smooth test functions had predicted that COBYLA would win with ten parameters, so they are not a reliable screen for these tasks.
 
+Round 3 ([data](data/strategy-rounds/round-3.json), [every step](data/strategy-rounds/round-3.journal.jsonl)) tried a surface fitted through every score so far, which draws random numbers and so ran twice. It lost: crossing 0.345 / 0.319 against 0.292, splitter 0.247 / 0.240 against 0.101.
+
+The next strategy, `one_sided_descent`, is not a textbook method. It was written from these journals: a probe in one direction already tells what the other would, loss cannot fall below zero, and the best steps were short.
+
 ## Check against published designs
 
 Two devices published in [autophotonicdesign](https://github.com/flexcompute/autophotonicdesign), drawn from their source code and simulated on an Apple M4. Silicon 3.47 in oxide 1.44, 500 × 220 nm guides. The authors' figures come from Tidy3D.
