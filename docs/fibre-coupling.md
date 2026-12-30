@@ -16,4 +16,4 @@ Lithium tantalate, 120 nm slab in oxide, 1550 nm, spot 2.5 µm, error ±50 nm:
 
 The public Luxtelligence C-band cell has a 0.5 µm tip. That does not make it a poor design: a larger spot wants a narrower tip, and the spot it was made for is not stated in the file.
 
-Not included: reflection at the facet, misalignment, the taper from the tip to the rib, and a layout. An unconverged estimate of the public taper gives about 0.4 dB whatever its length, about half of it where the upper ridge begins.
+Not included: reflection at the facet, misalignment, the taper from the tip to the rib, and a layout. Estimates of the public taper with meow do not converge yet: they change with the number of modes and segments, so none is given here.
