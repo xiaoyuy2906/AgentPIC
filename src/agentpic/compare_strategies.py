@@ -18,6 +18,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from agentpic.evaluate_shape import Simulator, fingerprint
+from agentpic.extras import require
 from agentpic.optimize_line import core
 from agentpic.optimize_shape import checker, search
 from agentpic.strategies import STRATEGIES
@@ -97,6 +98,7 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--only", nargs="+", choices=sorted(set(STRATEGIES) - {BASELINE}))
     args = parser.parse_args()
+    require("fdtdx")
     names = [BASELINE, *(args.only or [n for n in STRATEGIES if n != BASELINE])]
     log = args.round.with_suffix(".journal.jsonl")
     log.write_text("")

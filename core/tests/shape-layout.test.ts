@@ -42,7 +42,8 @@ test('a stored search becomes a layout and a report that says the goal was misse
   try {
     const run = await layoutShape(input, stored, runs);
     assert.equal(run.status, 'completed');
-    assert.match(run.text, /missed/);
+    assert.match(run.text.split('\n')[0], /goal was missed/);
+    assert.match(run.text, /NOTE Light leaking/);
     const html = await readFile(path.join(run.artifact_directory, 'report.html'), 'utf8');
     assert.ok(html.includes('missed') && html.includes('foundry_drc'));
     // A shape that was not simulated cannot be passed off as the winner.

@@ -60,7 +60,10 @@ export function summarizeShape(
       { label: 'Core thickness', value: `${stack.thickness_um} µm` },
       { label: 'Index, core / cladding', value: `${stack.core_index} / ${stack.cladding_index}` },
       { label: 'Smallest feature allowed', value: `${goal.minimum_feature_um} µm` },
-      ...Object.entries(result.parameters).map(([label, v]) => ({ label, value: `${v} µm` })),
+      ...Object.entries(result.parameters).map(([label, v]) => ({
+        label: `Shape parameter ${label}`,
+        value: `${v} µm`,
+      })),
     ],
     results: [
       { label: 'Mean loss over all wavelengths', value: loss(result.winner.loss_db) },
@@ -74,8 +77,16 @@ export function summarizeShape(
     checks: {
       pass: Object.values(checks).filter(Boolean).length,
       fail: Object.keys(checks).filter((k) => !checks[k]),
-      not_run: ['foundry_drc', 'fabrication_tolerance', 'measurement'],
+      not_run: [
+        'foundry_drc: The layer numbers belong to no foundry.',
+        'fabrication_tolerance: Only the exact shape was simulated.',
+        'measurement: Nothing has been made or measured.',
+      ],
     },
+    headline: checked.meets_goal ? 'goal met' : 'layout written, but the loss goal was missed',
+    cautions: goal.outputs.some((p) => !p.target)
+      ? ['Light leaking into the other ports was not recorded.']
+      : [],
     note: 'Simulated in 3D. The accuracy of these losses is about 0.02 dB.',
   };
 }

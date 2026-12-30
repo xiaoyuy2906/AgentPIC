@@ -6,9 +6,9 @@ People describe a photonic device in plain words, in any language. You write the
 
 1. Pick the nearest starting file from the table below and read it.
 2. Write your version to `my-designs/<name>.json`, with a new `name`. Do not edit `designs/`; those files are generated.
-3. Run `pnpm --silent agentpic design my-designs/<name>.json`. It checks, simulates, draws and verifies, usually within a minute, and prints a summary.
+3. Run `pnpm --silent agentpic design my-designs/<name>.json`. It checks, simulates, draws and verifies, usually in one or two minutes with nothing shown until the end, and prints a summary.
 4. If it is refused or a check fails, read the reason, change the design and run again. Never weaken a check or edit `core/`, `src/` or `pdks/` to make a design pass.
-5. Reply in the person's language and plain words: what you designed, the key numbers, and the path of `report.html`. Report only numbers that a run printed.
+5. Reply in the person's language and plain words: what you designed, the key numbers, and the path of `report.html`. Report only numbers from the run's summary, `report.html` or `verification.json`, and pass on every line marked NOTE.
 
 Always say that the results are simulated, not measured. If something was not computed, say so.
 
@@ -20,26 +20,42 @@ Always say that the results are simulated, not measured. If something was not co
 | Interferometer or wavelength filter | `designs/mzi.json`; with a target `designs/mzi_target.json` |
 | Tunable interferometer | `designs/mzi_tunable.json` (phase is set directly; heater power is not modelled) |
 | Several filter stages | `designs/mzi_cascade.json`, `designs/mzi_cascade_target.json` |
-| Ring resonator or add-drop filter | `designs/ring.json`; resonance at a wavelength `designs/ring_target.json` |
+| Ring resonator or add-drop filter | `designs/ring.json`; resonance at a wavelength `designs/ring_target.json`, which works only while its tuning section is held at the printed phase. Say so. |
 | Coupler with a chosen split | `designs/coupler.json` (ideal model, no layout) |
 | Waveguide route | `designs/waveguide_chain.json` |
 | Something new made of these parts | combine couplers, waveguides, phase shifters and electro-optic lines in one `circuit` |
 | Waveguide crossing or 1×2 splitter shape | copy `goals/soi_crossing.json` or `goals/soi_1x2.json`; see below |
 
-Crossing and splitter shapes are searched with 3D simulation: `uv sync --group em` once, then `uv run --group em python -m agentpic.optimize_shape my-designs/<goal>.json --write my-designs/<goal>.search.json`. Warn the person first: a search runs dozens of 3D simulations and can take hours. Then write the layout and the report: `pnpm --silent agentpic shape-layout my-designs/<goal>.json my-designs/<goal>.search.json`. To show a finished one at once, use `goals/soi_crossing.json docs/data/soi_crossing.search.json`. Say whether the goal was met or missed, and that the layer numbers belong to no foundry.
+**Crossing or splitter, by default:** give the finished crossing at once, in seconds, and say that it is a stock example in generic silicon, not made for this request:
+
+    pnpm --silent agentpic shape-layout goals/soi_crossing.json docs/data/soi_crossing.search.json
+
+Say whether the goal was met or missed, and that the layer numbers belong to no foundry. Then offer a search for a shape of their own.
+
+**A new shape** is searched with 3D simulation: `uv sync --group em` once, then `uv run --group em python -m agentpic.optimize_shape my-designs/<goal>.json --write my-designs/<goal>.search.json`. Warn the person first: a search runs dozens of 3D simulations and can take hours. Then write the layout and the report: `pnpm --silent agentpic shape-layout my-designs/<goal>.json my-designs/<goal>.search.json`.
 
 For light from a fibre, only the width of the tip at the chip's edge can be found so far: copy `goals/ltoi_fibre_tip.json`, set the spot size (`mode_field_diameter_um`), then `uv run --group em python -m agentpic.fibre_tip my-designs/<goal>.json`. It takes about a minute. Say that the taper behind the tip and the reflection at the edge are not included.
 
 ## Modulators
 
-- `length_um` of the `electro_optic_line`: a longer line needs less voltage and has less bandwidth. The switching voltage Vπ scales as 1 / length and is printed as `voltage to switch`.
+- `length_um` of the `electro_optic_line`: a longer line needs less voltage and has less bandwidth. The switching voltage is Vπ = VπL / length, printed as `voltage to switch`:
+
+  | Material | `electrodes` | VπL |
+  |---|---|---|
+  | Lithium tantalate | `cpw_22_6` | 3.27 V·cm |
+  | Lithium tantalate | `cpw_15_5p85` | 3.17 V·cm |
+  | Lithium niobate | `cpw_10_4` | 2.80 V·cm |
+  | Lithium niobate | `cpw_15_4` | 2.79 V·cm |
+  | Lithium niobate | `cpw_10_3` | 2.45 V·cm |
+
+  Example: below 3 V with `cpw_15_5p85`. For lithium tantalate aim about 12 % lower, because its published material constants differ by that much: 3 / 1.12 = 2.7 V, so length = VπL / 2.7 V, then × 10 000 for µm.
 - `voltage_v` is the applied voltage: at 0 the light leaves at one output, at Vπ at the other, and at Vπ / 2 it is split evenly. If you change the length, scale `voltage_v` with it.
 - `electrodes` names an entry in the design's PDK file, `pdks/<pdk>.json`. Use the ones there.
 - A run does not compute bandwidth. For a modulator with a layout: `uv sync --group em` once, then `uv run --group em python -m agentpic.frequency_response runs/<run_id>`.
 
 ## What cannot be designed yet
 
-Lasers, detectors and complete fibre couplers, among others. Check `pnpm --silent agentpic capabilities --missing`, say so plainly and offer the nearest thing that works.
+Lasers, detectors and complete fibre couplers, among others. `pnpm --silent agentpic capabilities --missing` lists what is missing; anything in neither that list nor the table above is also not supported. Say so plainly and offer the nearest thing that works.
 
 ## Changing the code
 

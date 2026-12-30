@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
-import { reportHTML, type RunSummary } from '../src/report.js';
+import { projectRoot } from '../src/paths.js';
+import { reportHTML, summaryText, type RunSummary } from '../src/report.js';
+import { Runtime } from '../src/runtime.js';
 
 const summary: RunSummary = {
   title: 'a<script>',
@@ -32,4 +37,31 @@ test('labels of lines that end together stay apart and above the axis', () => {
   const html = reportHTML({ ...summary, outputs }, [1, 2, 3]);
   const y = [...html.matchAll(/class="name" x="\d+" y="([\d.]+)"/g)].map((m) => Number(m[1]));
   assert.deepEqual(y, [236, 250, 264]);
+});
+test('cautions and the reasons of checks that did not run reach the reader', () => {
+  const cautioned = {
+    ...summary,
+    cautions: ['holds only while tuned'],
+    headline: 'goal missed',
+    checks: { ...summary.checks, not_run: ['signoff: no rules'] },
+  };
+  const run = { status: 'completed' as const, artifact_directory: 'd', artifacts: [], error: null };
+  const text = summaryText(cautioned, run);
+  assert.match(text, /^a<script>: goal missed\n {2}NOTE holds only while tuned/);
+  assert.match(text, /not run {2}signoff: no rules/);
+  const html = reportHTML(cautioned, [1, 2, 3], chip);
+  assert.ok(html.includes('holds only while tuned') && html.includes('signoff: no rules'));
+});
+test('a tuned ring says that it must stay tuned and where its peak is', async () => {
+  const runs = await mkdtemp(path.join(tmpdir(), 'agentpic-'));
+  try {
+    const runtime = new Runtime(runs);
+    const design = await readFile(path.join(projectRoot, 'designs/ring_target.json'), 'utf8');
+    const text = await runtime.summary(await runtime.run(JSON.parse(design)));
+    assert.match(text!, /NOTE These results hold only while the tuning section/);
+    assert.match(text!, /NOTE Computed with ideal, loss-free parts/);
+    assert.match(text!, /nearest peak +1550 nm/);
+  } finally {
+    await rm(runs, { recursive: true });
+  }
 });

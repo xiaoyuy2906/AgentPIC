@@ -22,6 +22,10 @@ What works, what works in part and what is missing. `core/src/capabilities.ts` i
 | physics | `device_level_em_characterization` | 🟡 partial | Only the lithium tantalate 2x2 coupler: FDTDX powers at three wavelengths on two grids, without phase or reflection. Other couplers use ideal prescribed ratios. |
 | physics | `planar_mode_experiment_loop` | ✅ implemented | Symmetric planar TE slab only. |
 | physics | `electrothermal_actuation` | ❌ missing | Optical phase is commanded directly; no voltage, power or temperature-to-phase model. |
+| devices | `lasers` | ❌ missing | No gain or laser model. |
+| devices | `detectors` | ❌ missing | No absorption or photocurrent model. |
+| devices | `wavelength_multiplexers` | ❌ missing | No dedicated design; cascaded interferometers and rings filter a few wavelengths. |
+| devices | `polarization_devices` | ❌ missing | TE light only; no rotators, splitters or TM circuits. |
 | layout | `placement` | 🟡 partial | Placement is declared (absolute or port-anchored); no automatic placer. |
 | layout | `routing` | ✅ implemented | Manhattan routes with circular bends; no waveguide crossings, and no tapers outside the electro-optic line cell. |
 | layout | `layout_versus_schematic` | ✅ implemented | Pin-based extraction with geometric evidence, not polygon device recognition. |

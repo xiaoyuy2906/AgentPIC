@@ -20,6 +20,10 @@ export interface RunSummary {
   results: Fact[];
   checks: { pass: number; fail: string[]; not_run: string[] };
   note?: string;
+  /** What a reader would otherwise get wrong. */
+  cautions?: string[];
+  /** Replaces the run's status in the first line when that alone would mislead. */
+  headline?: string;
 }
 const COLORS = [
   '#257de0',
@@ -67,10 +71,17 @@ export function summarize(
     { label: 'Wavelength', value: `${number(target, 6)} nm` },
   ];
   const results: Fact[] = [];
+  const cautions: string[] = [];
   for (const instance of ir.netlist.instances) {
     const { name, length_um: length, phase_control: phase, voltage_control: voltage } = instance;
     if (length) design.push({ label: `${name}: length`, value: `${number(length, 6)} µm` });
-    if (phase) design.push({ label: `${name}: phase`, value: `${number(phase.phase_rad)} rad` });
+    if (phase) {
+      design.push({ label: `${name}: phase held at`, value: `${number(phase.phase_rad)} rad` });
+      if (phase.phase_rad)
+        cautions.push(
+          `These results hold only while the tuning section ${name} is kept at ${number(phase.phase_rad)} rad. The heater power or voltage for that is not known.`,
+        );
+    }
     if (voltage) {
       design.push({ label: `${name}: electrodes`, value: voltage.electrodes });
       design.push({ label: `${name}: voltage applied`, value: `${number(voltage.voltage_v)} V` });
@@ -82,18 +93,48 @@ export function summarize(
           label: `${name}: voltage to switch (Vπ)`,
           value: `${number(switching, 3)} V`,
         });
+        if (Math.abs(voltage.voltage_v) < 0.99 * switching && voltage.voltage_v)
+          cautions.push(
+            `Shown at ${number(voltage.voltage_v)} V, between the two switch positions: 0 V sends the light to one output and ${number(switching, 3)} V to the other.`,
+          );
         results.push({ label: `${name}: impedance`, value: `${number(model.impedance_ohm, 3)} Ω` });
       }
     }
   }
+  const checks = verification?.checks ?? [];
+  for (const { id, evidence } of checks.filter((c) => c.id.startsWith('resonances_'))) {
+    const list = (key: string) => (Array.isArray(evidence[key]) ? (evidence[key] as number[]) : []);
+    const [found, widths, spacing] = [
+      list('resonances_nm'),
+      list('half_maximum_widths_nm'),
+      list('spacing_nm'),
+    ];
+    if (!found.length) continue;
+    const near = found.reduce(
+      (b, w, i) => (Math.abs(w - target) < Math.abs(found[b] - target) ? i : b),
+      0,
+    );
+    const where = id.slice('resonances_'.length).replace('_to_', ' to ');
+    const row = (label: string, v?: number, digits = 3) =>
+      v !== undefined &&
+      results.push({ label: `${where}: ${label}`, value: `${number(v, digits)} nm` });
+    row('nearest peak', found[near], 7);
+    row('peak width', widths[near]);
+    row('peak spacing', spacing[Math.min(near, spacing.length - 1)]);
+  }
+  const ideal = checks.find((c) => c.id === 'electromagnetic_characterization')?.evidence
+    .uncharacterized;
+  if (Array.isArray(ideal) && ideal.length)
+    cautions.push(
+      `Computed with ideal, loss-free parts (${ideal.join(', ')}); a real chip loses more light.`,
+    );
   const total = outputs.reduce((sum, o) => sum + o.share, 0);
   if (total > 0)
     results.push({
       label: 'Light lost in the circuit',
       value: `${Math.abs(-10 * Math.log10(total)).toFixed(2)} dB`,
     });
-  const ids = (status: string) =>
-    (verification?.checks ?? []).filter((c) => c.status === status).map((c) => c.id);
+  const ids = (status: string) => checks.filter((c) => c.status === status).map((c) => c.id);
   return {
     title: ir.specification.name,
     input: ports[0],
@@ -101,7 +142,12 @@ export function summarize(
     outputs,
     design,
     results,
-    checks: { pass: ids('pass').length, fail: ids('fail'), not_run: ids('not_run') },
+    checks: {
+      pass: ids('pass').length,
+      fail: ids('fail'),
+      not_run: checks.filter((c) => c.status === 'not_run').map((c) => `${c.id}: ${c.detail}`),
+    },
+    cautions,
   };
 }
 
@@ -114,7 +160,8 @@ export function summaryText(
 ): string {
   const facts = (rows: Fact[]) => rows.map((r) => `  ${r.label.padEnd(34)}${r.value}`);
   return [
-    `${s.title}: ${run.status}`,
+    `${s.title}: ${s.headline ?? run.status}`,
+    ...(s.cautions ?? []).map((c) => `  NOTE ${c}`),
     '',
     'Design',
     ...facts(s.design),
@@ -127,6 +174,7 @@ export function summaryText(
     '',
     `Checks: ${s.checks.pass} pass, ${s.checks.fail.length} fail, ${s.checks.not_run.length} not run`,
     ...s.checks.fail.map((id) => `  FAIL ${id}`),
+    ...s.checks.not_run.map((c) => `  not run  ${c}`),
     ...(run.error ? [`Error: ${run.error}`] : []),
     '',
     `Open ${run.artifact_directory}/report.html`,
@@ -143,10 +191,10 @@ function drawing(svg: string): string {
   const inner = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
   const view = (w: number, label: string) =>
     `<figure><svg viewBox="${x} ${y} ${w} ${height}" role="img" aria-label="${label}"><use href="#chip"/></svg><figcaption>${label}</figcaption></figure>`;
-  const size = `${number(width, 4)} × ${number(height, 4)} µm`;
+  const size = `drawing area ${number(width, 4)} × ${number(height, 4)} µm`;
   // A long chip is a hairline when shown whole, so its first part is shown enlarged as well.
   const zoom = width > 5 * height ? view(2.6 * height, 'Left end, enlarged') : '';
-  return `<svg width="0" height="0" aria-hidden="true"><defs><g id="chip">${inner}</g></defs></svg>${view(width, `Whole chip, ${size}`)}${zoom}`;
+  return `<svg width="0" height="0" aria-hidden="true"><defs><g id="chip">${inner}</g></defs></svg>${view(width, `Whole layout, ${size}`)}${zoom}`;
 }
 
 function plot(s: RunSummary, grid: number[]): string {
@@ -215,6 +263,7 @@ ${colors(COLORS)}
 body{margin:0 auto;max-width:960px;padding:24px 16px;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 section{background:var(--card);border-radius:8px;padding:16px 20px;margin:16px 0}h1{margin:0}h2{font-size:17px;margin:0 0 12px}
 figure{margin:0 0 16px}figure svg{display:block;width:100%;height:auto}figcaption,.note{color:var(--soft);font-size:13px}
+.caution{border-left:3px solid var(--axis);padding-left:12px;margin:8px 0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 32px}table{border-collapse:collapse;width:100%}
 th,td{padding:5px 0;border-bottom:1px solid var(--grid);text-align:left;font-weight:400}td{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .plot{position:relative}.plot svg{display:block;width:100%;height:auto}.plot text{fill:var(--soft);font-size:12px}.plot .name{fill:var(--ink)}
@@ -224,6 +273,7 @@ i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:mid
 </style></head><body>
 <h1>${escape(s.title)}</h1>
 <p class="note">${failed ? 'Not usable: something below failed.' : 'All checks that ran passed.'} Simulated, not measured.</p>
+${(s.cautions ?? []).map((c) => `<p class="caution">${escape(c)}</p>`).join('')}
 <section><h2>Design</h2>${layoutSVG ? drawing(layoutSVG) : '<p class="note">This design has no layout.</p>'}${table(s.design)}</section>
 <section><h2>Simulation: light entering ${escape(s.input)}</h2>${plot(s, grid)}
 <div class="two"><div><h2>At ${s.wavelength_nm} nm</h2>${table(s.outputs.map((o) => ({ label: `leaves at ${o.port}`, value: percent(o.share) })))}</div>${s.results.length ? `<div><h2>Performance</h2>${table(s.results)}</div>` : ''}</div>
@@ -231,8 +281,8 @@ i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:mid
 <section><h2>Checks</h2>${table([
     { label: 'Pass', value: String(s.checks.pass) },
     { label: 'Fail', value: s.checks.fail.join(', ') || '0' },
-    { label: 'Not run', value: s.checks.not_run.join(', ') || '0' },
-  ])}${error ? `<p>${escape(error)}</p>` : ''}</section>
+    { label: 'Not run', value: String(s.checks.not_run.length) },
+  ])}${s.checks.not_run.map((c) => `<p class="note">Not run: ${escape(c)}</p>`).join('')}${error ? `<p>${escape(error)}</p>` : ''}</section>
 </body></html>
 `;
 }

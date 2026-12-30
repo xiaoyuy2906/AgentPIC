@@ -11,6 +11,7 @@ import { flattenCircuit } from './hierarchy.js';
 import { capabilityReport, missingCapabilities } from './capabilities.js';
 import { Runtime } from './runtime.js';
 import { createAPI } from './api.js';
+import { explain } from './explain.js';
 import { serveMCP } from './mcp.js';
 import { simulateCircuit } from './verification.js';
 import { z } from 'zod';
@@ -104,6 +105,9 @@ try {
     process.exitCode = command === '--help' ? 0 : 2;
   }
 } catch (error) {
-  console.error(JSON.stringify({ status: 'error', error: String(error) }));
+  // Programs get JSON; a person running a design gets sentences.
+  if (command === 'design' && !args.includes('--json'))
+    console.error(await explain(error, args[1]));
+  else console.error(JSON.stringify({ status: 'error', error: String(error) }));
   process.exitCode = 2;
 }

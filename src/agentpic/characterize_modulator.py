@@ -33,6 +33,7 @@ from agentpic.electro_optic import (
     modulation_response,
     solve_modulator,
 )
+from agentpic.extras import require
 from agentpic.ir import PhysicsConfiguration
 from agentpic.materials import principal_indices
 
@@ -450,6 +451,7 @@ def main() -> None:
     parser.add_argument("name", help="electrodes, or a rib cross-section for its mode")
     parser.add_argument("--write", action="store_true", help="update the PDK model")
     args = parser.parse_args()
+    require("meow")
     pdk_file = ROOT / "pdks" / f"{args.pdk}.json"
     pdk = json.loads(pdk_file.read_text())
     if args.name in pdk["cross_sections"]:

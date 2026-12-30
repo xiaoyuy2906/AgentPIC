@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 
 from agentpic.electro_optic import C_M_PER_S, conductor_loss_np_per_m, solve_modulator
+from agentpic.extras import require
 from agentpic.ir import EngineeringIR
 from agentpic.push_pull import PushPullLine
 
@@ -255,6 +256,7 @@ def main() -> None:
     parser.add_argument("run", type=Path)
     parser.add_argument("--write", type=Path, help="JSON file for the full result")
     args = parser.parse_args()
+    require("meow")
     ir = EngineeringIR.model_validate_json((args.run / "engineering_ir.json").read_text())
     result = report(ir)
     if args.write:

@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+from agentpic.extras import require
 from agentpic.materials import sellmeier_index
 from agentpic.optimize_line import core
 
@@ -89,6 +90,7 @@ def main() -> None:
     parser.add_argument("--write", type=Path, help="JSON file for the scan and the verdict")
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
+    require("meow")
     found = scan(core("fibre-tip-goal", args.goal), args.workers)
     verdict = core("fibre-tip-result", args.goal, json.dumps(found))
     if args.write:

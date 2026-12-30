@@ -22,6 +22,7 @@ import numpy as np
 
 from agentpic.characterize_modulator import evaluate
 from agentpic.electro_optic import conductor_loss_np_per_m
+from agentpic.extras import require
 from agentpic.frequency_response import (
     LINE_KEYS,
     SLICES,
@@ -264,6 +265,7 @@ def main() -> None:
     parser.add_argument("goal", type=Path)
     parser.add_argument("--write", type=Path, help="JSON file for the result and its journal")
     args = parser.parse_args()
+    require("meow")
     result = optimize(args.goal)
     if args.write:
         args.write.write_text(json.dumps(result, indent=1) + "\n")

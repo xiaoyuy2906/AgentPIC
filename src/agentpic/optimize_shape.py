@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from agentpic.evaluate_shape import FINAL_LAYERS, SEARCH_LAYERS, Simulator, drawn, fingerprint
+from agentpic.extras import require
 from agentpic.optimize_line import core
 from agentpic.strategies import cobyqa
 
@@ -125,6 +126,7 @@ def main() -> None:
     parser.add_argument("--write", type=Path, help="JSON file for the result and its journal")
     parser.add_argument("--rescore", type=Path, help="stored result to score again, in place")
     args = parser.parse_args()
+    require("fdtdx")
     result = rescore(args.goal, args.rescore) if args.rescore else optimize(args.goal)
     args.write = args.write or args.rescore
     # The core checks the whole search again and alone decides whether it met the goal.
