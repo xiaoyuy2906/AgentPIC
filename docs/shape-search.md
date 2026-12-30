@@ -18,7 +18,7 @@ This takes seconds and writes `design.gds`, `report.html` and `verification.json
 
 `src/agentpic/strategies.py` holds the search strategies and is the one file meant to be rewritten. Strategies compete with the same number of simulations on `goals/practice`, each from the same four starts: the task's own and three moved by up to 2 % of each range. Only those that win there meet `goals/held-out`. The core decides (`core/src/strategy-verdict.ts`): a strategy is kept only if its mean gain is at least 0.02 dB and 2.5 standard errors, on practice and again on the unseen tasks. A difference within the luck of the start is `undecided`, and an unfair comparison gets no verdict.
 
-**So far no strategy has been shown to beat COBYQA, the one in use.** Rounds 1 to 5 used one start per task and a fixed margin. The verdicts in their tables and text are those given then; judged by today's rules all of them are `undecided`, for the reason measured after round 5. Round 1 ([data](data/strategy-rounds/round-1.json)), 30 simulations per trial, two seeds, loss on a coarse grid that only ranks strategies:
+**One rewritten strategy has been kept: `one_sided_explorer`, for searches of at most 20 simulations** (round 7 below). Longer searches still use COBYQA, which nothing has beaten there. Rounds 1 to 5 used one start per task and a fixed margin. The verdicts in their tables and text are those given then; judged by today's rules all of those are `undecided`, for the reason measured after round 5. Round 1 ([data](data/strategy-rounds/round-1.json)), 30 simulations per trial, two seeds, loss on a coarse grid that only ranks strategies:
 
 | Practice task | Start | COBYQA | Random points | Spread, then COBYQA |
 |---|---|---|---|---|
@@ -71,6 +71,17 @@ On the splitter the explorer beat the descent from all four starts, which suppor
 It gets there sooner, though. Cut off after 20 shapes, the same searches stand at 0.386 dB (COBYQA) against 0.332 dB (explorer) on the crossing and 0.736 against 0.265 dB on the splitter, and the explorer leads from all eight starts. By 25 the lead has mostly gone. **This was noticed after the fact, so it is an idea and not a result.** Round 7 tests it with everything fixed beforehand: 20 simulations, `one_sided_explorer` against COBYQA, four starts nobody has used (seeds 4 to 7), the same judge, and the unseen tasks if it wins. A win would mean a better search when simulations are scarce, nothing more.
 
     uv run --group em python -m agentpic.compare_strategies round-7.json --only one_sided_explorer --simulations 20 --seeds 4 5 6 7
+
+Round 7 ([data](data/strategy-rounds/round-7.json), [every practice step](data/strategy-rounds/round-7.journal.jsonl)) kept it. Means over the four new starts, 20 simulations:
+
+| Task | COBYQA | `one_sided_explorer` | Explorer better / worse / equal |
+|---|---|---|---|
+| Practice: crossing, 6 parameters | 0.374 dB | 0.334 dB | 4 / 0 / 0 |
+| Practice: splitter, 10 parameters | 0.857 dB | 0.639 dB | 3 / 0 / 1 |
+| Unseen: silicon nitride crossing | 0.090 dB | 0.093 dB | 2 / 2 / 0 |
+| Unseen: O-band splitter | 0.398 dB | 0.146 dB | 4 / 0 / 0 |
+
+The mean gain is 0.129 ± 0.046 dB on practice and 0.124 ± 0.033 dB on the unseen tasks. Most of it comes from the splitters; on the unseen crossing the two are level. Two shapes of device on a coarse grid are little to generalize from. The steps on the unseen tasks are left out of the data, so that the next strategy cannot be written from them.
 
 ## Check against published designs
 

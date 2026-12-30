@@ -71,6 +71,12 @@ Voltage-driven light switches on lithium niobate and lithium tantalate:
 
 **These are simulations. Nothing has been fabricated or measured**, and the bandwidths are optimistic. The limits are in [docs/eom-designs.md](docs/eom-designs.md). `designs/` also holds interferometers, rings and couplers.
 
+## It improves its own search
+
+An AI agent reads the record of past searches and rewrites the search program. A judge written in TypeScript keeps the new version only if it wins by more than luck, and wins again on tasks it has never seen.
+
+After six rounds without a proven gain, the seventh was kept. With 20 simulations per search, the new version reached 0.15 dB of loss on an unseen splitter where the standard method reached 0.40 dB; on an unseen crossing the two were level. These are averages of four searches on a coarse grid that only ranks search methods. Longer searches still use the standard method. [Every round, including the failures](docs/shape-search.md#changing-the-search-itself)
+
 ## Connect another agent
 
 [AGENTS.md](AGENTS.md) tells any coding agent how to use this folder. Other programs can connect through MCP (`pnpm --silent agentpic mcp`) or HTTP (`pnpm --silent agentpic serve`).

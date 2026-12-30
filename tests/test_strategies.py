@@ -70,7 +70,17 @@ def test_recorded_rounds_are_judged_again_by_the_core():
         f.stem: {v["strategy"]: v["decision"] for v in core("strategy-verdict", f)} for f in files
     }
     # Rounds 1 to 5 had one start each; in round 6 the difference was within the luck of the start.
+    assert decisions.pop("round-7") == {"one_sided_explorer": "keep"}
     assert {d for r in decisions.values() for d in r.values()} == {"undecided"}
+
+
+def test_a_strategy_is_used_only_where_a_round_proved_it():
+    from agentpic.strategies import FEW_SIMULATIONS, suited
+
+    round_7 = json.loads((ROOT / "docs/data/strategy-rounds/round-7.json").read_text())
+    assert round_7["max_simulations"] == FEW_SIMULATIONS
+    assert suited(FEW_SIMULATIONS).__name__ == "one_sided_explorer"
+    assert suited(FEW_SIMULATIONS + 1).__name__ == round_7["baseline"]
 
 
 def test_every_strategy_runs_from_the_same_moved_starts(tmp_path, monkeypatch):

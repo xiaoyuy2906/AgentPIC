@@ -190,6 +190,17 @@ def one_sided_explorer(score: Score, start: np.ndarray, rng: np.random.Generator
     one_sided_descent(score, start, rng, explore=True)
 
 
+FEW_SIMULATIONS = 20
+
+
+def suited(simulations: int) -> Callable[[Score, np.ndarray, np.random.Generator], None]:
+    """The strategy in use: only where a round proved another one better is it not COBYQA.
+
+    Round 7 did so for 20 simulations, on practice and on unseen tasks. At 30 they were level.
+    """
+    return one_sided_explorer if simulations <= FEW_SIMULATIONS else cobyqa
+
+
 STRATEGIES = {
     f.__name__: f
     for f in (

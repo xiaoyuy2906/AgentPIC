@@ -4,8 +4,8 @@
 
 The device is data: strips whose widths and positions name parameters. The TypeScript core
 resolves and checks every candidate, KLayout fills gaps too narrow to make and checks the drawn
-shape; what either rejects is recorded and never simulated. SciPy's
-COBYQA proposes the next one. The start and the winner are solved again on a finer grid, and
+shape; what either rejects is recorded and never simulated. The strategy that suits the number of
+simulations (`strategies.suited`) proposes the next one. The start and the winner are solved again on a finer grid, and
 only that comparison says whether the search improved anything. Scoring is in `evaluate_shape`;
 --rescore scores a stored winner and its start again after the scorer has changed.
 """
@@ -21,18 +21,19 @@ import numpy as np
 from agentpic.evaluate_shape import FINAL_LAYERS, SEARCH_LAYERS, Simulator, drawn, fingerprint
 from agentpic.extras import require
 from agentpic.optimize_line import core
-from agentpic.strategies import cobyqa
+from agentpic.strategies import suited
 
 REJECTED_FACTOR = 1.5
 
 
 def search(
-    goal: dict, check, simulate, report=lambda row: None, strategy=cobyqa, seed: int = 0
+    goal: dict, check, simulate, report=lambda row: None, strategy=None, seed: int = 0
 ) -> tuple[dict, list[dict]]:
     """Run a strategy from the goal's start until it stops or the simulations are spent.
 
     `check` judges one candidate and `simulate` scores it. The start is always scored first.
     """
+    strategy = strategy or suited(goal["max_evaluations"])
     names = list(goal["parameters"])
     journal: list[dict] = []
     seen: dict[tuple, float] = {}

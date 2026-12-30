@@ -1,0 +1,330 @@
+{
+ "baseline": "cobyqa",
+ "strategies_sha256": "65bcec6bc9488eec20faee348178f9ce5dac37ed2897fa917acf6975593e9a82",
+ "layers": 4,
+ "max_simulations": 20,
+ "practice": [
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 4,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 0.967633843421936,
+   "best_db": 0.3795143663883209,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_explorer",
+   "seed": 4,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 0.967633843421936,
+   "best_db": 0.36536481976509094,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 4,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 1.5531588792800903,
+   "best_db": 0.8026939630508423,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_explorer",
+   "seed": 4,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 1.5531588792800903,
+   "best_db": 0.8026939630508423,
+   "simulations": 20,
+   "rejected": 5
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 5,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 0.9028828144073486,
+   "best_db": 0.34614789485931396,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_explorer",
+   "seed": 5,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 0.9028828144073486,
+   "best_db": 0.3120291233062744,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 5,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.14870023727417,
+   "best_db": 0.8236396908760071,
+   "simulations": 20,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_explorer",
+   "seed": 5,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.14870023727417,
+   "best_db": 0.46145474910736084,
+   "simulations": 20,
+   "rejected": 3
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 6,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.2422648668289185,
+   "best_db": 0.3932564854621887,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_explorer",
+   "seed": 6,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.2422648668289185,
+   "best_db": 0.29570671916007996,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 6,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.1071619987487793,
+   "best_db": 1.2803900241851807,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_explorer",
+   "seed": 6,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 2.1071619987487793,
+   "best_db": 0.9174721837043762,
+   "simulations": 20,
+   "rejected": 3
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "cobyqa",
+   "seed": 7,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.0977884531021118,
+   "best_db": 0.3789271116256714,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "crossing_flat_start",
+   "strategy": "one_sided_explorer",
+   "seed": 7,
+   "evaluator": "8bdca59a77a2a60e",
+   "start_db": 1.0977884531021118,
+   "best_db": 0.3614121079444885,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "cobyqa",
+   "seed": 7,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 1.4245426654815674,
+   "best_db": 0.5187163352966309,
+   "simulations": 20,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_poor_start",
+   "strategy": "one_sided_explorer",
+   "seed": 7,
+   "evaluator": "3228e476e6336b8d",
+   "start_db": 1.4245426654815674,
+   "best_db": 0.3763004541397095,
+   "simulations": 20,
+   "rejected": 3
+  }
+ ],
+ "held_out": [
+  {
+   "task": "nitride_crossing",
+   "strategy": "cobyqa",
+   "seed": 4,
+   "evaluator": "bb0dfd8816037685",
+   "start_db": 0.4504561722278595,
+   "best_db": 0.08744147419929504,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "nitride_crossing",
+   "strategy": "one_sided_explorer",
+   "seed": 4,
+   "evaluator": "bb0dfd8816037685",
+   "start_db": 0.4504561722278595,
+   "best_db": 0.09464272111654282,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_o_band",
+   "strategy": "cobyqa",
+   "seed": 4,
+   "evaluator": "fc0826738dd9fe3b",
+   "start_db": 1.2276726961135864,
+   "best_db": 0.6667531132698059,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_o_band",
+   "strategy": "one_sided_explorer",
+   "seed": 4,
+   "evaluator": "fc0826738dd9fe3b",
+   "start_db": 1.2276726961135864,
+   "best_db": 0.23066967725753784,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "nitride_crossing",
+   "strategy": "cobyqa",
+   "seed": 5,
+   "evaluator": "bb0dfd8816037685",
+   "start_db": 0.5196367502212524,
+   "best_db": 0.08712717890739441,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "nitride_crossing",
+   "strategy": "one_sided_explorer",
+   "seed": 5,
+   "evaluator": "bb0dfd8816037685",
+   "start_db": 0.5196367502212524,
+   "best_db": 0.08430877327919006,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_o_band",
+   "strategy": "cobyqa",
+   "seed": 5,
+   "evaluator": "fc0826738dd9fe3b",
+   "start_db": 0.9812089204788208,
+   "best_db": 0.23910723626613617,
+   "simulations": 20,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_o_band",
+   "strategy": "one_sided_explorer",
+   "seed": 5,
+   "evaluator": "fc0826738dd9fe3b",
+   "start_db": 0.9812089204788208,
+   "best_db": 0.09502901136875153,
+   "simulations": 20,
+   "rejected": 2
+  },
+  {
+   "task": "nitride_crossing",
+   "strategy": "cobyqa",
+   "seed": 6,
+   "evaluator": "bb0dfd8816037685",
+   "start_db": 0.5605559349060059,
+   "best_db": 0.0934780091047287,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "nitride_crossing",
+   "strategy": "one_sided_explorer",
+   "seed": 6,
+   "evaluator": "bb0dfd8816037685",
+   "start_db": 0.5605559349060059,
+   "best_db": 0.1105978786945343,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_o_band",
+   "strategy": "cobyqa",
+   "seed": 6,
+   "evaluator": "fc0826738dd9fe3b",
+   "start_db": 1.0167001485824585,
+   "best_db": 0.41554495692253113,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_o_band",
+   "strategy": "one_sided_explorer",
+   "seed": 6,
+   "evaluator": "fc0826738dd9fe3b",
+   "start_db": 1.0167001485824585,
+   "best_db": 0.15801507234573364,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "nitride_crossing",
+   "strategy": "cobyqa",
+   "seed": 7,
+   "evaluator": "bb0dfd8816037685",
+   "start_db": 0.5213760137557983,
+   "best_db": 0.09199366718530655,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "nitride_crossing",
+   "strategy": "one_sided_explorer",
+   "seed": 7,
+   "evaluator": "bb0dfd8816037685",
+   "start_db": 0.5213760137557983,
+   "best_db": 0.08355952799320221,
+   "simulations": 20,
+   "rejected": 0
+  },
+  {
+   "task": "splitter_o_band",
+   "strategy": "cobyqa",
+   "seed": 7,
+   "evaluator": "fc0826738dd9fe3b",
+   "start_db": 1.050336241722107,
+   "best_db": 0.26764926314353943,
+   "simulations": 20,
+   "rejected": 2
+  },
+  {
+   "task": "splitter_o_band",
+   "strategy": "one_sided_explorer",
+   "seed": 7,
+   "evaluator": "fc0826738dd9fe3b",
+   "start_db": 1.050336241722107,
+   "best_db": 0.10178543627262115,
+   "simulations": 20,
+   "rejected": 1
+  }
+ ]
+}

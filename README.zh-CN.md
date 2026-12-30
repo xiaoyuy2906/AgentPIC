@@ -69,6 +69,12 @@ AI 会写好设计、运行，并给你一页 `report.html`。对这个要求，
 
 **这些都是仿真结果，还没有流片，也没有实测**，带宽偏乐观。局限见 [docs/eom-designs.md](docs/eom-designs.md)（英文）。`designs/` 里还有干涉仪、环形谐振器和耦合器。
 
+## 它会改进自己的搜索方法
+
+AI 阅读以往的搜索记录，然后改写搜索程序。裁判用 TypeScript 写成：新版本的优势要明显大于运气，并且在没见过的题目上再赢一次，才会保留。
+
+前六轮都没能证明有进步，第七轮通过了。每次搜索只做 20 次仿真时，在没见过的分束器上，新版本平均做到 0.15 dB 损耗，标准方法是 0.40 dB；在没见过的交叉波导上两者持平。这些是四次粗网格搜索的平均值，只用来比较搜索方法。超过 20 次时仍用原来的标准方法。[每一轮的记录，包括失败的](docs/shape-search.md#changing-the-search-itself)
+
 ## 接入其他 AI
 
 [AGENTS.md](AGENTS.md) 告诉各种编程智能体怎么使用这个文件夹。其他程序可以通过 MCP（`pnpm --silent agentpic mcp`）或 HTTP（`pnpm --silent agentpic serve`）接入。
