@@ -739,6 +739,26 @@ export const SimulationResultSchema = z
     physical_calibration: z.literal('not_performed'),
   })
   .meta({ id: 'SimulationResult' });
+/** Where the light goes as the voltage on one line changes and everything else stays. */
+export const VoltageCurveSchema = z
+  .strictObject({
+    instance: name,
+    wavelength_nm: positive(),
+    input_port: name,
+    output_ports: z.array(name).min(1),
+    // Includes the voltage applied in the design.
+    voltage_v: z.array(z.number()).min(3),
+    // Share of the input light, per voltage and then per output port.
+    power: z.array(z.array(z.number().nonnegative())),
+  })
+  .refine(
+    (c) =>
+      c.power.length === c.voltage_v.length &&
+      c.power.every((row) => row.length === c.output_ports.length) &&
+      c.voltage_v.every((v, i) => !i || v > c.voltage_v[i - 1]),
+    'voltages rise and every one has a share for every output port',
+  )
+  .meta({ id: 'VoltageCurve' });
 export const CheckResultSchema = z
   .strictObject({
     id: z.string(),
@@ -1036,6 +1056,7 @@ export const Contracts = {
   PhysicalPort: PhysicalPortSchema,
   LayoutResult: LayoutResultSchema,
   SimulationResult: SimulationResultSchema,
+  VoltageCurve: VoltageCurveSchema,
   CheckResult: CheckResultSchema,
   VerificationReport: VerificationReportSchema,
   Artifact: ArtifactSchema,
@@ -1085,6 +1106,7 @@ export type CircuitDefinition = z.infer<typeof CircuitDefinitionSchema>;
 export type FlattenedCircuit = z.infer<typeof FlattenedCircuitSchema>;
 export type Endpoint = z.infer<typeof EndpointSchema>;
 export type LayoutResult = z.infer<typeof LayoutResultSchema>;
+export type VoltageCurve = z.infer<typeof VoltageCurveSchema>;
 export type SimulationResult = z.infer<typeof SimulationResultSchema>;
 export type CheckResult = z.infer<typeof CheckResultSchema>;
 export type VerificationReport = z.infer<typeof VerificationReportSchema>;

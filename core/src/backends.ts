@@ -12,12 +12,16 @@ import {
   type ResolvedTuningVariable,
   type EngineeringIR,
   type LayoutResult,
+  VoltageCurveSchema,
   type SimulationResult,
+  type VoltageCurve,
   type CheckResult,
 } from './contracts.js';
 export interface ScientificBackend {
   layout(ir: EngineeringIR, directory: string): Promise<LayoutResult>;
   simulate(ir: EngineeringIR): Promise<SimulationResult>;
+  voltageCurves?(ir: EngineeringIR): Promise<VoltageCurve[]>;
+  verifyVoltageCurves?(ir: EngineeringIR, curves: VoltageCurve[]): Promise<CheckResult[]>;
   optimize?(ir: EngineeringIR, variables: ResolvedTuningVariable[]): Promise<TuningResult>;
   verifySimulation(ir: EngineeringIR, simulation: SimulationResult): Promise<CheckResult[]>;
   verifyTuning?(ir: EngineeringIR, tuning: TuningResult): Promise<CheckResult[]>;
@@ -84,6 +88,16 @@ export class PythonBackend implements ScientificBackend {
   }
   async simulate(ir: EngineeringIR) {
     return SimulationResultSchema.parse(await pythonRequest({ operation: 'simulate', ir }));
+  }
+  async voltageCurves(ir: EngineeringIR) {
+    return z
+      .array(VoltageCurveSchema)
+      .parse(await pythonRequest({ operation: 'voltage_curves', ir }));
+  }
+  async verifyVoltageCurves(ir: EngineeringIR, curves: VoltageCurve[]) {
+    return z
+      .array(CheckResultSchema)
+      .parse(await pythonRequest({ operation: 'verify_voltage_curves', ir, curves }));
   }
   async verifyTuning(ir: EngineeringIR, tuning: TuningResult) {
     return z

@@ -68,6 +68,8 @@ The workflow is compile → [layout → backannotate] → [tune] → simulate �
 
 `RunResult` contains run/design IDs, status, verification status, server-local artifact directory, hashes and optional error. HTTP clients download through the artifact route; MCP uses resource URIs. `VerificationReport` includes per-check pass/fail/not_run, evidence, limitations and literal `foundry_signoff: false`.
 
+A design with a voltage-driven line also gets `voltage_curves.json`: the share of the light at every output against the voltage on that line, from zero to twice Vπ, at the design wavelength. The core checks that it meets the spectrum at the applied voltage, and a second solution without SAX checks every point.
+
 `SimulationResult.s_real` and `s_imag` are indexed `[wavelength][output][input]` in `port_order`. `spectrum.csv` lists every wavelength/output/input entry with real, imaginary and power columns.
 
 `manifest.json` and `run.json` are not included in their own hash inventories. Local hashes are an integrity reference, not a signed attestation. Reverification returns a fresh report without altering the original evidence. Version 2.0 artifacts are not accepted as 3.0 runs.

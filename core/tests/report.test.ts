@@ -31,6 +31,19 @@ test('the report shows the drawn chip, the simulation and the checks that did no
   assert.ok(html.includes('foundry_signoff') && html.includes('not measured'));
   assert.ok(!html.includes('a<script>') && html.includes('x &#38; y'));
 });
+test('a voltage curve gets its own plot, and a passive design has none', () => {
+  const curve = {
+    instance: 'line',
+    wavelength_nm: 1550,
+    input_port: 'in',
+    output_ports: ['out'],
+    voltage_v: [0, 1, 2],
+    power: [[1], [0], [1]],
+  };
+  const html = reportHTML({ ...summary, curves: [curve] }, [1, 2, 3]);
+  assert.ok(html.includes('id="voltage-0"') && html.includes('Voltage (V)'));
+  assert.doesNotMatch(reportHTML(summary, [1, 2, 3]), /Voltage \(V\)/);
+});
 test('a failed check or an error is stated at the top', () => {
   const failed = { ...summary, checks: { ...summary.checks, fail: ['passivity'] } };
   for (const html of [reportHTML(failed, [1, 2, 3]), reportHTML(summary, [1, 2, 3], chip, 'boom')])

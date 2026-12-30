@@ -3924,6 +3924,57 @@
         ],
         "additionalProperties": false
       },
+      "VoltageCurve": {
+        "type": "object",
+        "properties": {
+          "instance": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "wavelength_nm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "input_port": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "output_ports": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            }
+          },
+          "voltage_v": {
+            "minItems": 3,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "power": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "required": [
+          "instance",
+          "wavelength_nm",
+          "input_port",
+          "output_ports",
+          "voltage_v",
+          "power"
+        ],
+        "additionalProperties": false
+      },
       "CheckResult": {
         "type": "object",
         "properties": {

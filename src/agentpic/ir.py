@@ -958,6 +958,24 @@ class SimulationResult(ContractModel):
     physical_calibration: Literal["not_performed"]
 
 
+type OutputPort = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+
+
+type PowerItem = Annotated[float, Field(ge=0.0)]
+
+
+class VoltageCurve(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    instance: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    wavelength_nm: Annotated[float, Field(gt=0.0)]
+    input_port: Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
+    output_ports: Annotated[list[OutputPort], Field(min_length=1)]
+    voltage_v: Annotated[list[float], Field(min_length=3)]
+    power: list[list[PowerItem]]
+
+
 class CheckResult(ContractModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -1261,9 +1279,6 @@ type Design = Annotated[
 
 
 type InputPort = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
-
-
-type OutputPort = Annotated[str, Field(pattern="^[A-Za-z][A-Za-z0-9_]*$")]
 
 
 class ReferenceDevice(ContractModel):
@@ -1816,6 +1831,7 @@ class Contracts(ContractModel):
     PhysicalPort_1: Annotated[PhysicalPort, Field(alias="PhysicalPort")]
     LayoutResult_1: Annotated[LayoutResult, Field(alias="LayoutResult")]
     SimulationResult_1: Annotated[SimulationResult, Field(alias="SimulationResult")]
+    VoltageCurve_1: Annotated[VoltageCurve, Field(alias="VoltageCurve")]
     CheckResult_1: Annotated[CheckResult, Field(alias="CheckResult")]
     VerificationReport_1: Annotated[VerificationReport, Field(alias="VerificationReport")]
     Artifact_1: Annotated[Artifact, Field(alias="Artifact")]

@@ -5,6 +5,7 @@ import type {
   RunResult,
   SimulationResult,
   VerificationReport,
+  VoltageCurve,
 } from './contracts.js';
 
 export interface Fact {
@@ -17,6 +18,8 @@ export interface RunSummary {
   wavelength_nm: number;
   /** Share of the input light leaving each other port at the design wavelength, with its sweep. */
   outputs: { port: string; share: number; sweep: number[] }[];
+  /** The same light against the voltage on one line. */
+  curves?: VoltageCurve[];
   design: Fact[];
   results: Fact[];
   checks: { pass: number; fail: string[]; not_run: string[] };
@@ -54,6 +57,7 @@ export function summarize(
   ir: EngineeringIR,
   simulation: SimulationResult,
   verification?: VerificationReport,
+  curves: VoltageCurve[] = [],
 ): RunSummary {
   const { wavelength_nm: grid, ports } = simulation;
   const target = ir.specification.wavelength_nm;
@@ -166,6 +170,7 @@ export function summarize(
     input: ports[0],
     wavelength_nm: grid[centre],
     outputs,
+    curves,
     design,
     results,
     checks: {
@@ -226,19 +231,26 @@ function drawing(svg: string): string {
   return `<svg width="0" height="0" aria-hidden="true"><defs><g id="chip">${inner}</g></defs></svg>${view(width, `Whole layout, ${size}`)}${zoom}`;
 }
 
-function plot(s: RunSummary, grid: number[]): string {
+interface Axis {
+  /** Unique on the page. */
+  id: string;
+  title: string;
+  unit: string;
+  label: string;
+}
+function plot(series: { port: string; sweep: number[] }[], grid: number[], axis: Axis): string {
   const [w, h, left, right, top, bottom] = [860, 300, 52, 90, 14, 40];
   const [first, last] = [grid[0], grid[grid.length - 1]];
   const px = (v: number) => left + ((v - first) / (last - first || 1)) * (w - left - right);
   const py = (v: number) => top + (1 - v) * (h - top - bottom);
-  const shown = s.outputs.slice(0, COLORS.length);
+  const shown = series.slice(0, COLORS.length);
   const rows = [0, 0.25, 0.5, 0.75, 1].map(
     (v) =>
       `<line class="${v ? 'grid' : 'axis'}" x1="${left}" x2="${w - right}" y1="${py(v)}" y2="${py(v)}"/><text x="${left - 8}" y="${py(v) + 4}" text-anchor="end">${v * 100}%</text>`,
   );
   const columns = [0, 0.25, 0.5, 0.75, 1].map((f) => {
     const v = first + f * (last - first);
-    return `<text x="${px(v)}" y="${h - bottom + 18}" text-anchor="middle">${number(v, 6)}</text>`;
+    return `<text x="${px(v)}" y="${h - bottom + 18}" text-anchor="middle">${number(v, last > 1000 ? 6 : 3)}</text>`;
   });
   const lines = shown.map(
     (o, i) =>
@@ -248,29 +260,45 @@ function plot(s: RunSummary, grid: number[]): string {
   const ends = shown
     .map((o) => ({ port: o.port, y: py(o.sweep[o.sweep.length - 1]) }))
     .sort((a, b) => a.y - b.y);
-  // Down from the top, then up from the axis, so that no label reaches the wavelengths below it.
+  // Down from the top, then up from the axis, so that no label reaches the numbers below it.
   ends.forEach((e, i) => i && (e.y = Math.max(e.y, ends[i - 1].y + 14)));
   ends.reduceRight((limit, e) => (e.y = Math.min(e.y, limit)) - 14, h - bottom);
   const labels = ends.map(
     (e) => `<text class="name" x="${w - right + 8}" y="${e.y + 4}">${escape(e.port)}</text>`,
   );
   const data = JSON.stringify({
-    grid,
+    unit: axis.unit,
+    grid: grid.map((v) => Number(v.toPrecision(8))),
+    at: grid.map((v) => Number(px(v).toFixed(2))),
     ports: shown.map((o) => ({ port: o.port, sweep: o.sweep.map((v) => Number(v.toFixed(5))) })),
-    frame: { w, left, right, top, bottom: h - bottom },
+    width: w,
   }).replace(/</g, '\\u003c');
   return `<p class="legend">${shown.map((o, i) => `<span><i class="s${i}"></i>${escape(o.port)}</span>`).join('')}</p>
-<div class="plot"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Share of the light leaving each port against wavelength">${rows.join('')}${columns.join('')}${lines.join('')}${labels.join('')}<text x="${(left + w - right) / 2}" y="${h - 4}" text-anchor="middle">Wavelength (nm)</text><line id="cross" class="axis" y1="${top}" y2="${h - bottom}" visibility="hidden"/></svg><div id="tip" hidden></div></div>
-<script type="application/json" id="data">${data}</script>
-<script>
-const d=JSON.parse(document.getElementById('data').textContent),f=d.frame,tip=document.getElementById('tip'),cross=document.getElementById('cross'),svg=cross.ownerSVGElement;
-svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),n=d.grid.length-1,u=((e.clientX-r.left)*f.w/r.width-f.left)/(f.w-f.left-f.right),k=Math.min(n,Math.max(0,Math.round(u*n))),x=f.left+k/n*(f.w-f.left-f.right);
+<div class="plot" id="${axis.id}"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${escape(axis.label)}">${rows.join('')}${columns.join('')}${lines.join('')}${labels.join('')}<text x="${(left + w - right) / 2}" y="${h - 4}" text-anchor="middle">${escape(axis.title)}</text><line class="axis cross" y1="${top}" y2="${h - bottom}" visibility="hidden"/></svg><div class="tip" hidden></div><script type="application/json">${data}</script></div>`;
+}
+/** Shows the values under the pointer, in every plot on the page. */
+const POINTER = `<script>
+for(const box of document.querySelectorAll('.plot')){const d=JSON.parse(box.querySelector('script').textContent),tip=box.querySelector('.tip'),cross=box.querySelector('.cross'),svg=cross.ownerSVGElement;
+svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),u=(e.clientX-r.left)*d.width/r.width,k=d.at.reduce((b,x,i)=>Math.abs(x-u)<Math.abs(d.at[b]-u)?i:b,0),x=d.at[k];
 cross.setAttribute('x1',x);cross.setAttribute('x2',x);cross.setAttribute('visibility','visible');tip.replaceChildren();
-const head=document.createElement('div');head.textContent=d.grid[k]+' nm';tip.append(head);
+const head=document.createElement('div');head.textContent=Number(d.grid[k].toPrecision(7))+' '+d.unit;tip.append(head);
 d.ports.forEach((p,i)=>{const row=document.createElement('div'),key=document.createElement('i'),v=document.createElement('b'),t=document.createElement('span');key.className='s'+i;v.textContent=(100*p.sweep[k]).toFixed(1)+' %';t.textContent=' '+p.port;row.append(key,v,t);tip.append(row)});
-tip.hidden=false;const left=x/f.w*r.width;tip.style.left=(left>r.width/2?left-tip.offsetWidth-12:left+12)+'px'});
-svg.addEventListener('pointerleave',()=>{tip.hidden=true;cross.setAttribute('visibility','hidden')});
+tip.hidden=false;const left=x/d.width*r.width;tip.style.left=(left>r.width/2?left-tip.offsetWidth-12:left+12)+'px'});
+svg.addEventListener('pointerleave',()=>{tip.hidden=true;cross.setAttribute('visibility','hidden')})}
 </script>`;
+function voltagePlots(curves: VoltageCurve[]): string {
+  return curves
+    .map((c, i) => {
+      const series = c.output_ports.map((port, k) => ({ port, sweep: c.power.map((p) => p[k]) }));
+      const axis = {
+        id: `voltage-${i}`,
+        title: 'Voltage (V)',
+        unit: 'V',
+        label: `Share of the light leaving each port against the voltage on ${c.instance}`,
+      };
+      return `<section><h2>Switching: light entering ${escape(c.input_port)} against the voltage on ${escape(c.instance)}</h2>${plot(series, c.voltage_v, axis)}<p class="note">Steady voltage, at ${c.wavelength_nm} nm.</p></section>`;
+    })
+    .join('');
 }
 
 export function reportHTML(
@@ -298,20 +326,21 @@ th,td{padding:5px 0;border-bottom:1px solid var(--grid);text-align:left;font-wei
 .plot{position:relative}.plot svg{display:block;width:100%;height:auto}.plot text{fill:var(--soft);font-size:12px}.plot .name{fill:var(--ink)}
 polyline{fill:none;stroke-width:2;stroke-linejoin:round}.grid{stroke:var(--grid)}.axis{stroke:var(--axis)}
 i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}.legend{margin:0 0 4px}.legend span{margin-right:16px}
-#tip{position:absolute;top:8px;pointer-events:none;background:var(--card);border:1px solid var(--axis);border-radius:6px;padding:6px 10px;font-size:13px;white-space:nowrap}
+.tip{position:absolute;top:8px;pointer-events:none;background:var(--card);border:1px solid var(--axis);border-radius:6px;padding:6px 10px;font-size:13px;white-space:nowrap}
 </style></head><body>
 <h1>${escape(s.title)}</h1>
 <p class="note">${failed ? 'Not usable: something below failed.' : 'All checks that ran passed.'} Simulated, not measured.</p>
 ${(s.cautions ?? []).map((c) => `<p class="caution">${escape(c)}</p>`).join('')}
 <section><h2>Design</h2>${layoutSVG ? drawing(layoutSVG) : '<p class="note">This design has no layout.</p>'}${table(s.design)}</section>
-<section><h2>Simulation: light entering ${escape(s.input)}</h2>${plot(s, grid)}
+<section><h2>Simulation: light entering ${escape(s.input)}</h2>${plot(s.outputs, grid, { id: 'spectrum', title: 'Wavelength (nm)', unit: 'nm', label: 'Share of the light leaving each port against wavelength' })}
 <div class="two"><div><h2>At ${s.wavelength_nm} nm</h2>${table(s.outputs.map((o) => ({ label: `leaves at ${o.port}`, value: percent(o.share) })))}</div>${s.results.length ? `<div><h2>Performance</h2>${table(s.results)}</div>` : ''}</div>
 <p class="note">${escape(s.note ?? 'Steady state. Bandwidth is a separate analysis and is not part of a run.')}</p></section>
+${voltagePlots(s.curves ?? [])}
 <section><h2>Checks</h2>${table([
     { label: 'Pass', value: String(s.checks.pass) },
     { label: 'Fail', value: s.checks.fail.join(', ') || '0' },
     { label: 'Not run', value: String(s.checks.not_run.length) },
   ])}${s.checks.not_run.map((c) => `<p class="note">Not run: ${escape(c)}</p>`).join('')}${error ? `<p>${escape(error)}</p>` : ''}</section>
-</body></html>
+${POINTER}</body></html>
 `;
 }

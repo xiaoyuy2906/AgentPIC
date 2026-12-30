@@ -441,6 +441,29 @@ def verify_simulation(ir: EngineeringIR, simulation: dict) -> list[CheckResult]:
     )
 
 
+def verify_voltage_curves(ir: EngineeringIR, curves: list[dict]) -> list[CheckResult]:
+    """Solve the network again, without SAX, at every voltage of every curve."""
+    error = 0.0
+    for curve in curves:
+        changed = ir.model_copy(deep=True)
+        line = next(i for i in changed.netlist.instances if i.name == curve["instance"])
+        ports = list(ir.specification.port_order)
+        rows = [ports.index(p) for p in curve["output_ports"]]
+        column = ports.index(curve["input_port"])
+        for voltage, power in zip(curve["voltage_v"], curve["power"], strict=True):
+            line.voltage_control.voltage_v = voltage
+            matrix = circuit_reference(changed, np.array([curve["wavelength_nm"]]))[0]
+            error = max(error, float(np.max(np.abs(np.abs(matrix[rows, column]) ** 2 - power))))
+    return [
+        _check(
+            "independent_voltage_curve_agreement",
+            error < 1e-9,
+            "Output against voltage agrees with independent NumPy network elimination.",
+            max_power_error=error,
+        )
+    ]
+
+
 def lossless(ir: EngineeringIR) -> bool:
     tech = ir.technology
     if any(component(ir, i.kind).splitting for i in ir.netlist.instances):

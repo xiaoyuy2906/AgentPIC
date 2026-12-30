@@ -63,6 +63,7 @@ The demonstration process `sin_demo_v1` draws each coupler as two guides side by
   Aim lower than asked, because a made device is expected to need more: 12 % for lithium tantalate, 20 % for lithium niobate (`docs/eom-designs.md`).
 
   Example: below 3 V with `cpw_15_5p85`. 3 / 1.12 = 2.7 V, so length = VπL / 2.7 V, then × 10 000 for µm.
+- The report plots the output against the voltage, from 0 to 2 Vπ.
 - `voltage_v` is the applied voltage: at 0 the light leaves at one output, at Vπ at the other, and at Vπ / 2 it is split evenly. If you change the length, scale `voltage_v` with it.
 - `electrodes` names an entry in the design's PDK file, `pdks/<pdk>.json`. Use the ones there.
 - **"How fast is it?"** A run does not compute bandwidth. For the stored designs it is in the README table and `docs/eom-designs.md`. For a new one with a layout, ask before installing the extra solvers: `uv sync --group em` once, then `uv run --group em python -m agentpic.frequency_response runs/<run_id>`.

@@ -74,6 +74,14 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any] | list[dict[str, Any]]:
         from agentpic.backends.circuit import simulate
 
         return SimulationResult.model_validate(simulate(ir)).model_dump(mode="json")
+    if operation == "voltage_curves":
+        from agentpic.backends.circuit import voltage_curves
+
+        return voltage_curves(ir)
+    if operation == "verify_voltage_curves":
+        from agentpic.verification import verify_voltage_curves
+
+        return [c.model_dump(mode="json") for c in verify_voltage_curves(ir, request["curves"])]
     if operation == "layout":
         from agentpic.backends.layout import build_layout
         from agentpic.backends.preview import write_preview

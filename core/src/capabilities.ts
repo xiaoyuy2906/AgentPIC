@@ -99,7 +99,7 @@ export const CAPABILITIES: Capability[] = [
       'tests/test_frequency_response.py::test_mismatched_ends_agree_with_direct_integration_of_the_standing_wave',
     ],
     limitation:
-      'Push-pull coplanar lines on x-cut film: steady voltage to phase and electrode absorption in circuits, with pads and tapers in the layout. A separate analysis gives the frequency response with pads, tapers and terminations, and a search finds electrodes for a bandwidth, reflection and loss goal; the circuit S-matrix itself is steady-state, and dielectric loss, probes and periodic electrodes are not modelled.',
+      'Push-pull coplanar lines on x-cut film: steady voltage to phase and electrode absorption in circuits, output against voltage in every run, with pads and tapers in the layout. A separate analysis gives the frequency response with pads, tapers and terminations, and a search finds electrodes for a bandwidth, reflection and loss goal; the circuit S-matrix itself is steady-state, and dielectric loss, probes and periodic electrodes are not modelled.',
   },
   {
     domain: 'pdk',

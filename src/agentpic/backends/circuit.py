@@ -227,3 +227,39 @@ def simulate(ir: EngineeringIR) -> dict:
         "s_imag": matrix.imag.tolist(),
         "physical_calibration": "not_performed",
     }
+
+
+def voltage_curves(ir: EngineeringIR, points: int = 41) -> list[dict]:
+    """Light from the first port against the voltage on each line, at the design wavelength.
+
+    From zero to twice the push-pull half-wave voltage, or as far as the model is valid.
+    """
+    model, ports = build_circuit(ir)
+    source, *outputs = ports
+    wavelength = ir.specification.wavelength_nm
+    curves = []
+    for instance in ir.netlist.instances:
+        if instance.voltage_control is None:
+            continue
+        control = instance.voltage_control
+        modulation = ir.technology.electrodes[control.electrodes].modulation
+        half_wave = modulation.single_arm_vpi_length_v_cm * 1e4 / (2 * instance.length_um)
+        bounds = component(ir, instance.kind).validity.parameters
+        end = min(2 * half_wave, bounds["voltage_v"][1]) if "voltage_v" in bounds else 2 * half_wave
+        volts = np.union1d(np.linspace(0, end, points), [control.voltage_v])
+        found = model(wl=wavelength / 1000, **{instance.name: {"voltage_v": volts}})
+        power = [
+            np.broadcast_to(np.abs(np.asarray(found.get((port, source), 0))) ** 2, volts.shape)
+            for port in outputs
+        ]
+        curves.append(
+            {
+                "instance": instance.name,
+                "wavelength_nm": wavelength,
+                "input_port": source,
+                "output_ports": outputs,
+                "voltage_v": volts.tolist(),
+                "power": np.stack(power, axis=1).tolist(),
+            }
+        )
+    return curves

@@ -8,7 +8,8 @@ import {
 } from '../src/pdk.js';
 import path from 'node:path';
 import { compile } from '../src/compiler.js';
-import type { VerificationReport } from '../src/contracts.js';
+import type { VerificationReport, VoltageCurve } from '../src/contracts.js';
+import { voltageCurveChecks } from '../src/verification.js';
 import { modulator } from '../../designs/templates.js';
 import { checked, json, power, tempRuntime } from './helpers.js';
 
@@ -76,6 +77,8 @@ test('the modulator layout completes and its light follows the voltage', async (
     'etched_film_coverage',
     'gds_polygon_size',
     'lvs_connectivity',
+    'voltage_curve_meets_spectrum',
+    'independent_voltage_curve_agreement',
   ])
     assert.equal(checked(report, id)?.status, 'pass', id);
   assert.equal(checked(report, 'lossless_power_balance')?.status, 'not_run');
@@ -85,6 +88,33 @@ test('the modulator layout completes and its light follows the voltage', async (
   assert.ok(Math.abs(control.push_pull_half_wave_voltage_v - 2.7865) < 1e-9);
 
   const ir = await file('engineering_ir.json');
+  const curves: VoltageCurve[] = await file('voltage_curves.json');
+  const [curve] = curves;
+  const half = curve.voltage_v.findIndex((v) => Math.abs(v - 2.7865) < 1e-9);
+  const dark = curve.output_ports.indexOf('out1');
+  assert.ok(curve.power[half][dark] < 1e-3 && curve.power[0][dark] > 0.9);
+  const simulation = await file('simulation.json');
+  const verdict = (c: VoltageCurve[]) => voltageCurveChecks(ir, c, simulation)[0].status;
+  assert.equal(verdict(curves), 'pass');
+  const applied = curve.voltage_v.indexOf(control.voltage_v);
+  for (const damage of [
+    (c: VoltageCurve) => (c.power[applied][dark] += 1e-6),
+    (c: VoltageCurve) => (c.voltage_v[applied] += 1e-6),
+    (c: VoltageCurve) => (c.wavelength_nm += 0.5),
+    (c: VoltageCurve) => (c.output_ports[dark] = 'absent'),
+    (c: VoltageCurve) => (c.instance = 'other'),
+  ]) {
+    const damaged = structuredClone(curve);
+    damage(damaged);
+    assert.equal(verdict([damaged]), 'fail');
+  }
+  assert.equal(verdict([]), 'fail');
+  // Away from the applied voltage only the independent solution can tell.
+  const altered = structuredClone(curve);
+  altered.power[half][dark] += 1e-3;
+  assert.equal(verdict([altered]), 'pass');
+  const [independent] = await runtime.backend.verifyVoltageCurves!(ir, [altered]);
+  assert.equal(independent.status, 'fail');
   for (const fraction of [0, 0.25, 1, -0.5]) {
     const at = structuredClone(ir);
     const voltage = fraction * control.push_pull_half_wave_voltage_v;

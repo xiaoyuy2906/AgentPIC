@@ -12,6 +12,7 @@ import {
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
+import { z } from 'zod';
 import { compile, backannotate, canonical, sha256, validateIR } from './compiler.js';
 import { applyOperatingPoint, resolveVariables } from './tuning.js';
 import {
@@ -19,15 +20,17 @@ import {
   SimulationResultSchema,
   TuningResultSchema,
   VerificationReportSchema,
+  VoltageCurveSchema,
   type EngineeringIR,
   type LayoutResult,
   type RunResult,
   type SimulationResult,
   type VerificationReport,
+  type VoltageCurve,
 } from './contracts.js';
 import { PythonBackend, projectRoot, type ScientificBackend } from './backends.js';
 import { reportHTML, summarize, summaryText } from './report.js';
-import { readJSON, verifyArtifacts, controlSettings } from './verification.js';
+import { readJSON, verifyArtifacts, controlSettings, voltageDriven } from './verification.js';
 export async function writeJSON(file: string, data: unknown) {
   await writeFile(`${file}.tmp`, JSON.stringify(data, null, 2) + '\n');
   await rename(`${file}.tmp`, file);
@@ -102,6 +105,7 @@ export class Runtime {
     let layout: LayoutResult | undefined,
       simulation: SimulationResult | undefined,
       verification: VerificationReport | undefined,
+      curves: VoltageCurve[] = [],
       error: string | null = null;
     const event = async (name: string, state: string, detail?: string, elapsed?: number) => {
       const task = tasks.find((t) => t.name === name)!;
@@ -150,6 +154,10 @@ export class Runtime {
         const result = await this.backend.simulate(ir);
         simulation = result;
         await writeJSON(path.join(directory, 'simulation.json'), result);
+        if (voltageDriven(ir) && this.backend.voltageCurves) {
+          curves = await this.backend.voltageCurves(ir);
+          await writeJSON(path.join(directory, 'voltage_curves.json'), curves);
+        }
         await writeFile(
           path.join(directory, 'spectrum.csv'),
           'wavelength_nm,output_port,input_port,real,imag,power\n' +
@@ -202,7 +210,7 @@ export class Runtime {
       await writeFile(
         path.join(directory, 'report.html'),
         reportHTML(
-          summarize(ir, simulation, verification),
+          summarize(ir, simulation, verification, curves),
           simulation.wavelength_nm,
           layout && (await readFile(path.join(directory, 'layout.svg'), 'utf8')),
           error,
@@ -257,6 +265,9 @@ export class Runtime {
         validateIR(await file('engineering_ir.json')),
         SimulationResultSchema.parse(await file('simulation.json')),
         verified ? VerificationReportSchema.parse(await file('verification.json')) : undefined,
+        run.artifacts.some((a) => a.name === 'voltage_curves.json')
+          ? z.array(VoltageCurveSchema).parse(await file('voltage_curves.json'))
+          : [],
       ),
       run,
     );

@@ -1,5 +1,6 @@
 import { readFile, stat, realpath, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { z } from 'zod';
 import {
   check,
   semanticChecks,
@@ -19,10 +20,13 @@ import {
   LayoutResultSchema,
   SimulationResultSchema,
   TuningResultSchema,
+  VoltageCurveSchema,
   type EngineeringIR,
   type LayoutResult,
   type CheckResult,
   type RunResult,
+  type SimulationResult,
+  type VoltageCurve,
   type VerificationReport,
   VerificationReportSchema,
 } from './contracts.js';
@@ -204,6 +208,42 @@ export function drawnCellChecks(ir: EngineeringIR, layout: LayoutResult): CheckR
       ]
     : [];
 }
+export const voltageDriven = (ir: EngineeringIR) =>
+  ir.netlist.instances.some((i) => i.voltage_control);
+/** At the voltage applied in the design, each curve must pass through the simulated spectrum. */
+export function voltageCurveChecks(
+  ir: EngineeringIR,
+  curves: VoltageCurve[],
+  simulation: SimulationResult,
+): CheckResult[] {
+  const driven = ir.netlist.instances.filter((i) => i.voltage_control);
+  let error = 0;
+  for (const curve of curves) {
+    const at = curve.voltage_v.indexOf(
+      driven.find((i) => i.name === curve.instance)?.voltage_control?.voltage_v ?? NaN,
+    );
+    const k = simulation.wavelength_nm.findIndex((w) => Math.abs(w - curve.wavelength_nm) < 1e-9);
+    const input = simulation.ports.indexOf(curve.input_port);
+    curve.output_ports.forEach((port, i) => {
+      const o = simulation.ports.indexOf(port);
+      const real = simulation.s_real[k]?.[o]?.[input] ?? NaN;
+      const imaginary = simulation.s_imag[k]?.[o]?.[input] ?? NaN;
+      const difference = Math.abs((curve.power[at]?.[i] ?? NaN) - real ** 2 - imaginary ** 2);
+      // NaN, from anything that is missing, must not pass for a small error.
+      error = Number.isNaN(difference) ? Infinity : Math.max(error, difference);
+    });
+  }
+  const complete =
+    canonical(curves.map((c) => c.instance).sort()) === canonical(driven.map((i) => i.name).sort());
+  return [
+    check(
+      'voltage_curve_meets_spectrum',
+      complete && error < 1e-9,
+      'Every voltage-driven line has a curve, equal to the simulated spectrum at the applied voltage.',
+      { max_power_error: Number.isFinite(error) ? error : null },
+    ),
+  ];
+}
 export const layoutNotRunChecks = (): CheckResult[] => [
   {
     id: 'layout_generation',
@@ -341,11 +381,19 @@ export async function verifyArtifacts(
           : [check('tuning_trace_reference', false, 'Independent tuning verifier unavailable.')]),
       );
     }
-    const [optical, geometry] = await Promise.all([
+    // Runs from before the curves existed have no such file and are not faulted for it.
+    const curves = (await readdir(directory)).includes('voltage_curves.json')
+      ? z
+          .array(VoltageCurveSchema)
+          .parse(await readJSON(path.join(directory, 'voltage_curves.json')))
+      : null;
+    if (curves) checks.push(...voltageCurveChecks(ir, curves, simulation));
+    const [optical, geometry, driven] = await Promise.all([
       backend.verifySimulation(ir, simulation),
       layout ? backend.verifyGeometry(ir, layout, directory) : [],
+      curves && backend.verifyVoltageCurves ? backend.verifyVoltageCurves(ir, curves) : [],
     ]);
-    checks.push(...optical, ...geometry);
+    checks.push(...optical, ...geometry, ...driven);
   } catch (error) {
     checks.push(check('artifact_read_or_validation', false, String(error)));
   }

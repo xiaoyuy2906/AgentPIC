@@ -17,7 +17,7 @@ from agentpic.backends.planar_fdtd import mode_transmission, output_field
 ROOT = Path(__file__).resolve().parent.parent
 WAVELENGTHS_UM = [1.53, 1.55, 1.57]
 REFERENCE_UM = 60  # a shorter bare guide still carries light the source radiated
-LAYERS = (5, 6)  # cells through the film
+CELLS_UM = (0.06, 0.05)  # near these, a whole number of cells spans the film
 
 
 def rectangle(x0, x1, centre, width):
@@ -39,7 +39,7 @@ def coupler(length, cell, width, offset):
     return outlines
 
 
-def main(pdk_name: str, output: str, lengths: list[float], layers=LAYERS, saved=None) -> None:
+def main(pdk_name: str, output: str, lengths: list[float], saved=None) -> None:
     """`saved` maps (layers, length or "reference") to fields already simulated."""
     pdk = json.loads((ROOT / f"pdks/{pdk_name}.json").read_text())
     component = pdk["components"]["ideal_coupler"]
@@ -55,6 +55,7 @@ def main(pdk_name: str, output: str, lengths: list[float], layers=LAYERS, saved=
         "slab_thickness_um": section["slab_thickness_um"],
         "sidewall_angle_deg": section["sidewall_angle_deg"],
     }
+    layers = [round(section["thickness_um"] / cell_um) for cell_um in CELLS_UM]
     offset = component["ports"][1]["position_um"][1]
     width = section["width_um"]
 
