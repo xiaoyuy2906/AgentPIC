@@ -94,7 +94,76 @@ def spread_then_cobyqa(score: Score, start: np.ndarray, rng: np.random.Generator
     cobyqa(score, min(points, key=score), rng)
 
 
+def one_sided_descent(score: Score, start: np.ndarray, rng: np.random.Generator) -> None:
+    """Rules read from the journals of rounds 2 and 3, not a textbook method.
+
+    - A probe up and one down say the same, so each parameter is tried once, not twice.
+    - Loss cannot fall below zero, so its square root is modelled and each step aims at zero.
+    - The best steps were short: trust 0.08 at first, more only after a step that kept its promise.
+    """
+    from scipy.optimize import minimize
+
+    n, radius = len(start), 0.08
+    points, values = [np.array(start, dtype=float)], [score(start)]
+    for i in range(n):
+        step = np.zeros(n)
+        step[i] = 0.05 if start[i] < 0.5 else -0.05
+        points.append(np.clip(start + step, 0, 1))
+        values.append(score(points[-1]))
+    while True:
+        best = int(np.argmin(values))
+        away = (np.array(points) - points[best]) / radius
+        root = np.sqrt(np.maximum(values, 0))
+        near = [i for i in np.argsort(np.linalg.norm(away, axis=1)) if i != best][: 2 * n + 1]
+        # Through the nearest scores, the quadratic with the least curvature that explains them.
+        z = away[near]
+        system = np.block(
+            [[(z @ z.T) ** 2 / 2 + 1e-3 * np.eye(len(z)), z], [z.T, -1e-9 * np.eye(n)]]
+        )
+        right = np.concatenate([root[near] - root[best], np.zeros(n)])
+        solved = np.linalg.lstsq(system, right, rcond=1e-10)[0]
+        slope, curvature = solved[len(z) :], (z.T * solved[: len(z)]) @ z
+
+        def loss(d, slope=slope, curvature=curvature, floor=root[best]):
+            value = max(floor + slope @ d + d @ curvature @ d / 2, 0)
+            return value**2 + 1e-4 * d @ d, 2 * value * (slope + curvature @ d) + 2e-4 * d
+
+        low, high = -points[best] / radius, (1 - points[best]) / radius
+        downhill = -0.5 * slope / (np.linalg.norm(slope) + 1e-12)
+        steps = []
+        for guess in (np.zeros(n), downhill, 0.3 * rng.normal(size=n)):
+            d = minimize(
+                loss,
+                np.clip(guess, low, high),
+                jac=True,
+                method="SLSQP",
+                bounds=list(zip(low, high, strict=True)),
+                constraints={"type": "ineq", "fun": lambda d: 1 - d @ d, "jac": lambda d: -2 * d},
+            ).x
+            steps.append(np.clip(d, low, high) / max(1, np.linalg.norm(d)))
+        d = min(steps, key=lambda d: loss(d)[0])
+        promised = values[best] - loss(d)[0]
+        if min(np.linalg.norm(points[best] + radius * d - p) for p in points) < 2e-3:
+            d = rng.normal(size=n)
+            d /= np.linalg.norm(d)
+        points.append(np.clip(points[best] + radius * d, 0, 1))
+        values.append(score(points[-1]))
+        gained = values[best] - values[-1]
+        if gained > 0.5 * promised and np.linalg.norm(d) > 0.8:
+            radius = min(0.5, 1.6 * radius)
+        elif gained < 0.1 * promised:
+            radius = max(0.01, 0.55 * radius)
+
+
 STRATEGIES = {
     f.__name__: f
-    for f in (cobyqa, cobyla, cobyla_wide, random_points, spread_then_cobyqa, surrogate)
+    for f in (
+        cobyqa,
+        cobyla,
+        cobyla_wide,
+        random_points,
+        spread_then_cobyqa,
+        surrogate,
+        one_sided_descent,
+    )
 }
