@@ -44,7 +44,16 @@ The next strategy, `one_sided_descent`, is not a textbook method. It was written
 
 Round 4 ([data](data/strategy-rounds/round-4.json), [every step](data/strategy-rounds/round-4.journal.jsonl)) rejected it: crossing 0.320 / 0.294 against 0.292, splitter 0.239 / 0.241 against 0.101. Its journal shows why. After 15 simulations it was ahead, 0.40 against 0.41 on the crossing and 0.35 against 1.46 on the splitter. Then its steps shrank to about a tenth of COBYQA's and it hardly moved. The rule about short steps looked wrong, so `one_sided_strides` dropped it and kept the other two.
 
-Round 5 ([data](data/strategy-rounds/round-5.json), [every step](data/strategy-rounds/round-5.journal.jsonl)) rejected that too: crossing 0.363 / 0.314, splitter 0.288 / 0.188. Longer steps did not help, so step length was not the reason, or not the only one. The early lead is real in both rounds; what stops the descent is not yet known. The two runs on the splitter differ by 0.10 dB through chance alone, while COBYQA, which draws no random numbers, ran once. How much of its 0.101 is luck has not been measured, and should be before the next rule is judged.
+Round 5 ([data](data/strategy-rounds/round-5.json), [every step](data/strategy-rounds/round-5.journal.jsonl)) rejected that too: crossing 0.363 / 0.314, splitter 0.288 / 0.188. Longer steps did not help, so step length was not the reason, or not the only one. The early lead is real in both rounds; what stops the descent is not yet known. The two runs on the splitter differ by 0.10 dB through chance alone, while COBYQA, which draws no random numbers, ran once.
+
+**How much of the baseline's score is luck?** ([data](data/strategy-rounds/baseline-spread.json)) COBYQA draws no random numbers, so it had run once per task. Started from points moved by at most 0.02 in each normalized dimension, it reaches:
+
+| 30 simulations | The one run used in the rounds | Three moved starts | Mean of the four |
+|---|---|---|---|
+| Crossing | 0.292 dB | 0.351, 0.274, 0.345 dB | 0.315 dB |
+| Splitter | 0.101 dB | 0.096, 0.314, 0.132 dB | 0.161 dB |
+
+On the splitter it varies by 0.22 dB, ten times the 0.02 dB margin of the verdict, and the run used in the rounds was one of its better ones. The close rejections are therefore not evidence that COBYQA is better: on the crossing, the round 4 rule (0.320 / 0.294) is level with it. On the splitter the rules' runs, 0.19 to 0.24 dB in the better cases, lie inside its spread but above its mean. Until each strategy runs from the same several starts and the means are compared against their spread, a round can only reject clear losers.
 
 ## Check against published designs
 
