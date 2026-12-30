@@ -28,6 +28,16 @@ This takes seconds and writes `design.gds`, `report.html` and `verification.json
 
 Spreading 16 points first helped the crossing but left too few simulations to refine the splitter. Neither newcomer met the unseen tasks.
 
+Round 2 ([data](data/strategy-rounds/round-2.json), [every step](data/strategy-rounds/round-2.journal.jsonl)) tried COBYLA, which needs fewer simulations before its first step. Neither version draws random numbers, so each ran once and counts for both seeds:
+
+| Practice task | COBYQA | COBYLA | COBYLA, first step twice as long |
+|---|---|---|---|
+| Crossing | 0.292 | 0.332 | **0.248** |
+| 1×2 splitter | **0.101** | 0.205 | 0.324 |
+| Verdict | in use | rejected | rejected |
+
+COBYLA falls faster at first and then stalls; COBYQA is slow to start and gains most in its last ten steps. Smooth test functions had predicted that COBYLA would win with ten parameters, so they are not a reliable screen for these tasks.
+
 ## Check against published designs
 
 Two devices published in [autophotonicdesign](https://github.com/flexcompute/autophotonicdesign), drawn from their source code and simulated on an Apple M4. Silicon 3.47 in oxide 1.44, 500 × 220 nm guides. The authors' figures come from Tidy3D.

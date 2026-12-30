@@ -46,6 +46,39 @@ def cobyla_wide(score: Score, start: np.ndarray, rng: np.random.Generator) -> No
     cobyla(score, start, rng, step=0.1)
 
 
+def surrogate(score: Score, start: np.ndarray, rng: np.random.Generator) -> None:
+    """Go where a cubic RBF surface (SciPy) through every score so far is lowest, near the best.
+
+    COBYLA and COBYQA forget old points; the surface uses all of them and is useful after n + 1.
+    """
+    from scipy.interpolate import RBFInterpolator
+    from scipy.optimize import minimize
+
+    n, radius = len(start), 0.15
+    points, values = [np.array(start)], [score(start)]
+    for i in range(n):
+        step = np.zeros(n)
+        step[i] = 0.1 if start[i] < 0.5 else -0.1
+        # Coordinate steps build on the best point so far, so that they also descend.
+        points.append(np.clip(points[int(np.argmin(values))] + step, 0, 1))
+        values.append(score(points[-1]))
+    while True:
+        best = int(np.argmin(values))
+        surface = RBFInterpolator(np.array(points), np.array(values), kernel="cubic", degree=1)
+        low, high = np.clip(points[best] - radius, 0, 1), np.clip(points[best] + radius, 0, 1)
+        found = [
+            minimize(lambda u: surface(u[None])[0], u0, bounds=list(zip(low, high, strict=True)))
+            for u0 in (points[best], *rng.uniform(low, high, (4, n)))
+        ]
+        u = min(found, key=lambda r: r.fun).x
+        if min(np.max(np.abs(u - p)) for p in points) < 1e-3:
+            u = rng.uniform(low, high)
+        value = score(u)
+        radius = min(0.3, 1.5 * radius) if value < values[best] else max(0.02, 0.6 * radius)
+        points.append(u)
+        values.append(value)
+
+
 def random_points(score: Score, start: np.ndarray, rng: np.random.Generator) -> None:
     """The reference every strategy must beat: unrelated points over the whole range."""
     while True:
@@ -62,5 +95,6 @@ def spread_then_cobyqa(score: Score, start: np.ndarray, rng: np.random.Generator
 
 
 STRATEGIES = {
-    f.__name__: f for f in (cobyqa, cobyla, cobyla_wide, random_points, spread_then_cobyqa)
+    f.__name__: f
+    for f in (cobyqa, cobyla, cobyla_wide, random_points, spread_then_cobyqa, surrogate)
 }
