@@ -154,6 +154,27 @@ function physicalChecks(ir: EngineeringIR, layout: LayoutResult): CheckResult[] 
       : []),
   ];
 }
+/** A fixed cell is drawn the same whatever its model is told, so one shape cannot stand for a
+ * range of ratios. Such a layout shows size and routing but would not work as simulated. */
+export function drawnCellChecks(ir: EngineeringIR): CheckResult[] {
+  const ratios: Record<string, number> = {};
+  for (const i of ir.netlist.instances) {
+    if (!hasFixedCell(i.kind) || i.coupling_ratio == null) continue;
+    const [low, high] = ir.technology.components[i.kind]?.validity.parameters.coupling_ratio ?? [];
+    if (low !== high) ratios[i.name] = i.coupling_ratio;
+  }
+  return Object.keys(ratios).length
+    ? [
+        {
+          id: 'drawn_cells_match_models',
+          status: 'not_run',
+          detail:
+            'The process has one drawn coupler shape for every power ratio, and which ratio it really gives is unknown.',
+          evidence: { coupling_ratios: ratios },
+        },
+      ]
+    : [];
+}
 export const layoutNotRunChecks = (): CheckResult[] => [
   {
     id: 'layout_generation',
@@ -270,7 +291,7 @@ export async function verifyArtifacts(
         'Specification, compiled IR, measured pre-tuning state and final IR are rebuilt from the submitted design.',
       ),
     );
-    if (layout) checks.push(...physicalChecks(ir, layout));
+    if (layout) checks.push(...physicalChecks(ir, layout), ...drawnCellChecks(ir));
     else
       checks.push(
         check(

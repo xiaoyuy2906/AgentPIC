@@ -97,6 +97,7 @@ export function summarize(
           cautions.push(
             `Shown at ${number(voltage.voltage_v)} V, between the two switch positions: 0 V sends the light to one output and ${number(switching, 3)} V to the other.`,
           );
+        results.push({ label: `${name}: bandwidth`, value: 'not computed' });
         results.push({ label: `${name}: impedance`, value: `${number(model.impedance_ohm, 3)} Ω` });
       }
     }
@@ -122,6 +123,19 @@ export function summarize(
     row('peak width', widths[near]);
     row('peak spacing', spacing[Math.min(near, spacing.length - 1)]);
   }
+  for (const o of outputs) {
+    // Between its peaks a filter still lets some light through.
+    if (checks.some((c) => c.id === `resonances_${ports[0]}_to_${o.port}`))
+      results.push({
+        label: `${ports[0]} to ${o.port}: lowest between peaks`,
+        value: percent(Math.min(...o.sweep)),
+      });
+  }
+  const placeholder = checks.some((c) => c.id === 'drawn_cells_match_models');
+  if (placeholder)
+    cautions.unshift(
+      'Do not make this layout as it is: its couplers are placeholders, drawn the same whatever split they were given. The simulation used the split asked for; the drawn chip would not.',
+    );
   const ideal = checks.find((c) => c.id === 'electromagnetic_characterization')?.evidence
     .uncharacterized;
   if (Array.isArray(ideal) && ideal.length)
@@ -144,10 +158,13 @@ export function summarize(
     results,
     checks: {
       pass: ids('pass').length,
-      fail: ids('fail'),
+      fail: checks.filter((c) => c.status === 'fail').map((c) => `${c.id}: not met: ${c.detail}`),
       not_run: checks.filter((c) => c.status === 'not_run').map((c) => `${c.id}: ${c.detail}`),
     },
     cautions,
+    ...(placeholder && !ids('fail').length
+      ? { headline: 'simulated, with a placeholder layout' }
+      : {}),
   };
 }
 

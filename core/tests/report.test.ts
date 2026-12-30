@@ -5,7 +5,9 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { projectRoot } from '../src/paths.js';
 import { reportHTML, summaryText, type RunSummary } from '../src/report.js';
+import { compile } from '../src/compiler.js';
 import { Runtime } from '../src/runtime.js';
+import { drawnCellChecks } from '../src/verification.js';
 
 const summary: RunSummary = {
   title: 'a<script>',
@@ -61,7 +63,18 @@ test('a tuned ring says that it must stay tuned and where its peak is', async ()
     assert.match(text!, /NOTE These results hold only while the tuning section/);
     assert.match(text!, /NOTE Computed with ideal, loss-free parts/);
     assert.match(text!, /nearest peak +1550 nm/);
+    assert.match(text!, /lowest between peaks +11\.\d %/);
+    assert.match(text!.split('\n')[1], /NOTE Do not make this layout as it is/);
   } finally {
     await rm(runs, { recursive: true });
   }
+});
+test('one drawn shape for a range of ratios is flagged; a cell with one ratio is not', async () => {
+  const read = async (name: string) =>
+    compile(JSON.parse(await readFile(path.join(projectRoot, `designs/${name}.json`), 'utf8')));
+  const [flag] = drawnCellChecks(await read('ring'));
+  assert.equal(flag.id, 'drawn_cells_match_models');
+  assert.equal(flag.status, 'not_run');
+  for (const name of ['mzm', 'mzm_ltoi'])
+    assert.deepEqual(drawnCellChecks(await read(name)), [], name);
 });

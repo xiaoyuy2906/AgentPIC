@@ -46,7 +46,18 @@ test('full TS runtime creates real GDS and passes independent checks', async () 
   assert.equal(run.status, 'completed', run.error ?? JSON.stringify(run));
   const report = await runtime.verifyRun(run.run_id);
   assert.equal(report.status, 'passed_with_limitations');
-  assert.equal(report.checks.filter((c) => c.status === 'not_run').length, 3);
+  assert.deepEqual(
+    report.checks
+      .filter((c) => c.status === 'not_run')
+      .map((c) => c.id)
+      .sort(),
+    [
+      'drawn_cells_match_models',
+      'electromagnetic_characterization',
+      'foundry_signoff',
+      'measurement_validation',
+    ],
+  );
   assert.ok(report.checks.filter((c) => c.status === 'pass').length >= 33);
   const data = await readFile(await runtime.artifactPath(run.run_id, 'design.gds'));
   assert.equal(data.subarray(0, 4).toString('hex'), '00060002');

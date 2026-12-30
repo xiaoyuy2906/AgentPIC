@@ -5,12 +5,13 @@ import { z } from 'zod';
 /** `circuit.instances.1.length_um` with list positions replaced by the names found there. */
 function place(input: unknown, path: PropertyKey[]): string {
   let at: any = input;
-  return path
+  const where = path
     .map((key) => {
       at = at?.[key];
       return typeof key === 'number' && typeof at?.name === 'string' ? `"${at.name}"` : String(key);
     })
     .join(' › ');
+  return typeof at === 'number' || typeof at === 'string' ? `${where} (you gave ${at})` : where;
 }
 export async function explain(error: unknown, file?: string): Promise<string> {
   if (!file) return 'Refused: name a design file.';

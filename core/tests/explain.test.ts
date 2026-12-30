@@ -26,7 +26,7 @@ test('a refused design names the part and the reason in a sentence', async () =>
   const design = JSON.parse(await readFile(path.join(projectRoot, 'designs/mzm.json'), 'utf8'));
   for (const i of design.circuit.instances) if (i.length_um) i.length_um = -5;
   const text = await refusal(JSON.stringify(design));
-  assert.match(text, /"line" › length_um: .*>0/);
+  assert.match(text, /"line" › length_um \(you gave -5\): .*>0/);
   assert.ok(!text.includes('{'));
   assert.match(await refusal('{"name": '), /not valid JSON/);
 });

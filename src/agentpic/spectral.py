@@ -22,10 +22,18 @@ def sampling_adequacy(
     k, i, j = np.unravel_index(int(np.argmax(error)), error.shape)
     worst = float(error[k, i, j])
     ports = ir.specification.port_order
+    remedy = (
+        ""
+        if worst <= INTERPOLATION_TOLERANCE
+        else (
+            " The peaks are narrower than the wavelength steps: raise sweep_points or lower sweep_span_nm."
+        )
+    )
     return CheckResult(
         id="spectral_sampling",
         status="pass" if worst <= INTERPOLATION_TOLERANCE else "fail",
-        detail="Linear interpolation between exported samples matches the independent reference at every midpoint; sampled-value agreement alone is insufficient.",
+        detail="Linear interpolation between exported samples matches the independent reference at every midpoint; sampled-value agreement alone is insufficient."
+        + remedy,
         evidence={
             "maximum_interpolation_error": worst,
             "tolerance": INTERPOLATION_TOLERANCE,

@@ -38,7 +38,18 @@ for (const name of ['mzi', 'mzi_cascade', 'ring'] as const)
       'artifact_integrity',
     ])
       assert.equal(checked(report, id)?.status, 'pass', `${name}: ${id}`);
-    assert.equal(report.checks.filter((c) => c.status === 'not_run').length, 3);
+    assert.deepEqual(
+      report.checks
+        .filter((c) => c.status === 'not_run')
+        .map((c) => c.id)
+        .sort(),
+      [
+        'drawn_cells_match_models',
+        'electromagnetic_characterization',
+        'foundry_signoff',
+        'measurement_validation',
+      ],
+    );
     const ir = await json(path.join(run.artifact_directory, 'engineering_ir.json'));
     assert.equal(ir.length_source, 'layout');
     const gds = await json(path.join(run.artifact_directory, 'layout.json'));

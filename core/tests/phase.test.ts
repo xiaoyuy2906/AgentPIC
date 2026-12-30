@@ -80,7 +80,19 @@ test('changing the optical phase changes transmission but not core or metal geom
       'demo_metal_rules',
     ])
       assert.equal(checked(report, id)?.status, 'pass', id);
-    assert.equal(report.checks.filter((c) => c.status === 'not_run').length, 4);
+    assert.deepEqual(
+      report.checks
+        .filter((c) => c.status === 'not_run')
+        .map((c) => c.id)
+        .sort(),
+      [
+        'drawn_cells_match_models',
+        'electromagnetic_characterization',
+        'foundry_signoff',
+        'measurement_validation',
+        'phase_actuation_calibration',
+      ],
+    );
     const sim = await json(path.join(run.artifact_directory, 'simulation.json'));
     assert.ok(Math.abs(power(sim, 'out0', 'in0', 100) - expected) < 1e-9);
   }
@@ -157,7 +169,7 @@ test('controlled cascade completes real HTTP/MCP acceptance and exposes both act
     path.join(root, 'acceptance'),
   );
   assert.equal(accepted.status, 'passed_with_limitations');
-  assert.equal(accepted.verification_counts.not_run, 4);
+  assert.equal(accepted.verification_counts.not_run, 5);
   assert.ok(accepted.transport_artifacts_identical.includes('controls.json'));
   const sim = await json(path.join(accepted.http_artifact_directory, 'simulation.json'));
   assert.ok(Math.abs(power(sim, 'out0', 'in0', 100) - 0.5) < 1e-9);
