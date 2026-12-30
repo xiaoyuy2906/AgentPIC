@@ -55,6 +55,18 @@ Two devices published in [autophotonicdesign](https://github.com/flexcompute/aut
 
 The crossing agrees within 0.005 dB (0.116 dB on a 22 nm grid). The splitter comes out with slightly more light than was launched, which is impossible: its reference guide also carries a little light from the plane source that is not in the mode. That bounds the accuracy at about 0.02 dB, so the splitter is lossless within the error and no search can show an improvement on it here.
 
+## A finished 1×2 splitter
+
+[`goals/soi_1x2_broadband.json`](../goals/soi_1x2_broadband.json) asks for at most 0.1 dB, averaged over 1500–1600 nm. The [result](data/soi_1x2_broadband.search.json) meets it on a 27.5 nm grid:
+
+| Wavelength | 1500 nm | 1525 nm | 1550 nm | 1575 nm | 1600 nm | Mean |
+|---|---|---|---|---|---|---|
+| Loss | 0.07 dB | 0.11 dB | 0.02 dB | 0.05 dB | 0.14 dB | **0.081 dB** |
+
+Its shape came in two steps. In the strategy rounds COBYQA took a poor 2.16 dB shape to 0.10 dB on the coarse grid; from there 20 more simulations went from 0.099 to 0.081 dB on the fine one. That last gain is no larger than the error of about 0.02 dB. The two outputs of this symmetric shape differ by up to 1.3 % of the light, which is also numerical error. Fabrication tolerance has not been simulated.
+
+    pnpm --silent agentpic shape-layout goals/soi_1x2_broadband.json docs/data/soi_1x2_broadband.search.json
+
 ## First search: the crossing
 
 The goal file asks for a crossing below 0.1 dB from six widths of its arms. Two searches of 50 simulated shapes each, from the published shape and from a narrow centre, stopped at nearly the same loss. The second one's journal and outline are in [data/soi_crossing.search.json](data/soi_crossing.search.json).

@@ -24,11 +24,14 @@ Always say that the results are simulated, not measured. If something was not co
 | Split light in a chosen ratio | 50/50: the 1×2 splitter below. Other ratios: `designs/mzi_target.json` with the shares as targets, which holds only while tuned. `designs/coupler.json` only repeats the ratio typed in and has no layout |
 | Waveguide route | `designs/waveguide_chain.json` |
 | Something new made of these parts | combine couplers, waveguides, phase shifters and electro-optic lines in one `circuit` |
-| Waveguide crossing or 1×2 splitter shape | copy `goals/soi_crossing.json` or `goals/soi_1x2.json`; see below |
+| Waveguide crossing or 1×2 splitter shape | copy `goals/soi_crossing.json` or `goals/soi_1x2_broadband.json`; see below |
 
-**Crossing or splitter, by default:** give the finished crossing at once, in seconds, and say that it is a stock example in generic silicon, not made for this request:
+**Crossing or splitter, by default:** give the finished one at once, in seconds, and say that it is a stock example in generic silicon, not made for this request:
 
     pnpm --silent agentpic shape-layout goals/soi_crossing.json docs/data/soi_crossing.search.json
+    pnpm --silent agentpic shape-layout goals/soi_1x2_broadband.json docs/data/soi_1x2_broadband.search.json
+
+The second is a 50/50 splitter for 1500–1600 nm.
 
 Say whether the goal was met or missed, and that the layer numbers belong to no foundry. Then offer a search for a shape of their own.
 

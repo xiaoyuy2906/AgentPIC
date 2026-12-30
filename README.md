@@ -47,7 +47,7 @@ The layout is beside it as `design.gds`, which opens in [KLayout](https://www.kl
 | Ring resonators | ✅ | ⚠️ couplers are placeholders |
 | Waveguide routes | ✅ | ✅ |
 | New circuits made of couplers, waveguides, phase shifters and modulator lines | ✅ | ✅ or ⚠️, depending on the process |
-| Waveguide crossings, 1×2 splitters | ✅ 3D shape search, slow | ✅ not tied to a foundry process |
+| Waveguide crossings, 1×2 splitters | ✅ one finished example of each; new shapes by slow 3D search | ✅ not tied to a foundry process |
 | Fibre couplers | tip width only | not yet |
 | Heaters, wavelength multiplexers, polarization devices | not yet | not yet |
 | Lasers, detectors | not yet | not yet |

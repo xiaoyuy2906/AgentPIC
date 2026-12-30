@@ -37,6 +37,22 @@ test('each fault measured on the file fails its own check', () => {
     assert.deepEqual(failed({ port_widths_um: widths }), ['ports_reach_the_edge']);
   assert.throws(() => failed({ accepted: true }), /accepted/);
 });
+test('the stored splitter becomes a layout that meets its goal', async () => {
+  const runs = await mkdtemp(path.join(tmpdir(), 'agentpic-'));
+  try {
+    const run = await layoutShape(
+      await read('goals/soi_1x2_broadband.json'),
+      await read('docs/data/soi_1x2_broadband.search.json'),
+      runs,
+    );
+    assert.equal(run.status, 'completed');
+    assert.match(run.text.split('\n')[0], /goal met/);
+    const gds = await readFile(path.join(run.artifact_directory, 'design.gds'));
+    assert.equal(gds.subarray(0, 4).toString('hex'), '00060002');
+  } finally {
+    await rm(runs, { recursive: true });
+  }
+});
 test('a stored search becomes a layout and a report that says the goal was missed', async () => {
   const runs = await mkdtemp(path.join(tmpdir(), 'agentpic-'));
   try {
