@@ -1,0 +1,12 @@
+{
+  "name": "two_wavelengths",
+  "request": "Light of two wavelengths enters at in0. The first must leave at out0, the second at out1.",
+  "input_port": "in0",
+  "output_ports": ["out0", "out1"],
+  "wavelength_nm": [1510, 1590],
+  "spacing_nm": [10, 40],
+  "minimum_power": 0.98,
+  "maximum_heater_mw": 20,
+  "tasks": 10,
+  "pass_rate": 0.9
+}

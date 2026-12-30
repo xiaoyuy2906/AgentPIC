@@ -1,0 +1,142 @@
+{
+ "challenge": "two_wavelengths",
+ "final": false,
+ "seed": "practice-2",
+ "commit": "f80236b27db1f80c96181277b657b60aaf97398d",
+ "policy_sha256": "7f3acebf10fc0b9e95518df122e4d0a4fb98cb0e14bc9e64d0cf6573a8600ca7",
+ "passed": 10,
+ "tasks": 10,
+ "met": true,
+ "results": [
+  {
+   "wavelength_nm": [
+    1567,
+    1587
+   ],
+   "passed": true,
+   "powers": [
+    0.9999991421970457,
+    0.9999994261907884
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1544,
+    1514
+   ],
+   "passed": true,
+   "powers": [
+    0.9998201852502292,
+    0.9997788271374523
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1520,
+    1556
+   ],
+   "passed": true,
+   "powers": [
+    0.99991583344989,
+    0.9999316051061529
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1558,
+    1529
+   ],
+   "passed": true,
+   "powers": [
+    0.9997296111546053,
+    0.9996316074576658
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1565,
+    1525
+   ],
+   "passed": true,
+   "powers": [
+    0.9996933782773509,
+    0.9997032238692025
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1585,
+    1552
+   ],
+   "passed": true,
+   "powers": [
+    0.9999772806107797,
+    0.999959498168087
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1542,
+    1524
+   ],
+   "passed": true,
+   "powers": [
+    0.9999738044529195,
+    0.999935420821108
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1583,
+    1543
+   ],
+   "passed": true,
+   "powers": [
+    0.9999187692464796,
+    0.999852020711677
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1576,
+    1554
+   ],
+   "passed": true,
+   "powers": [
+    0.9998142486116345,
+    0.9998453350797245
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  },
+  {
+   "wavelength_nm": [
+    1559,
+    1536
+   ],
+   "passed": true,
+   "powers": [
+    0.9999986988132228,
+    0.99998962642662
+   ],
+   "heater_mw": 0,
+   "reasons": []
+  }
+ ]
+}

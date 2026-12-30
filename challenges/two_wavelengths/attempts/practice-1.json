@@ -1,0 +1,173 @@
+{
+ "challenge": "two_wavelengths",
+ "final": false,
+ "seed": "practice-1",
+ "commit": "f80236b27db1f80c96181277b657b60aaf97398d",
+ "policy_sha256": "6ddcc4957289ab8af5ed54717b30a72459dcc4d142550848f771e35bd69719de",
+ "passed": 0,
+ "tasks": 10,
+ "met": false,
+ "results": [
+  {
+   "wavelength_nm": [
+    1532,
+    1552
+   ],
+   "passed": false,
+   "powers": [
+    0.9941565538191106,
+    0.9967559653758821
+   ],
+   "heater_mw": 145.5,
+   "reasons": [
+    "heaters take 145.5 mW"
+   ]
+  },
+  {
+   "wavelength_nm": [
+    1579,
+    1559
+   ],
+   "passed": false,
+   "powers": [
+    0.9229548208464379,
+    0.9299548710637949
+   ],
+   "heater_mw": 145.5,
+   "reasons": [
+    "1579 nm: 92.3 % arrives",
+    "1559 nm: 93.0 % arrives",
+    "heaters take 145.5 mW"
+   ]
+  },
+  {
+   "wavelength_nm": [
+    1590,
+    1551
+   ],
+   "passed": false,
+   "powers": [
+    0.973323492541761,
+    0.9474484127243841
+   ],
+   "heater_mw": 241.07229330114137,
+   "reasons": [
+    "1590 nm: 97.3 % arrives",
+    "1551 nm: 94.7 % arrives",
+    "heaters take 241.1 mW"
+   ]
+  },
+  {
+   "wavelength_nm": [
+    1567,
+    1531
+   ],
+   "passed": false,
+   "powers": [
+    0.974281039740797,
+    0.9499105227663627
+   ],
+   "heater_mw": 191.14458660228271,
+   "reasons": [
+    "1567 nm: 97.4 % arrives",
+    "1531 nm: 95.0 % arrives",
+    "heaters take 191.1 mW"
+   ]
+  },
+  {
+   "wavelength_nm": [
+    1530,
+    1520
+   ],
+   "passed": false,
+   "powers": [
+    0.9697704313834904,
+    0.9571275806312669
+   ],
+   "heater_mw": 191.14458660228271,
+   "reasons": [
+    "1530 nm: 97.0 % arrives",
+    "1520 nm: 95.7 % arrives",
+    "heaters take 191.1 mW"
+   ]
+  },
+  {
+   "wavelength_nm": [
+    1515,
+    1533
+   ],
+   "passed": false,
+   "powers": [
+    0.9626902273219058,
+    0.9621539363376803
+   ],
+   "heater_mw": 120.53614665057069,
+   "reasons": [
+    "1515 nm: 96.3 % arrives",
+    "1533 nm: 96.2 % arrives",
+    "heaters take 120.5 mW"
+   ]
+  },
+  {
+   "wavelength_nm": [
+    1548,
+    1510
+   ],
+   "passed": false,
+   "powers": [
+    0.9999978348844457,
+    0.9663833894471933
+   ],
+   "heater_mw": 191.14458660228271,
+   "reasons": [
+    "1510 nm: 96.6 % arrives",
+    "heaters take 191.1 mW"
+   ]
+  },
+  {
+   "wavelength_nm": [
+    1517,
+    1540
+   ],
+   "passed": false,
+   "powers": [
+    0.9999707104485909,
+    0.9973565681093057
+   ],
+   "heater_mw": 191.14458660228271,
+   "reasons": [
+    "heaters take 191.1 mW"
+   ]
+  },
+  {
+   "wavelength_nm": [
+    1550,
+    1522
+   ],
+   "passed": false,
+   "powers": [
+    0.9994922934232642,
+    0.9841353050479463
+   ],
+   "heater_mw": 241.07229330114137,
+   "reasons": [
+    "heaters take 241.1 mW"
+   ]
+  },
+  {
+   "wavelength_nm": [
+    1514,
+    1551
+   ],
+   "passed": false,
+   "powers": [
+    0.9955326922090841,
+    0.9860404485906245
+   ],
+   "heater_mw": 191.14458660228271,
+   "reasons": [
+    "heaters take 191.1 mW"
+   ]
+  }
+ ]
+}

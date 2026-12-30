@@ -1,0 +1,19 @@
+# Design policies without neural networks
+
+A **policy** here is a short program that turns a request into a chip design at once: no search, no neural network, nothing learned that a person cannot read. An AI agent writes it, sits a practice exam, reads what failed and changes the code. This is heuristic learning, and the rules below follow the [challenge Jiayi Weng (@Trinkle23897)](https://x.com/Trinkle23897) set for robots.
+
+## Rules
+
+1. **No neural network in the policy**, also not hidden in a library or as copied weights. Formulas, classical optimizers and rules of thumb are all fine. Everything that decides the design counts as policy.
+2. **The goal comes first.** `challenge.json` fixes the ranges, the limits and the pass rate (at least 90 % of at least 10 tasks) before the policy is written.
+3. **The judge is separate.** The TypeScript core draws the tasks, runs the whole design flow and reads the simulated spectrum. What a policy claims about its own design counts for nothing.
+4. **Practice is free, the final is not.** Any seed may be used for practice. The final exam runs on a clean commit and draws its tasks from that commit's hash, so nobody can pick easy ones. An exam file is never overwritten.
+5. **Failures stay.** Every exam and every earlier version of the policy is kept in `attempts/`, with the commit, the seed and the result of each task.
+6. **Two numbers are reported:** how many tasks the first version passed, and how many times the policy was changed.
+7. **Say what is real.** All of this is simulation. The counterpart of a real robot is a fabricated, measured chip, and there is none yet.
+
+## Sit an exam
+
+    pnpm -s exam challenges/two_wavelengths my-seed
+
+It takes about two minutes. To try your own policy, copy the folder, rewrite `policy.py` (a task arrives as JSON on standard input, a design leaves on standard output) and open a pull request with its `attempts/`. New tasks, shorter programs and better rules are all welcome; name what you build on.
