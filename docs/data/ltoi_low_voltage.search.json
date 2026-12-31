@@ -1,0 +1,548 @@
+{
+ "goal": "ltoi_low_voltage",
+ "found": true,
+ "journal": [
+  {
+   "round": 0,
+   "signal_width_um": 8,
+   "gap_um": 5.5,
+   "length_um": null,
+   "vpi_v": null,
+   "line_loss_db": null,
+   "impedance_ohm": 58.73772478487601,
+   "microwave_index": 2.0024434779979656
+  },
+  {
+   "round": 0,
+   "signal_width_um": 8,
+   "gap_um": 6.2,
+   "length_um": null,
+   "vpi_v": null,
+   "line_loss_db": null,
+   "impedance_ohm": 61.90784073998691,
+   "microwave_index": 1.982153672205304
+  },
+  {
+   "round": 0,
+   "signal_width_um": 8,
+   "gap_um": 6.9,
+   "length_um": null,
+   "vpi_v": null,
+   "line_loss_db": null,
+   "impedance_ohm": 64.75146489147036,
+   "microwave_index": 1.9673762262280041
+  },
+  {
+   "round": 0,
+   "signal_width_um": 8,
+   "gap_um": 7.6,
+   "length_um": null,
+   "vpi_v": null,
+   "line_loss_db": null,
+   "impedance_ohm": 67.3318756522161,
+   "microwave_index": 1.9563207175155355
+  },
+  {
+   "round": 0,
+   "signal_width_um": 16,
+   "gap_um": 5.5,
+   "length_um": 6100.0,
+   "vpi_v": 4.8046371997328015,
+   "line_loss_db": 0.9958660324670279,
+   "impedance_ohm": 49.73750068914871,
+   "microwave_index": 1.991783897176638
+  },
+  {
+   "round": 0,
+   "signal_width_um": 16,
+   "gap_um": 6.2,
+   "length_um": 9900.0,
+   "vpi_v": 3.4207574365400992,
+   "line_loss_db": 0.3367200180057238,
+   "impedance_ohm": 52.231303243131585,
+   "microwave_index": 1.9759171233867274
+  },
+  {
+   "round": 0,
+   "signal_width_um": 16,
+   "gap_um": 6.9,
+   "length_um": 8550.0,
+   "vpi_v": 4.4983387038245555,
+   "line_loss_db": 0.18270289891771335,
+   "impedance_ohm": 54.47612251195267,
+   "microwave_index": 1.964798186562028
+  },
+  {
+   "round": 0,
+   "signal_width_um": 16,
+   "gap_um": 7.6,
+   "length_um": null,
+   "vpi_v": null,
+   "line_loss_db": null,
+   "impedance_ohm": 56.51943806802001,
+   "microwave_index": 1.9569610562765754
+  },
+  {
+   "round": 0,
+   "signal_width_um": 24,
+   "gap_um": 5.5,
+   "length_um": 6100.0,
+   "vpi_v": 4.801087842007386,
+   "line_loss_db": 0.9958660324670279,
+   "impedance_ohm": 44.97230883439884,
+   "microwave_index": 1.9998420751612496
+  },
+  {
+   "round": 0,
+   "signal_width_um": 24,
+   "gap_um": 6.2,
+   "length_um": 13000.0,
+   "vpi_v": 2.602462654169871,
+   "line_loss_db": 0.44215759940145555,
+   "impedance_ohm": 47.09883296490598,
+   "microwave_index": 1.986353909581695
+  },
+  {
+   "round": 0,
+   "signal_width_um": 24,
+   "gap_um": 6.9,
+   "length_um": 14000.0,
+   "vpi_v": 2.743720465814498,
+   "line_loss_db": 0.2991626415026885,
+   "impedance_ohm": 49.015779055963385,
+   "microwave_index": 1.977153859401475
+  },
+  {
+   "round": 0,
+   "signal_width_um": 24,
+   "gap_um": 7.6,
+   "length_um": 14400.0,
+   "vpi_v": 2.988579640355811,
+   "line_loss_db": 0.2899261361119108,
+   "impedance_ohm": 50.7643167568595,
+   "microwave_index": 1.9708933026484368
+  },
+  {
+   "round": 0,
+   "signal_width_um": 32,
+   "gap_um": 5.5,
+   "length_um": 6100.0,
+   "vpi_v": 4.799260184696949,
+   "line_loss_db": 0.9958660324670279,
+   "impedance_ohm": 41.919465421670154,
+   "microwave_index": 2.0105908901955094
+  },
+  {
+   "round": 0,
+   "signal_width_um": 32,
+   "gap_um": 6.2,
+   "length_um": 12450.0,
+   "vpi_v": 2.7160322740996667,
+   "line_loss_db": 0.42345093173447085,
+   "impedance_ohm": 43.81322159664405,
+   "microwave_index": 1.9985946873112317
+  },
+  {
+   "round": 0,
+   "signal_width_um": 32,
+   "gap_um": 6.9,
+   "length_um": 13650.0,
+   "vpi_v": 2.812197435325426,
+   "line_loss_db": 0.29168357546512125,
+   "impedance_ohm": 45.52115347604923,
+   "microwave_index": 1.9905840406376885
+  },
+  {
+   "round": 0,
+   "signal_width_um": 32,
+   "gap_um": 7.6,
+   "length_um": 14650.0,
+   "vpi_v": 2.9351290614698793,
+   "line_loss_db": 0.29495957597496486,
+   "impedance_ohm": 47.08055422985506,
+   "microwave_index": 1.9852890862410084
+  },
+  {
+   "round": 1,
+   "signal_width_um": 20,
+   "gap_um": 5.85,
+   "length_um": 12300.0,
+   "vpi_v": 2.5664016252379946,
+   "line_loss_db": 0.7983330478933973,
+   "impedance_ohm": 48.22971045118148,
+   "microwave_index": 1.9870954612845335
+  },
+  {
+   "round": 1,
+   "signal_width_um": 20,
+   "gap_um": 6.2,
+   "length_um": 12250.0,
+   "vpi_v": 2.762908547518303,
+   "line_loss_db": 0.4166485071282946,
+   "impedance_ohm": 49.34112896811895,
+   "microwave_index": 1.9805191943023035
+  },
+  {
+   "round": 1,
+   "signal_width_um": 20,
+   "gap_um": 6.55,
+   "length_um": 12150.0,
+   "vpi_v": 2.9739039155730986,
+   "line_loss_db": 0.29635188879734803,
+   "impedance_ohm": 50.39610425984808,
+   "microwave_index": 1.9750534076115012
+  },
+  {
+   "round": 1,
+   "signal_width_um": 24,
+   "gap_um": 5.85,
+   "length_um": 12400.0,
+   "vpi_v": 2.5448138082777247,
+   "line_loss_db": 0.8048235604778965,
+   "impedance_ohm": 46.06516061738818,
+   "microwave_index": 1.9924446824550308
+  },
+  {
+   "round": 1,
+   "signal_width_um": 24,
+   "gap_um": 6.55,
+   "length_um": 13550.0,
+   "vpi_v": 2.665414757482486,
+   "line_loss_db": 0.3304994315394293,
+   "impedance_ohm": 48.0802775828939,
+   "microwave_index": 1.9813233454780437
+  },
+  {
+   "round": 1,
+   "signal_width_um": 28,
+   "gap_um": 5.85,
+   "length_um": 12050.0,
+   "vpi_v": 2.6180648068120176,
+   "line_loss_db": 0.7821067664321494,
+   "impedance_ohm": 44.3261710189792,
+   "microwave_index": 1.9982200371227148
+  },
+  {
+   "round": 1,
+   "signal_width_um": 28,
+   "gap_um": 6.2,
+   "length_um": 12750.0,
+   "vpi_v": 2.6527136132597935,
+   "line_loss_db": 0.4336545686437352,
+   "impedance_ohm": 45.29769313856844,
+   "microwave_index": 1.9925150307617563
+  },
+  {
+   "round": 1,
+   "signal_width_um": 28,
+   "gap_um": 6.55,
+   "length_um": 13350.0,
+   "vpi_v": 2.704440666522466,
+   "line_loss_db": 0.3256212111477034,
+   "impedance_ohm": 46.22027433896349,
+   "microwave_index": 1.987829273190957
+  },
+  {
+   "round": 2,
+   "signal_width_um": 20,
+   "gap_um": 5.5,
+   "length_um": 6100.0,
+   "vpi_v": 4.8025246909647885,
+   "line_loss_db": 0.9958660324670279,
+   "impedance_ohm": 47.054448718844036,
+   "microwave_index": 1.99503773784243
+  },
+  {
+   "round": 2,
+   "signal_width_um": 28,
+   "gap_um": 5.5,
+   "length_um": 6100.0,
+   "vpi_v": 4.800046241723472,
+   "line_loss_db": 0.9958660324670279,
+   "impedance_ohm": 43.29911731153213,
+   "microwave_index": 2.00518320730926
+  },
+  {
+   "round": 3,
+   "signal_width_um": 22,
+   "gap_um": 5.675,
+   "length_um": 9950.0,
+   "vpi_v": 3.057773113596518,
+   "line_loss_db": 0.9987975204378933,
+   "impedance_ohm": 46.52669558904298,
+   "microwave_index": 1.9933144918860046
+  },
+  {
+   "round": 3,
+   "signal_width_um": 22,
+   "gap_um": 5.85,
+   "length_um": 12550.0,
+   "vpi_v": 2.5147993208565373,
+   "line_loss_db": 0.8145593293546453,
+   "impedance_ohm": 47.084277381901664,
+   "microwave_index": 1.9896743846361507
+  },
+  {
+   "round": 3,
+   "signal_width_um": 22,
+   "gap_um": 6.025,
+   "length_um": 12850.0,
+   "vpi_v": 2.5445664991584533,
+   "line_loss_db": 0.5793474766521095,
+   "impedance_ohm": 47.62622951786175,
+   "microwave_index": 1.9863724304462884
+  },
+  {
+   "round": 3,
+   "signal_width_um": 24,
+   "gap_um": 5.675,
+   "length_um": 9950.0,
+   "vpi_v": 3.057320474883153,
+   "line_loss_db": 0.9987975204378933,
+   "impedance_ohm": 45.52666199205187,
+   "microwave_index": 1.9959607123756986
+  },
+  {
+   "round": 3,
+   "signal_width_um": 24,
+   "gap_um": 6.025,
+   "length_um": 12700.0,
+   "vpi_v": 2.574178358503407,
+   "line_loss_db": 0.5725846656406063,
+   "impedance_ohm": 46.588587937116955,
+   "microwave_index": 1.9892596651379335
+  },
+  {
+   "round": 3,
+   "signal_width_um": 26,
+   "gap_um": 5.675,
+   "length_um": 9950.0,
+   "vpi_v": 3.0569344328945123,
+   "line_loss_db": 0.9987975204378933,
+   "impedance_ohm": 44.62983708193361,
+   "microwave_index": 1.99871936438034
+  },
+  {
+   "round": 3,
+   "signal_width_um": 26,
+   "gap_um": 5.85,
+   "length_um": 12200.0,
+   "vpi_v": 2.586179520432932,
+   "line_loss_db": 0.7918425353088983,
+   "impedance_ohm": 45.15127403062741,
+   "microwave_index": 1.9953141187656416
+  },
+  {
+   "round": 3,
+   "signal_width_um": 26,
+   "gap_um": 6.025,
+   "length_um": 12550.0,
+   "vpi_v": 2.604563468544354,
+   "line_loss_db": 0.5658218546291032,
+   "impedance_ohm": 45.658133215365396,
+   "microwave_index": 1.992233432899483
+  },
+  {
+   "round": 4,
+   "signal_width_um": 20,
+   "gap_um": 5.675,
+   "length_um": 9950.0,
+   "vpi_v": 3.0583108997049235,
+   "line_loss_db": 0.9987975204378933,
+   "impedance_ohm": 47.650624093175686,
+   "microwave_index": 1.9908757958433254
+  },
+  {
+   "round": 4,
+   "signal_width_um": 20,
+   "gap_um": 6.025,
+   "length_um": 12350.0,
+   "vpi_v": 2.648124755171548,
+   "line_loss_db": 0.5568047732804322,
+   "impedance_ohm": 48.792529838989026,
+   "microwave_index": 1.9836612405552148
+  },
+  {
+   "round": 5,
+   "signal_width_um": 21,
+   "gap_um": 5.75,
+   "length_um": 12150.0,
+   "vpi_v": 2.544331519548841,
+   "line_loss_db": 0.9977737171490375,
+   "impedance_ohm": 47.31684842434918,
+   "microwave_index": 1.9904331487139848
+  },
+  {
+   "round": 5,
+   "signal_width_um": 21,
+   "gap_um": 5.85,
+   "length_um": 12600.0,
+   "vpi_v": 2.505046798701058,
+   "line_loss_db": 0.8178045856468948,
+   "impedance_ohm": 47.639658558991485,
+   "microwave_index": 1.9883537176049515
+  },
+  {
+   "round": 5,
+   "signal_width_um": 21,
+   "gap_um": 5.95,
+   "length_um": 12800.0,
+   "vpi_v": 2.516658928923934,
+   "line_loss_db": 0.6674061106827824,
+   "impedance_ohm": 47.95696406756582,
+   "microwave_index": 1.986391622524341
+  },
+  {
+   "round": 5,
+   "signal_width_um": 22,
+   "gap_um": 5.75,
+   "length_um": 12150.0,
+   "vpi_v": 2.5441107455085215,
+   "line_loss_db": 0.9977737171490375,
+   "impedance_ohm": 46.76738928352142,
+   "microwave_index": 1.9917154596058388
+  },
+  {
+   "round": 5,
+   "signal_width_um": 22,
+   "gap_um": 5.95,
+   "length_um": 12700.0,
+   "vpi_v": 2.536235725455859,
+   "line_loss_db": 0.6621920004430732,
+   "impedance_ohm": 47.39576866625692,
+   "microwave_index": 1.987749311071867
+  },
+  {
+   "round": 5,
+   "signal_width_um": 23,
+   "gap_um": 5.75,
+   "length_um": 12150.0,
+   "vpi_v": 2.5439081118241353,
+   "line_loss_db": 0.9977737171490375,
+   "impedance_ohm": 46.24906252207968,
+   "microwave_index": 1.993047213236171
+  },
+  {
+   "round": 5,
+   "signal_width_um": 23,
+   "gap_um": 5.85,
+   "length_um": 12450.0,
+   "vpi_v": 2.5347877600909308,
+   "line_loss_db": 0.8080688167701461,
+   "impedance_ohm": 46.56037130856619,
+   "microwave_index": 1.9910422189077719
+  },
+  {
+   "round": 5,
+   "signal_width_um": 23,
+   "gap_um": 5.95,
+   "length_um": 12650.0,
+   "vpi_v": 2.5460396725458367,
+   "line_loss_db": 0.6595849453232185,
+   "impedance_ohm": 46.86638416410696,
+   "microwave_index": 1.9891519616995297
+  },
+  {
+   "round": 6,
+   "signal_width_um": 20,
+   "gap_um": 5.75,
+   "length_um": 12150.0,
+   "vpi_v": 2.544573034776585,
+   "line_loss_db": 0.9977737171490375,
+   "impedance_ohm": 47.90060129791551,
+   "microwave_index": 1.9892157722449981
+  },
+  {
+   "round": 6,
+   "signal_width_um": 20,
+   "gap_um": 5.95,
+   "length_um": 12450.0,
+   "vpi_v": 2.5876754251548943,
+   "line_loss_db": 0.6491567248438002,
+   "impedance_ohm": 48.55319947305849,
+   "microwave_index": 1.9850938982921185
+  },
+  {
+   "round": 7,
+   "signal_width_um": 20.5,
+   "gap_um": 5.75,
+   "length_um": 12150.0,
+   "vpi_v": 2.5444494891131533,
+   "line_loss_db": 0.9977737171490375,
+   "impedance_ohm": 47.604220754529514,
+   "microwave_index": 1.9898152581096595
+  },
+  {
+   "round": 7,
+   "signal_width_um": 20.5,
+   "gap_um": 5.85,
+   "length_um": 12650.0,
+   "vpi_v": 2.4952661398528146,
+   "line_loss_db": 0.8210498419391444,
+   "impedance_ohm": 47.930130876505714,
+   "microwave_index": 1.9877157197609339
+  },
+  {
+   "round": 7,
+   "signal_width_um": 20.5,
+   "gap_um": 5.95,
+   "length_um": 12650.0,
+   "vpi_v": 2.5466291600774134,
+   "line_loss_db": 0.6595849453232185,
+   "impedance_ohm": 48.25048513939015,
+   "microwave_index": 1.9857341974866727
+  },
+  {
+   "round": 7,
+   "signal_width_um": 21.5,
+   "gap_um": 5.75,
+   "length_um": 12150.0,
+   "vpi_v": 2.5442186983444968,
+   "line_loss_db": 0.9977737171490375,
+   "impedance_ohm": 47.03803688601359,
+   "microwave_index": 1.9910672337059854
+  },
+  {
+   "round": 7,
+   "signal_width_um": 21.5,
+   "gap_um": 5.85,
+   "length_um": 12600.0,
+   "vpi_v": 2.504930883090793,
+   "line_loss_db": 0.8178045856468948,
+   "impedance_ohm": 47.357841033572114,
+   "microwave_index": 1.9890072800135163
+  },
+  {
+   "round": 7,
+   "signal_width_um": 21.5,
+   "gap_um": 5.95,
+   "length_um": 12750.0,
+   "vpi_v": 2.526406323616104,
+   "line_loss_db": 0.6647990555629278,
+   "impedance_ohm": 47.672195372035674,
+   "microwave_index": 1.9870639857810797
+  }
+ ],
+ "search_best": {
+  "signal_width_um": 20.5,
+  "gap_um": 5.85,
+  "length_um": 12650.0,
+  "vpi_v": 2.4952661398528146,
+  "line_loss_db": 0.8210498419391444,
+  "impedance_ohm": 47.930130876505714,
+  "microwave_index": 1.9877157197609339
+ },
+ "drawn": {
+  "meets_goal": true,
+  "signal_width_um": 20.5,
+  "gap_um": 5.85,
+  "length_um": 12350.0,
+  "vpi_v": 2.5650218104444993,
+  "line_loss_db": 0.7668160398766449,
+  "response_at_goal_db": -2.9992954962767433,
+  "highest_reflection_db": -15.054961058825452,
+  "impedance_ohm": 47.94660631206739,
+  "microwave_index": 1.9872931162519216,
+  "metal_loss_db_per_cm": 0.4209036760134776
+ }
+}

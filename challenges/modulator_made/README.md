@@ -18,7 +18,18 @@ After practice-1 the bandwidth asked for was raised from 45–62 % to 62–72 % 
 
 All four failures of the first final exam needed 0.01 to 0.04 V too much, while their bandwidth had 8 to 28 % to spare. The recipe added 12 % for an efficiency that may be 12 % low, but 1 / 0.88 is 1.136. The second version covers the worst efficiency exactly and gives the rest to bandwidth. Two practice exams had not shown this: only efficiencies below 0.893 do, about one chip in ten.
 
-The one failure of the second final exam is of another kind: below 2.83 V it reached 33.8 of 34.9 GHz. A shorter line would need too much voltage, so no length of these electrodes makes that chip pass. It takes better electrodes.
+The one failure of the second final exam is of another kind: below 2.83 V it reached 33.8 of 34.9 GHz. A shorter line would need too much voltage, so no length of these electrodes makes that chip pass.
+
+**Would other electrodes help? Not enough.** A search for the lowest voltage at 40 GHz (52 cross-sections, [goal](../../goals/ltoi_low_voltage.json), [result](../../docs/data/ltoi_low_voltage.search.json)) chose a 20.5 µm signal line. It reflects less, but on the failed task, with that chip's resistance and the length that covers the worst efficiency, it is slower:
+
+| Signal / gap | Bandwidth, 34.9 GHz asked |
+|---|---|
+| 15 / 5.85 µm, in use | 34.1 GHz |
+| 20.5 / 5.85 µm, found by the search | 32.4 GHz |
+| 12 / 5.85 µm | 34.6 GHz |
+| 22 / 5.75 µm | 32.0 GHz |
+
+The search had also been told to keep reflections below −15 dB, which the exam does not ask. The policy therefore keeps its electrodes, and the task counts as failed. These figures come from a coarser mesh than the exam's.
 
 ## The errors
 

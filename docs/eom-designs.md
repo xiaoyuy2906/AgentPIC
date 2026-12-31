@@ -167,6 +167,8 @@ Each round proposes signal widths and gaps around the best so far. The TypeScrip
 
 The first search exploited the evaluation: it chose an 8 µm signal with about 33 Ω of direct-current resistance, which the model ignored, and a 61 Ω impedance, which the goal did not forbid. The resistance is now in the model and the reflection in the goal.
 
+A second goal, `goals/ltoi_low_voltage.json`, asks for 40 GHz with the same reflection and at most 1 dB of line loss. The search found a 20.5 µm signal line with a 5.85 µm gap: 2.57 V at 12.35 mm. `cpw_15_5p85` meets that goal only up to 8.95 mm and 3.54 V, because longer lines reflect more than −15 dB. Its voltage per length is the same, and without the limit on reflection it is the faster of the two. The new line is a proposal and not in the PDK.
+
 The optimum sits close to the metal, where absorption changes quickly: 0.42 dB/cm at a 5.85 µm gap, 0.26 at 6 µm. It depends on the assumed gold.
 
 ## Foundry design-rule check
