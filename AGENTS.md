@@ -47,6 +47,11 @@ The demonstration process `sin_demo_v1` draws each coupler as two guides side by
 - `coupling_ratio` can be 0.07 to 0.98. It holds at 1550 nm; a 0.5 coupler gives about 0.39 at 1500 nm and 0.62 at 1600 nm, and the simulation includes this.
 - `coupling_ratio` of a ring's couplers sets its sharpness: 0.5 gives broad peaks and lets about 11 % through between them, 0.1 gives peaks about seven times narrower and lets about 0.3 % through.
 - A longer ring puts the peaks closer together.
+- **Drop one wavelength, 1530 to 1570 nm, and let neighbours 3 to 8 nm away pass:** a program that has passed an exam writes the design. List the channel, its two edges 0.05 nm away, then both neighbours:
+
+      echo '{"input_port": "in0", "channels": [{"wavelength_nm": 1550, "output_port": "out1"}, {"wavelength_nm": 1549.95, "output_port": "out1"}, {"wavelength_nm": 1550.05, "output_port": "out1"}, {"wavelength_nm": 1545, "output_port": "out0"}, {"wavelength_nm": 1555, "output_port": "out0"}]}' | uv run --locked python challenges/ring_filter_made/policy.py > my-designs/ring.json
+
+  Set its `name` and run it. Pass on that a made chip works only after its two heaters are set (then about 90 % of virtual chips do), that its peaks repeat about every 1.1 nm, and that losses are left out.
 - If `spectral_sampling` fails, the peaks are too narrow for the wavelength steps: raise `sweep_points` or lower `sweep_span_nm`.
 
 ## Two wavelengths
