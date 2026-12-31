@@ -91,6 +91,24 @@ test('virtual chips spread as stated, differ from seed to seed and are not shown
   assert.deepEqual(Object.keys(examTasks(made, 'a')[0]), ['input_port', 'channels']);
   assert.deepEqual(examChips(challenge, 'a'), []);
 });
+const filter = JSON.parse(
+  await readFile(path.join(projectRoot, 'challenges/ring_filter_made/challenge.json'), 'utf8'),
+);
+test('a filter task asks for one passband and for the neighbours on both sides', () => {
+  for (let seed = 0; seed < 50; seed++)
+    for (const { channels } of examTasks(filter, `${seed}`)) {
+      assert.deepEqual(
+        channels.map((c) => c.output_port),
+        ['out1', 'out1', 'out1', 'out0', 'out0'],
+      );
+      const [middle, ...rest] = channels.map((c) => c.wavelength_nm);
+      const spacing = rest[3] - middle;
+      assert.ok(middle >= 1530 && middle <= 1570 && spacing >= 3 && spacing <= 8);
+      const offsets = rest.map((w) => Number((w - middle).toFixed(6)));
+      assert.deepEqual(offsets, [-0.05, 0.05, -spacing, spacing]);
+    }
+  assert.throws(() => examTasks({ ...filter, passband_nm: 3 }, 'a'), /narrower/);
+});
 test('a chip passes once its heaters are set, within their limits, and zero-shot is kept apart', () => {
   const [task] = examTasks(made, 'a');
   const cool = [{ power_mw: 100, rise_k: 200 }];

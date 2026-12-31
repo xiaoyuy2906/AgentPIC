@@ -26,6 +26,9 @@ export const ChallengeSchema = z
     output_ports: z.array(z.string().min(1)).min(2),
     wavelength_nm: range,
     spacing_nm: range,
+    // With it, a task is one channel this wide for the first output, and the neighbours on both
+    // sides, one spacing away, for the second.
+    passband_nm: z.number().positive().optional(),
     minimum_power: z.number().gt(0.5).max(1),
     maximum_heater_mw: z.number().nonnegative(),
     tasks: z.number().int().min(10),
@@ -37,6 +40,10 @@ export const ChallengeSchema = z
   .refine(
     (c) => (c.output_ports.length - 1) * c.spacing_nm[1] <= c.wavelength_nm[1] - c.wavelength_nm[0],
     'the widest channels do not fit the wavelength range',
+  )
+  .refine(
+    (c) => !c.passband_nm || (c.output_ports.length === 2 && c.passband_nm < c.spacing_nm[0]),
+    'a passband needs two outputs and must be narrower than the spacing',
   );
 export type Challenge = z.infer<typeof ChallengeSchema>;
 export interface ExamTask {
@@ -87,6 +94,22 @@ export function examTasks(input: unknown, seed: string): ExamTask[] {
   const [first, last] = challenge.wavelength_nm;
   return Array.from({ length: challenge.tasks }, () => {
     const spacing = draw(...challenge.spacing_nm);
+    if (challenge.passband_nm) {
+      const [own, others] = challenge.output_ports;
+      const middle = draw(first, last);
+      const half = challenge.passband_nm / 2;
+      const channel = (offset: number, output_port: string) => ({
+        wavelength_nm: Number((middle + offset).toFixed(6)),
+        output_port,
+      });
+      return {
+        input_port: challenge.input_port,
+        channels: [
+          ...[0, -half, half].map((offset) => channel(offset, own)),
+          ...[-spacing, spacing].map((offset) => channel(offset, others)),
+        ],
+      };
+    }
     const width = spacing * (challenge.output_ports.length - 1);
     const lowest = draw(first, last - width);
     const wavelengths = challenge.output_ports.map((_, i) => lowest + i * spacing);

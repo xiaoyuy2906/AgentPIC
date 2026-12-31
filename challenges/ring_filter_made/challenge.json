@@ -1,0 +1,21 @@
+{
+  "name": "ring_filter_made",
+  "request": "Light enters at in0. One wavelength, with a passband 0.1 nm wide, must leave at out1. Its neighbours on both sides must stay at out0. The chip has fabrication errors nobody knows in advance; its heaters may be set once it is made.",
+  "input_port": "in0",
+  "output_ports": ["out1", "out0"],
+  "wavelength_nm": [1530, 1570],
+  "spacing_nm": [3, 8],
+  "passband_nm": 0.1,
+  "minimum_power": 0.85,
+  "maximum_heater_mw": 300,
+  "tasks": 10,
+  "pass_rate": 0.9,
+  "fabrication": {
+    "width_nm": 10,
+    "thickness_nm": 4,
+    "core_index": 0.005,
+    "local_width_nm": 1,
+    "maximum_heater_rise_k": 300,
+    "basis": "Standard deviations, assumed. A published 2024 wafer study found 2.6 nm in width and 1.1 nm in thickness across one wafer; these are larger to cover different runs."
+  }
+}

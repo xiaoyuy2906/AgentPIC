@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -72,3 +73,31 @@ def test_another_solver_shifts_the_light_only_by_what_it_finds(ir):
     same = {"effective_index": 0, "group_index": 0, "per_um": 0}
     assert light(same) == pytest.approx(light(None), abs=1e-12)
     assert min(light(same | {"effective_index": 0.01})) < 0.9
+
+
+def test_a_ring_without_errors_drops_its_channel_and_passes_the_neighbours(tmp_path):
+    folder = ROOT / "challenges/ring_filter_made"
+    channels = [
+        {"wavelength_nm": 1550 + offset, "output_port": port}
+        for offset, port in (
+            (0, "out1"),
+            (-0.05, "out1"),
+            (0.05, "out1"),
+            (-4, "out0"),
+            (4, "out0"),
+        )
+    ]
+    task = json.dumps({"input_port": "in0", "channels": channels})
+    python = [sys.executable, str(folder / "policy.py")]
+    design = subprocess.run(python, input=task, capture_output=True, text=True, check=True).stdout
+    file = tmp_path / "ring.json"
+    file.write_text(design)
+    command = ["node", "--import", "tsx", "core/src/cli.ts", "compile", str(file)]
+    ring = EngineeringIR.model_validate_json(
+        subprocess.check_output(command, cwd=ROOT), strict=True
+    )
+    limits = {"maximum_heater_mw": 300, "maximum_heater_rise_k": 300}
+    powers = measure(ring, NONE, "in0", channels, limits)["as_made"]
+    share = json.loads(design)["circuit"]["instances"][0]["coupling_ratio"]
+    assert powers[0] > 0.99 and min(powers[1:3]) > 0.85
+    assert powers[3:] == pytest.approx([1 - (share / (2 - share)) ** 2] * 2, abs=0.01)
