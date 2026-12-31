@@ -55,12 +55,24 @@ def with_errors(ir: EngineeringIR, errors: dict, per_unit: dict) -> EngineeringI
     return made
 
 
-def measure(ir: EngineeringIR, chip: dict, input_port: str, channels: list, limits: dict) -> dict:
-    """Power of each channel at its output, with the design's phases and with the best allowed."""
+def measure(
+    ir: EngineeringIR,
+    chip: dict,
+    input_port: str,
+    channels: list,
+    limits: dict,
+    solver_change: dict | None = None,
+) -> dict:
+    """Power of each channel at its output, with the design's phases and with the best allowed.
+
+    `solver_change` shifts the models to what another solver finds for the same drawn guide.
+    """
     from scipy.optimize import differential_evolution
 
     per_unit = sensitivities(ir)
     made = with_errors(ir, chip, per_unit)
+    if solver_change:
+        made = with_errors(made, {"solver": 1}, {"solver": solver_change})
     guides = sorted(
         (i for i in made.netlist.instances if i.kind in ("waveguide", "phase_shifter")),
         key=lambda i: i.name,

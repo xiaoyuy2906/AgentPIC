@@ -63,3 +63,12 @@ def test_the_solved_sensitivities_belong_to_the_guide_in_the_pdk():
     solved = json.loads((ROOT / "pdks/sin_demo_v1.strip.sensitivity.json").read_text())
     for quantity, value in solved["pdk"].items():
         assert solved["nominal"][quantity] == pytest.approx(value, rel=0.005), quantity
+
+
+def test_another_solver_shifts_the_light_only_by_what_it_finds(ir):
+    def light(change):
+        return measure(ir, NONE, "in0", CHANNELS, LIMITS, solver_change=change)["as_made"]
+
+    same = {"effective_index": 0, "group_index": 0, "per_um": 0}
+    assert light(same) == pytest.approx(light(None), abs=1e-12)
+    assert min(light(same | {"effective_index": 0.01})) < 0.9

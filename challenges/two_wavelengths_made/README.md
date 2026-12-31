@@ -30,5 +30,5 @@ These are assumptions, fixed before the first exam. For comparison, a [published
 ## What this does not show
 
 - A virtual chip is a model. No chip was made, so there is no real zero-shot rate yet.
-- The errors change the same compact models the design uses. A second solver has not checked them.
+- The errors change the same compact models the design uses. A second solver agrees on the [error-free guide](../two_wavelengths/README.md#with-a-second-solver), but only one has solved what the errors do.
 - The judge sets the heaters with perfect knowledge of the light at both outputs. Crosstalk between heaters, reflections and loss are left out.
