@@ -207,3 +207,36 @@ export function judgeExam(
     met: passed / outcomes.length >= challenge.pass_rate,
   };
 }
+/** One task sat by the version in use and by its revision. */
+export interface Replay {
+  /** From an earlier exam, or new to both. */
+  earlier: boolean;
+  before: boolean;
+  after: boolean;
+}
+/**
+ * Whether a revision replaces the version in use: it must not pass fewer of the earlier tasks, and
+ * it must pass more in all, or as many with shorter code.
+ */
+export function judgeRevision(replays: Replay[], size: { before: number; after: number }) {
+  const earlier = replays.filter((r) => r.earlier);
+  if (!earlier.length || replays.length - earlier.length < 10)
+    throw new Error('a comparison needs earlier tasks and at least 10 new ones');
+  const count = (rows: Replay[], key: 'before' | 'after') => rows.filter((r) => r[key]).length;
+  const passed = { before: count(replays, 'before'), after: count(replays, 'after') };
+  const reasons: string[] = [];
+  if (count(earlier, 'after') < count(earlier, 'before'))
+    reasons.push('it passes fewer of the earlier tasks');
+  if (passed.after < passed.before) reasons.push('it passes fewer tasks in all');
+  if (passed.after === passed.before && !(size.after < size.before))
+    reasons.push('it passes no more tasks and is not shorter');
+  const lost = replays.filter((r) => r.before && !r.after).length;
+  return {
+    passed,
+    tasks: replays.length,
+    earlier: earlier.length,
+    lost,
+    kept: !reasons.length,
+    reasons,
+  };
+}

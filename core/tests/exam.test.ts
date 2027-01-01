@@ -7,6 +7,7 @@ import {
   examTasks,
   judgeChip,
   judgeExam,
+  judgeRevision,
   judgeTask,
   type Measured,
 } from '../src/exam.js';
@@ -124,4 +125,21 @@ test('a chip passes once its heaters are set, within their limits, and zero-shot
   assert.match(refused({}, [{ power_mw: 10, rise_k: 400 }]), /400 K hotter/);
   assert.match(refused({}, cool, ['a check failed']), /a check failed/);
   assert.throws(() => judgeChip(made, task, { ...chip, calibrated: [1] }, cool), /per channel/);
+});
+test('a revision stays only if it loses nothing earlier and gains something', () => {
+  const rows = (earlier: boolean, before: boolean, after: boolean, count: number) =>
+    Array.from({ length: count }, () => ({ earlier, before, after }));
+  const same = [...rows(true, true, true, 5), ...rows(false, true, true, 10)];
+  const size = { before: 100, after: 100 };
+  const repaired = judgeRevision([...same, ...rows(true, false, true, 1)], size);
+  assert.deepEqual([repaired.kept, repaired.passed.before, repaired.passed.after], [true, 15, 16]);
+  const forgetful = [...same, ...rows(true, true, false, 1), ...rows(false, false, true, 5)];
+  const verdict = judgeRevision(forgetful, size);
+  assert.deepEqual([verdict.kept, verdict.lost], [false, 1]);
+  assert.match(verdict.reasons.join(), /fewer of the earlier/);
+  assert.equal(judgeRevision(same, size).kept, false);
+  assert.equal(judgeRevision(same, { before: 100, after: 90 }).kept, true);
+  assert.equal(judgeRevision([...same, ...rows(false, true, false, 1)], size).kept, false);
+  assert.throws(() => judgeRevision(rows(false, true, true, 20), size), /earlier tasks/);
+  assert.throws(() => judgeRevision(rows(true, true, true, 20), size), /new ones/);
 });

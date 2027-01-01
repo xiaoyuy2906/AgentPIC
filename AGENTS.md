@@ -19,7 +19,7 @@ Always say that the results are simulated, not measured. If something was not co
 | Electro-optic modulator or voltage switch | `designs/mzm_ltoi_100g.json` (lithium tantalate), `designs/mzm.json` (lithium niobate), `designs/mzm_low_voltage.json` (lithium niobate, below 2 V) |
 | Interferometer or wavelength filter | `designs/mzi.json`; with a target `designs/mzi_target.json` |
 | Tunable interferometer | `designs/mzi_tunable.json` (you set the phase; the run gives the heater power for it, see heaters below) |
-| Separate or combine two wavelengths (WDM) | the program under two wavelengths below; `designs/wdm_2ch.json` is a finished example for 1540 and 1560 nm |
+| Separate or combine two or four wavelengths (WDM) | the programs under two wavelengths below; `designs/wdm_2ch.json` is a finished example for 1540 and 1560 nm |
 | Several filter stages | `designs/mzi_cascade.json`, `designs/mzi_cascade_target.json` |
 | Ring resonator or add-drop filter | `designs/ring.json`; resonance at a wavelength `designs/ring_target.json`, which works only while its tuning section is held at the printed phase. Say so. See rings below. |
 | Split light in a chosen ratio | `designs/power_split.json`: `coupling_ratio` is the share that leaves at `out1`, the rest leaves at `out0`. The ratio drifts with wavelength; for an even split over 1500–1600 nm use the 1×2 splitter below |
@@ -62,6 +62,12 @@ For any two wavelengths within 1510–1590 nm and 10–40 nm apart, a small prog
 
 Set its `name`, run it as usual and read the power at both wavelengths in the report. Outside that range it has not been examined. Pass on that a made chip needs its two heaters set (as made, only 2 of 10 virtual chips with fabrication errors worked; after setting, all 10), and that the channels are narrow: for channels 20 nm apart, about 15 % of the light takes the wrong output 5 nm away from a channel's centre.
 
+**Four evenly spaced wavelengths**, 5 to 15 nm apart within 1510–1590 nm, one output each:
+
+    echo '{"input_port": "in0", "channels": [{"wavelength_nm": 1535, "output_port": "out0"}, {"wavelength_nm": 1545, "output_port": "out1"}, {"wavelength_nm": 1555, "output_port": "out2"}, {"wavelength_nm": 1565, "output_port": "out3"}]}' | uv run --locked python challenges/four_wavelengths_made/policy.py > my-designs/four.json
+
+The same warnings hold, more strongly: as made, hardly any virtual chip worked; after setting its six heaters, all did.
+
 ## Heaters
 
 A `phase_shifter` is a guide under a heater. The design states the phase, `phase_rad`; the run prints the heater's power and how much hotter than the chip it gets. The voltage is not computed.
@@ -99,4 +105,4 @@ Lasers, detectors and complete fibre couplers, among others. `pnpm --silent agen
 
 ## Changing the code
 
-Read `docs/structure.md` first. Python computes; TypeScript and Zod check everything. The engine never names a device. Use existing open-source solvers. Tests: `pnpm test` and `uv run pytest -q`.
+Read `docs/structure.md` first, and `challenges/LESSONS.md` before writing or revising a program in `challenges/`; `pnpm -s compare` decides whether a revision stays. Python computes; TypeScript and Zod check everything. The engine never names a device. Use existing open-source solvers. Tests: `pnpm test` and `uv run pytest -q`.

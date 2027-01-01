@@ -10,6 +10,7 @@
     "generate:python": "uv run datamodel-codegen --input schemas/contracts.schema.json --input-file-type jsonschema --output src/agentpic/ir.py --output-model-type pydantic_v2.BaseModel --target-python-version 3.12 --use-standard-collections --use-union-operator --use-annotated --field-constraints --enum-field-as-literal all --disable-timestamp --use-title-as-name --use-default --formatters ruff-check ruff-format --collapse-root-models --strict-nullable --use-type-alias --base-class agentpic.model_base.ContractModel",
     "generate": "pnpm run generate:designs && pnpm run generate:schemas && pnpm run generate:python && pnpm run generate:capabilities",
     "exam": "tsx scripts/exam.ts",
+    "compare": "tsx scripts/compare.ts",
     "acceptance": "tsx scripts/acceptance.ts",
     "format": "prettier --write core designs scripts/*.ts",
     "format:check": "prettier --check core designs scripts/*.ts",

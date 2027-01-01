@@ -7,6 +7,7 @@ One wavelength between 1530 and 1570 nm, with a passband 0.1 nm wide, must leave
 | [practice-1](attempts/practice-1.json) | [first version](attempts/policy-1.py) | 6 / 10 |
 | [practice-2](attempts/practice-2.json) | [second version](attempts/policy-2.py) | 9 / 10 |
 | [final](attempts/final-122a94b.json), tasks from commit `122a94b` | [third version](policy.py), frozen | **9 / 10** |
+| [many-1](attempts/many-1.json), 200 new tasks, after the final | the same | 189 / 200 |
 
 **Revisions: 2. Before its heaters were set, no chip worked.** A guide 3 nm too thick already moves a ring's peaks by a whole spacing, so a ring always has to be tuned.
 
@@ -20,7 +21,7 @@ Ten tasks leave much to luck, so all three versions were also tried on the same 
 
     uv run --locked python challenges/ring_filter_made/pass_rate.py challenges/ring_filter_made/policy.py 200 7
 
-At 90 % the third version sits right at the limit: another final exam could also end with 8 of 10.
+At 90 to 95 % the third version sits close to the limit: another final exam could also end with 8 of 10. Of the 11 failures in many-1, eight came within 2 % of the 85 % with their heaters set, all with neighbours 4 or 5 nm away. In the other three the peak lay just past its channel; heaters only push it further, almost a whole turn would have been needed, and the judge found nothing better than leaving them off. Three tasks of that exam timed out because the computer was paused, and were sat again.
 
 ## What the feedback changed
 

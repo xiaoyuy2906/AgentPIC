@@ -75,8 +75,27 @@ def test_another_solver_shifts_the_light_only_by_what_it_finds(ir):
     assert min(light(same | {"effective_index": 0.01})) < 0.9
 
 
+def program(challenge: str, channels: list, tmp_path) -> tuple[dict, EngineeringIR]:
+    """What a challenge's program designs for these channels, and the same compiled."""
+    task = json.dumps({"input_port": "in0", "channels": channels})
+    python = [sys.executable, str(ROOT / "challenges" / challenge / "policy.py")]
+    design = subprocess.run(python, input=task, capture_output=True, text=True, check=True).stdout
+    file = tmp_path / "design.json"
+    file.write_text(design)
+    command = ["node", "--import", "tsx", "core/src/cli.ts", "compile", str(file)]
+    compiled = subprocess.check_output(command, cwd=ROOT)
+    return json.loads(design), EngineeringIR.model_validate_json(compiled, strict=True)
+
+
+@pytest.mark.parametrize("spacing", [-15, 5])
+def test_four_wavelengths_without_errors_leave_at_their_own_outputs(spacing, tmp_path):
+    channels = [{"wavelength_nm": 1555 + spacing * i, "output_port": f"out{i}"} for i in range(4)]
+    _, four = program("four_wavelengths_made", channels, tmp_path)
+    limits = {"maximum_heater_mw": 450, "maximum_heater_rise_k": 300}
+    assert min(measure(four, NONE, "in0", channels, limits)["as_made"]) > 0.97
+
+
 def test_a_ring_without_errors_drops_its_channel_and_passes_the_neighbours(tmp_path):
-    folder = ROOT / "challenges/ring_filter_made"
     channels = [
         {"wavelength_nm": 1550 + offset, "output_port": port}
         for offset, port in (
@@ -87,17 +106,9 @@ def test_a_ring_without_errors_drops_its_channel_and_passes_the_neighbours(tmp_p
             (4, "out0"),
         )
     ]
-    task = json.dumps({"input_port": "in0", "channels": channels})
-    python = [sys.executable, str(folder / "policy.py")]
-    design = subprocess.run(python, input=task, capture_output=True, text=True, check=True).stdout
-    file = tmp_path / "ring.json"
-    file.write_text(design)
-    command = ["node", "--import", "tsx", "core/src/cli.ts", "compile", str(file)]
-    ring = EngineeringIR.model_validate_json(
-        subprocess.check_output(command, cwd=ROOT), strict=True
-    )
+    design, ring = program("ring_filter_made", channels, tmp_path)
     limits = {"maximum_heater_mw": 300, "maximum_heater_rise_k": 300}
     powers = measure(ring, NONE, "in0", channels, limits)["as_made"]
-    share = json.loads(design)["circuit"]["instances"][0]["coupling_ratio"]
+    share = design["circuit"]["instances"][0]["coupling_ratio"]
     assert powers[0] > 0.99 and min(powers[1:3]) > 0.85
     assert powers[3:] == pytest.approx([1 - (share / (2 - share)) ** 2] * 2, abs=0.01)

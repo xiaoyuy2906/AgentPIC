@@ -24,7 +24,7 @@ What works, what works in part and what is missing. `core/src/capabilities.ts` i
 | physics | `electrothermal_actuation` | 🟡 partial | Steady power and heater temperature of one assumed heater stack in the demonstration process, by 2D heat conduction and mode overlap. The phase is still what a design states; voltage, speed, crosstalk between heaters and air trenches are not modelled. |
 | devices | `lasers` | ❌ missing | No gain or laser model. |
 | devices | `detectors` | ❌ missing | No absorption or photocurrent model. |
-| devices | `wavelength_multiplexers` | 🟡 partial | Two channels, by one unbalanced interferometer with a heater in the demonstration process; narrow, rounded channels. No arrayed-waveguide gratings and no flat-top channels. |
+| devices | `wavelength_multiplexers` | 🟡 partial | Two channels by one unbalanced interferometer, or four evenly spaced ones by three (challenges/four_wavelengths_made), in the demonstration process; heaters must be set after fabrication; narrow, rounded channels. No arrayed-waveguide gratings and no flat-top channels. |
 | devices | `polarization_devices` | ❌ missing | TE light only; no rotators, splitters or TM circuits. |
 | layout | `placement` | 🟡 partial | Placement is declared (absolute or port-anchored); no automatic placer. |
 | layout | `routing` | ✅ implemented | Manhattan routes with circular bends; no waveguide crossings, and no tapers outside the electro-optic line cell. |

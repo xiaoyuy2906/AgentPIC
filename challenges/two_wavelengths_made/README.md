@@ -7,12 +7,13 @@ The task of [two_wavelengths](../two_wavelengths/README.md), but every design is
 | [practice-1](attempts/practice-1.json) | [first version](attempts/policy-1.py): the frozen program that passed 10 / 10 on ideal chips | **3 / 10** | **5 / 10** |
 | [practice-2](attempts/practice-2.json), new chips | [second version](policy.py) | 4 / 10 | 10 / 10 |
 | [final](attempts/final-d784a49.json), chips drawn from commit `d784a49` | the same, frozen | 2 / 10 | **10 / 10** |
+| [many-1](attempts/many-1.json), 200 new chips, after the final | the same | 73 / 200 | 200 / 200 |
 
 **First version: 5 of 10. Revisions: 1.** An earlier run of practice-1 crashed in the judge before measuring any chip; it was repeated after the repair and is not listed.
 
 ## What the feedback changed
 
-Of the five failures, four left their heater off and one ran into the power limit. A heater only ever adds phase, so one heater can repair errors of one sign. The second version puts a heater on each arm. No chip in the final exam needed more than 84 mW.
+Of the five failures, four left their heater off and one ran into the power limit. A heater only ever adds phase, so one heater can repair errors of one sign. The second version puts a heater on each arm. No chip in the final exam needed more than 84 mW, and none of the 200 more than 129 mW.
 
 What it did not change: hardly any chip works as made. The channels sit 10 to 40 nm apart, and a phase error of a tenth of a turn already sends about 10 % of the light the wrong way. **Without setting the heaters, this device should not be expected to work.**
 

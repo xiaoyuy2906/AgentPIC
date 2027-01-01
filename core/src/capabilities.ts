@@ -226,7 +226,7 @@ export const CAPABILITIES: Capability[] = [
     status: 'partial',
     evidence: ['a two-channel multiplexer sends each wavelength to its own output'],
     limitation:
-      'Two channels, by one unbalanced interferometer with a heater in the demonstration process; narrow, rounded channels. No arrayed-waveguide gratings and no flat-top channels.',
+      'Two channels by one unbalanced interferometer, or four evenly spaced ones by three (challenges/four_wavelengths_made), in the demonstration process; heaters must be set after fabrication; narrow, rounded channels. No arrayed-waveguide gratings and no flat-top channels.',
   },
   {
     domain: 'devices',

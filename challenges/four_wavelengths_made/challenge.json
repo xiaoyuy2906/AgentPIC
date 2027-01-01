@@ -1,0 +1,20 @@
+{
+  "name": "four_wavelengths_made",
+  "request": "Light of four evenly spaced wavelengths enters at in0. Each must leave at its own output, in order. The chip has fabrication errors nobody knows in advance; its heaters may be set once it is made.",
+  "input_port": "in0",
+  "output_ports": ["out0", "out1", "out2", "out3"],
+  "wavelength_nm": [1510, 1590],
+  "spacing_nm": [5, 15],
+  "minimum_power": 0.9,
+  "maximum_heater_mw": 450,
+  "tasks": 10,
+  "pass_rate": 0.9,
+  "fabrication": {
+    "width_nm": 10,
+    "thickness_nm": 4,
+    "core_index": 0.005,
+    "local_width_nm": 1,
+    "maximum_heater_rise_k": 300,
+    "basis": "Standard deviations, assumed. A published 2024 wafer study found 2.6 nm in width and 1.1 nm in thickness across one wafer; these are larger to cover different runs."
+  }
+}
