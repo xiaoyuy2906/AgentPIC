@@ -180,7 +180,7 @@ export const CAPABILITIES: Capability[] = [
       'tests/test_pdk.py::test_a_sampled_coupler_carries_its_simulated_loss_through_the_circuit',
     ],
     limitation:
-      'The demonstration process has a coupler whose length is set by the ratio asked for (four lengths, five wavelengths, two grids); lithium tantalate has one fixed 2x2 coupler. Reflection and phase error are not simulated, and lithium niobate couplers are ideal.',
+      'The demonstration process has a coupler whose length is set by the ratio asked for (four lengths, five wavelengths, two grids); lithium niobate and tantalate have one fixed 2x2 coupler each, 1530 to 1570 nm. Reflection and phase error are not simulated.',
   },
   {
     domain: 'physics',

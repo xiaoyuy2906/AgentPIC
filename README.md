@@ -63,13 +63,11 @@ Voltage-driven light switches on lithium niobate and lithium tantalate:
 
 | Design | Voltage to switch | Bandwidth | Light lost |
 |---|---|---|---|
-| `mzm` | 2.79 V | 24 GHz | 0.22 dB* |
-| `mzm_low_voltage` | 1.63 V | 12 GHz | 0.32 dB* |
+| `mzm` | 2.79 V | 24 GHz | 0.49 dB |
+| `mzm_low_voltage` | 1.63 V | 12 GHz | 0.59 dB |
 | `mzm_ltoi` | 3.27 V | 56 GHz | 0.70 dB |
 | **`mzm_ltoi_100g`**, found by automatic search | 3.73 V | **73 GHz** | 0.77 dB |
 | `mzm_ltoi_fast` | 6.53 V | 135 GHz | 0.47 dB |
-
-\* without its two couplers, which are still ideal in these designs.
 
 **These are simulations. Nothing has been fabricated or measured**, and the bandwidths are optimistic. The limits are in [docs/eom-designs.md](docs/eom-designs.md). `designs/` also holds interferometers, rings and couplers.
 

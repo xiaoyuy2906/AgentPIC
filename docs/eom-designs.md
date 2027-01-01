@@ -24,16 +24,29 @@ Vπ and 3 dB electro-optic bandwidth against electrode length, for the uniform l
 
 ## Complete modulators
 
-| Design | Electrodes, length | Vπ | Bandwidth, 50 Ω ends | Insertion loss | Chip length |
+| Design | Electrodes, length | Vπ | Bandwidth, 50 Ω ends | Guide loss / with couplers | Chip length |
 |---|---|---|---|---|---|
-| `designs/mzm.json` | `cpw_15_4`, 10 mm | 2.79 V | 24 GHz | 0.22 dB | 11.2 mm |
-| `designs/mzm_low_voltage.json` | `cpw_10_3`, 15 mm | 1.63 V | 12 GHz | 0.32 dB | 16.2 mm |
+| `designs/mzm.json` | `cpw_15_4`, 10 mm | 2.79 V | 24 GHz | 0.22 / 0.49 dB | 11.2 mm |
+| `designs/mzm_low_voltage.json` | `cpw_10_3`, 15 mm | 1.63 V | 12 GHz | 0.32 / 0.59 dB | 16.2 mm |
 
 Each is a foundry 2×2 MMI, a GSG line with a guide in each gap, probe pads at both ends, and a second MMI. The checked-in voltage is half of Vπ, so the light splits evenly between `out0` and `out1`; at 0 V it leaves at `out1`, at Vπ at `out0`. `modulator()` in `designs/templates.ts` takes other electrodes, lengths and voltages.
 
     pnpm agentpic design designs/mzm.json
 
-Bandwidth comes from the [frequency response](#frequency-response) of the drawn electrodes; the optical circuit is simulated at a steady voltage. Insertion loss is guide loss only; the MMIs are ideal here, and the foundry's fit puts each at about 0.1 dB. The arms are equal, so extinction in the simulation is perfect and says nothing about a fabricated device. Modulation under the pads and tapers is left out. The pads taper along a curve, where the foundry's taper is straight.
+Bandwidth comes from the [frequency response](#frequency-response) of the drawn electrodes; the optical circuit is simulated at a steady voltage. The couplers carry their [simulated loss](#the-niobate-22-coupler). The arms are equal, so extinction in the simulation is perfect and says nothing about a fabricated device. Modulation under the pads and tapers is left out. The pads taper along a curve, where the foundry's taper is straight.
+
+### The niobate 2×2 coupler
+
+The foundry's `mmi2x2optimized1550`, simulated in 3D with FDTDX (`scripts/coupler_simulation.py`, results in `docs/data/lnoi400_2x2.simulation.json`). Loss of one coupler in dB:
+
+| Layers across the film | 1530 nm | 1550 nm | 1570 nm |
+|---|---|---|---|
+| 8 | 0.127 | 0.179 | 0.296 |
+| 10 | 0.114 | 0.132 | 0.217 |
+| **11 (used here)** | 0.116 | 0.134 | 0.219 |
+| Foundry's own fit | 0.098 | 0.101 | 0.170 |
+
+Eight layers were not enough: the result moved by up to 0.08 dB at ten, and by 0.002 dB from ten to eleven. At 1550 nm the outputs carry 0.494 and 0.475 of the input. The crystal has one index along the light's field and another across it, and the simulation uses both; each is the value at 1550 nm for every wavelength. The outputs are taken in quadrature and reflection is not simulated.
 
 ## Agreement with other sources for `cpw_10_4`
 

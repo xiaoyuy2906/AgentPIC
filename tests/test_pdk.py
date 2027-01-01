@@ -75,12 +75,13 @@ def test_a_sampled_coupler_carries_its_simulated_loss_through_the_circuit(compil
     assert found == pytest.approx(reference, abs=1e-10)
 
 
-def test_simulated_splitting_must_match_its_evidence(compiled):
+@pytest.mark.parametrize("process", ["ltoi300", "lnoi400"])
+def test_simulated_splitting_must_match_its_evidence(compiled, process):
     ir = compiled.model_copy(deep=True)
-    tantalate = json.loads((ROOT / "pdks/ltoi300.json").read_text())
-    ir.technology.name = tantalate["name"]
+    pdk = json.loads((ROOT / f"pdks/{process}.json").read_text())
+    ir.technology.name = pdk["name"]
     ir.technology.components["ideal_coupler"] = PDKComponent.model_validate_json(
-        json.dumps(tantalate["components"]["ideal_coupler"]), strict=True
+        json.dumps(pdk["components"]["ideal_coupler"]), strict=True
     )
     records, problems = verify_splitting(ir)
     assert len(records) == 1 and not problems

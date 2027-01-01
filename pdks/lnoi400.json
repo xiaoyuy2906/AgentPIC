@@ -5,18 +5,9 @@
   "foundry": null,
   "database_unit_um": 0.001,
   "layers": {
-    "ln_ridge": [
-      2,
-      0
-    ],
-    "ln_slab": [
-      3,
-      0
-    ],
-    "tl": [
-      21,
-      0
-    ]
+    "ln_ridge": [2, 0],
+    "ln_slab": [3, 0],
+    "tl": [21, 0]
   },
   "rules": {
     "minimum_width_um": 0.25,
@@ -54,10 +45,7 @@
           "c_um": 20.398039121
         }
       ],
-      "validity_wavelength_um": [
-        0.4,
-        5.0
-      ],
+      "validity_wavelength_um": [0.4, 5.0],
       "static_permittivity": {
         "ordinary": 44,
         "extraordinary": 27.9,
@@ -105,10 +93,7 @@
           "c_um": 9.896161
         }
       ],
-      "validity_wavelength_um": [
-        0.21,
-        6.7
-      ],
+      "validity_wavelength_um": [0.21, 6.7],
       "source": {
         "kind": "literature",
         "reference": "I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205 (1965)",
@@ -129,12 +114,9 @@
       "model": "complex_index",
       "n": 0.3226,
       "k": 10.62,
-      "validity_wavelength_um": [
-        1.545,
-        1.555
-      ],
+      "validity_wavelength_um": [1.545, 1.555],
       "resistivity_ohm_m": {
-        "value": 2.214e-08,
+        "value": 2.214e-8,
         "source": {
           "kind": "literature",
           "reference": "Bulk gold at 293 K, CRC Handbook of Chemistry and Physics, Electrical Resistivity of Pure Metals; evaporated or plated films are usually more resistive",
@@ -318,37 +300,25 @@
         {
           "name": "o1",
           "domain": "optical",
-          "position_um": [
-            -25,
-            -1.75
-          ],
+          "position_um": [-25, -1.75],
           "orientation_deg": 180
         },
         {
           "name": "o2",
           "domain": "optical",
-          "position_um": [
-            -25,
-            1.75
-          ],
+          "position_um": [-25, 1.75],
           "orientation_deg": 180
         },
         {
           "name": "o3",
           "domain": "optical",
-          "position_um": [
-            101.5,
-            1.75
-          ],
+          "position_um": [101.5, 1.75],
           "orientation_deg": 0
         },
         {
           "name": "o4",
           "domain": "optical",
-          "position_um": [
-            101.5,
-            -1.75
-          ],
+          "position_um": [101.5, -1.75],
           "orientation_deg": 0
         }
       ],
@@ -364,26 +334,25 @@
         }
       },
       "model": {
-        "name": "ideal_coupler",
-        "version": "ideal_coupler_v1"
+        "name": "sampled_coupler",
+        "version": "sampled_coupler_v1"
+      },
+      "splitting": {
+        "wavelength_um": [1.53, 1.55, 1.57],
+        "bar": [0.4961, 0.4944, 0.4781],
+        "cross": [0.4775, 0.4752, 0.4727]
       },
       "validity": {
-        "wavelength_um": [
-          1.5,
-          1.6
-        ],
+        "wavelength_um": [1.53, 1.57],
         "parameters": {
-          "coupling_ratio": [
-            0.5,
-            0.5
-          ]
+          "coupling_ratio": [0.5, 0.5]
         }
       },
       "source": {
-        "kind": "assumption",
-        "reference": "Ideal lossless 50:50 coupler. The cell is mmi2x2optimized1550 of Luxtelligence lxt_pdk_gf, MIT, commit d16db6a4882657feb1ce696c16c604ff6cb7ccfa, whose FDTD fit gives amplitudes 0.700 and 0.698 at 1550 nm: about 0.1 dB loss, reflection and dispersion are left out here.",
+        "kind": "characterization",
+        "reference": "FDTDX 3D simulation with one film index per direction (scripts/coupler_simulation.py), not a measurement. The cell is mmi2x2optimized1550 of Luxtelligence lxt_pdk_gf, MIT, commit d16db6a4882657feb1ce696c16c604ff6cb7ccfa. The film's index is that of 1.55 µm at all wavelengths; the outputs are taken in quadrature; reflection is left out.",
         "calibrated": false,
-        "evidence": null
+        "evidence": "docs/data/lnoi400_2x2.simulation.json"
       }
     },
     "waveguide": {
@@ -406,15 +375,9 @@
         "version": "ideal_sin_waveguide_v1"
       },
       "validity": {
-        "wavelength_um": [
-          1.5,
-          1.6
-        ],
+        "wavelength_um": [1.5, 1.6],
         "parameters": {
-          "length_um": [
-            0,
-            100000
-          ]
+          "length_um": [0, 100000]
         }
       },
       "source": {
@@ -469,19 +432,10 @@
         "version": "push_pull_line_v1"
       },
       "validity": {
-        "wavelength_um": [
-          1.5,
-          1.6
-        ],
+        "wavelength_um": [1.5, 1.6],
         "parameters": {
-          "length_um": [
-            1000,
-            20000
-          ],
-          "voltage_v": [
-            -10,
-            10
-          ]
+          "length_um": [1000, 20000],
+          "voltage_v": [-10, 10]
         }
       },
       "source": {

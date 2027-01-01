@@ -19,7 +19,7 @@ What works, what works in part and what is missing. `core/src/capabilities.ts` i
 | simulation | `loss_bend_and_dispersion_models` | ❌ missing | Only a uniform propagation loss stated by the PDK; no bend loss, and bends carry straight-guide phase; linear dispersion. |
 | simulation | `time_domain_circuit` | ❌ missing | No transient or modulated-signal circuit simulation. |
 | physics | `cross_section_mode_characterization` | 🟡 partial | The SiN strip is characterized by FDTDX with exact cell fill fractions; lithium niobate and tantalate ribs with sloped sidewalls use a local FDE solver checked against it. No bends and no roughness. |
-| physics | `device_level_em_characterization` | 🟡 partial | The demonstration process has a coupler whose length is set by the ratio asked for (four lengths, five wavelengths, two grids); lithium tantalate has one fixed 2x2 coupler. Reflection and phase error are not simulated, and lithium niobate couplers are ideal. |
+| physics | `device_level_em_characterization` | 🟡 partial | The demonstration process has a coupler whose length is set by the ratio asked for (four lengths, five wavelengths, two grids); lithium niobate and tantalate have one fixed 2x2 coupler each, 1530 to 1570 nm. Reflection and phase error are not simulated. |
 | physics | `planar_mode_experiment_loop` | ✅ implemented | Symmetric planar TE slab only. |
 | physics | `electrothermal_actuation` | 🟡 partial | Steady power and heater temperature of one assumed heater stack in the demonstration process, by 2D heat conduction and mode overlap. The phase is still what a design states; voltage, speed, crosstalk between heaters and air trenches are not modelled. |
 | devices | `lasers` | ❌ missing | No gain or laser model. |

@@ -3,6 +3,11 @@
     uv run --group em python scripts/coupler_simulation.py ltoi300 docs/data/ltoi300_2x2.json 67.5 69.5
 
 Lengths are those of the multimode section in µm. Each takes about half an hour per grid.
+
+    ... coupler_simulation.py lnoi400 docs/data/lnoi400_2x2.json 76.5 --layers 10 11
+
+`--layers` sets the cells across the film and gives the crystal one index per direction. At 10 and
+11 layers a length takes 1.5 to several hours and most of 32 GB.
 """
 
 import json
@@ -10,6 +15,8 @@ import math
 import sys
 from pathlib import Path
 
+import fdtdx
+import jax.numpy as jnp
 import numpy as np
 
 from agentpic.backends.planar_fdtd import mode_transmission, output_field
@@ -39,15 +46,39 @@ def coupler(length, cell, width, offset):
     return outlines
 
 
-def main(pdk_name: str, output: str, lengths: list[float], saved=None) -> None:
+def index_at_1550(terms: list) -> float:
+    return math.sqrt(1 + sum(t["b"] * 1.55**2 / (1.55**2 - t["c_um"] ** 2) for t in terms))
+
+
+def one_index_per_direction(indices: tuple) -> None:
+    """Assemble the same objects once per direction and keep that direction's permittivity."""
+    place = fdtdx.place_objects
+
+    def assemble(object_list, **options):
+        kept = []
+        for axis, index in enumerate(indices):
+            film = fdtdx.Material(permittivity=index**2)
+            objects = [
+                o.aset("materials", {**o.materials, "core": film}) if o.name == "layer" else o
+                for o in object_list
+            ]
+            result = place(object_list=objects, **options)
+            kept.append(result[1].inv_permittivities[axis])
+        arrays = result[1].aset("inv_permittivities", jnp.stack(kept))
+        return (result[0], arrays, *result[2:])
+
+    fdtdx.place_objects = assemble
+
+
+def main(pdk_name: str, output: str, lengths: list[float], layers=None, saved=None) -> None:
     """`saved` maps (layers, length or "reference") to fields already simulated."""
     pdk = json.loads((ROOT / f"pdks/{pdk_name}.json").read_text())
     component = pdk["components"]["ideal_coupler"]
     cell = component["cell"]["settings"]
     section = pdk["cross_sections"][component["cell"]["cross_section"]]
-    # Film and guides lie so that the light's field is along the optic axis; one index at 1.55 um.
-    core = pdk["materials"][section["core_material"]]["extraordinary_terms"]
-    index = math.sqrt(1 + sum(t["b"] * 1.55**2 / (1.55**2 - t["c_um"] ** 2) for t in core))
+    # Film and guides lie so that the light's field, along y, is along the optic axis.
+    film = pdk["materials"][section["core_material"]]
+    index = index_at_1550(film["extraordinary_terms"])
     stack = {
         "core_index": index,
         "cladding_index": 1.444,
@@ -55,7 +86,12 @@ def main(pdk_name: str, output: str, lengths: list[float], saved=None) -> None:
         "slab_thickness_um": section["slab_thickness_um"],
         "sidewall_angle_deg": section["sidewall_angle_deg"],
     }
-    layers = [round(section["thickness_um"] / cell_um) for cell_um in CELLS_UM]
+    by_direction = {}
+    if layers:
+        ordinary = index_at_1550(film["ordinary_terms"])
+        one_index_per_direction((ordinary, index, ordinary))
+        by_direction = {"core_index_by_direction": [ordinary, index, ordinary]}
+    layers = layers or [round(section["thickness_um"] / cell_um) for cell_um in CELLS_UM]
     offset = component["ports"][1]["position_um"][1]
     width = section["width_um"]
 
@@ -95,7 +131,7 @@ def main(pdk_name: str, output: str, lengths: list[float], saved=None) -> None:
     record = {
         "solver": "FDTDX, 3D, through agentpic.backends.planar_fdtd",
         "pdk": pdk_name,
-        "stack": stack,
+        "stack": stack | by_direction,
         "wavelength_um": WAVELENGTHS_UM,
         "runs": runs,
     }
@@ -103,4 +139,5 @@ def main(pdk_name: str, output: str, lengths: list[float], saved=None) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], [float(v) for v in sys.argv[3:]])
+    numbers, _, counts = " ".join(sys.argv[3:]).partition("--layers")
+    main(*sys.argv[1:3], [float(v) for v in numbers.split()], [int(v) for v in counts.split()])

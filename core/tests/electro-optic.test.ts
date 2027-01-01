@@ -92,7 +92,17 @@ test('the modulator layout completes and its light follows the voltage', async (
   const [curve] = curves;
   const half = curve.voltage_v.findIndex((v) => Math.abs(v - 2.7865) < 1e-9);
   const dark = curve.output_ports.indexOf('out1');
-  assert.ok(curve.power[half][dark] < 1e-3 && curve.power[0][dark] > 0.9);
+  // Two equal couplers that pass the powers bar and cross, and 0.2 dB/cm over the 11.1 mm between:
+  // out0 gets (bar - cross)² + 4 bar cross sin², out1 the rest of (bar + cross)².
+  const { bar, cross } = loadPDK('lnoi400').components.ideal_coupler!.splitting!;
+  const [b, c] = [bar[1]!, cross[1]!];
+  const guide = 10 ** -0.0219;
+  const expected = (fraction: number) => {
+    const swing = Math.sin((Math.PI * fraction) / 2) ** 2;
+    return [(b - c) ** 2 + 4 * b * c * swing, 4 * b * c * (1 - swing)].map((p) => p * guide);
+  };
+  assert.ok(curve.power[half][dark] < 1e-6);
+  assert.ok(Math.abs(curve.power[0][dark] - expected(0)[1]) < 0.0005);
   const simulation = await file('simulation.json');
   const verdict = (c: VoltageCurve[]) => voltageCurveChecks(ir, c, simulation)[0].status;
   assert.equal(verdict(curves), 'pass');
@@ -122,10 +132,11 @@ test('the modulator layout completes and its light follows the voltage', async (
       circuit.instances.find((i: any) => i.name === 'line').voltage_control.voltage_v = voltage;
     const sim = await runtime.backend.simulate(at);
     const middle = (sim.wavelength_nm.length - 1) / 2;
-    const [a, b] = ['out0', 'out1'].map((port) => power(sim, port, 'in0', middle));
-    assert.ok(Math.abs(a / (a + b) - Math.sin((Math.PI * fraction) / 2) ** 2) < 1e-6);
-    // 0.2 dB/cm over the 11.1 mm between the couplers.
-    assert.ok(Math.abs(-10 * Math.log10(a + b) - 0.219) < 0.002);
+    const found = ['out0', 'out1'].map((port) => power(sim, port, 'in0', middle));
+    const wanted = expected(fraction);
+    found.forEach((p, i) => assert.ok(Math.abs(p - wanted[i]) < 0.0005, `${fraction}: ${p}`));
+    const share = (powers: number[]) => powers[0] / (powers[0] + powers[1]);
+    assert.ok(Math.abs(share(found) - share(wanted)) < 1e-6);
   }
 });
 test('a lithium tantalate modulator needs no engine change and pays for light in its metal', async () => {

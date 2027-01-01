@@ -61,13 +61,11 @@ AI 会写好设计、运行，并给你一页 `report.html`。对这个要求，
 
 | 设计 | 切换电压 | 带宽 | 光损耗 |
 |---|---|---|---|
-| `mzm` | 2.79 V | 24 GHz | 0.22 dB* |
-| `mzm_low_voltage` | 1.63 V | 12 GHz | 0.32 dB* |
+| `mzm` | 2.79 V | 24 GHz | 0.49 dB |
+| `mzm_low_voltage` | 1.63 V | 12 GHz | 0.59 dB |
 | `mzm_ltoi` | 3.27 V | 56 GHz | 0.70 dB |
 | **`mzm_ltoi_100g`**，自动搜索得到 | 3.73 V | **73 GHz** | 0.77 dB |
 | `mzm_ltoi_fast` | 6.53 V | 135 GHz | 0.47 dB |
-
-\* 不含两个耦合器，这两个设计里的耦合器仍是理想模型。
 
 **这些都是仿真结果，还没有流片，也没有实测**，带宽偏乐观。局限见 [docs/eom-designs.md](docs/eom-designs.md)（英文）。`designs/` 里还有干涉仪、环形谐振器和耦合器。
 
