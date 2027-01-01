@@ -140,6 +140,11 @@ test('a revision stays only if it loses nothing earlier and gains something', ()
   assert.equal(judgeRevision(same, size).kept, false);
   assert.equal(judgeRevision(same, { before: 100, after: 90 }).kept, true);
   assert.equal(judgeRevision([...same, ...rows(false, true, false, 1)], size).kept, false);
+  // The ring filter's fourth version: better on the tasks it was written for, worse on new ones.
+  const memorized = [...same, ...rows(true, false, true, 5), ...rows(false, true, false, 1)];
+  const learnt = judgeRevision(memorized, size);
+  assert.deepEqual([learnt.kept, learnt.passed.after > learnt.passed.before], [false, true]);
+  assert.match(learnt.reasons.join(), /fewer of the new/);
   assert.throws(() => judgeRevision(rows(false, true, true, 20), size), /earlier tasks/);
   assert.throws(() => judgeRevision(rows(true, true, true, 20), size), /new ones/);
 });

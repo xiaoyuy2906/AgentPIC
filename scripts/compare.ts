@@ -77,7 +77,7 @@ const summary = [
   `before ${versions[0].name} ${versions[0].sha256}`,
   `after  ${versions[1].name} ${versions[1].sha256}`,
   `${verdict.earlier} earlier tasks and ${verdict.tasks - verdict.earlier} new ones, seed ${seed}`,
-  `passed ${verdict.passed.before} -> ${verdict.passed.after}, lost ${verdict.lost}`,
+  `passed ${verdict.passed.before} -> ${verdict.passed.after}, lost ${verdict.lost}; of the new tasks ${verdict.fresh_passed.before} -> ${verdict.fresh_passed.after}`,
   verdict.kept ? 'KEEP the revision' : `REJECT the revision: ${verdict.reasons.join('; ')}`,
   '',
   'Tasks with another result:',

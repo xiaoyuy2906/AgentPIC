@@ -28,7 +28,11 @@ At 90 to 95 % the third version sits close to the limit: another final exam coul
 1. **Couplers.** At 1530 nm they were too weak and at 1570 nm too strong, because a ratio is stated at 1550 nm. The second version sets the share at the wanted wavelength.
 2. **Luck.** The second version passed 9 of 10 in practice, but only about 75 % of 100 more chips. A short ring has a wide passband but no room for heaters that shift it by a whole turn; a long ring the reverse. The third version weighs this for each request with closed formulas on 400 imagined chips, off by the errors stated in `challenge.json`. It also stopped insisting that the neighbours lie exactly halfway between two peaks, since close to it is as good.
 
-In the failed task the heaters reached the 300 K limit before the peak arrived at its channel.
+3. **A fourth version, refused.** In seven of the eight near misses of many-1 the couplers were 3 to 5 % too strong, so a [fourth version](attempts/policy-4.py) gave each wavelength its own share and chose shares in finer steps. In a [comparison](attempts/compare-revision-4.txt) it won five of the tasks it was written for, but passed one fewer of 150 new ones. The rule of that day still said to keep it; the rule was then made stricter, and the third version stays. (That file calls the third version `policy-3.py` and the fourth `policy.py`.)
+
+The third version itself replaced the second with [74 to 84 of 101 tasks](attempts/compare-revision-3.txt), 7 of the 10 won among new ones. What limits it now is the heaters: with enough reach for a whole turn, the same formulas expect more than 99 %. That needs another ring, not other numbers.
+
+In the failed task of the final exam the heaters reached the 300 K limit before the peak arrived at its channel.
 
 ## What this does not show
 

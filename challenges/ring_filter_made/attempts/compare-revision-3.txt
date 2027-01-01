@@ -1,0 +1,25 @@
+before attempts/policy-2.py 9d4db79e3a0a49dcc8cf9333127bb29a324fa7354382718393af06df05ddf280
+after  policy.py ee9ccde17862b9e63f04b5fd44041f05b1244da2743d6446d8cb3c13393815cf
+51 earlier tasks and 50 new ones, seed revision-3
+passed 74 -> 84, lost 4
+KEEP the revision
+
+Tasks with another result:
+final-122a94b.json 2: pass -> FAIL (1540.05 nm: 71.1 % arrives)
+many-1.json 1: FAIL (1564.05 nm: 83.8 % arrives; 1572 nm: 83.8 % arrives) -> pass
+many-1.json 5: FAIL (1543.95 nm: 84.0 % arrives; 1544.05 nm: 84.0 % arrives) -> pass
+many-1.json 9: FAIL (1538.95 nm: 84.6 % arrives; 1539.05 nm: 84.2 % arrives; 1542 nm: 84.2 % arrives) -> pass
+many-1.json 113: pass -> FAIL (1562.95 nm: 68.1 % arrives)
+many-1.json 174: pass -> FAIL (1538.95 nm: 83.2 % arrives)
+practice-1.json 1: pass -> FAIL (1543.95 nm: 85.0 % arrives; 1544.05 nm: 85.0 % arrives)
+practice-1.json 4: FAIL (1570.05 nm: 84.9 % arrives; 1578 nm: 84.9 % arrives) -> pass
+practice-1.json 7: FAIL (1535.05 nm: 81.5 % arrives; 1532 nm: 82.7 % arrives; 1538 nm: 81.5 % arrives) -> pass
+practice-1.json 9: FAIL (1543.95 nm: 83.7 % arrives; 1544.05 nm: 83.7 % arrives; 1547 nm: 84.8 % arrives) -> pass
+practice-2.json 9: FAIL (1555.05 nm: 83.9 % arrives; 1563 nm: 83.9 % arrives) -> pass
+revision-3 5: FAIL (1541.95 nm: 82.3 % arrives; 1542.05 nm: 82.3 % arrives) -> pass
+revision-3 35: FAIL (1552.05 nm: 81.0 % arrives; 1549 nm: 82.2 % arrives; 1555 nm: 81.0 % arrives) -> pass
+revision-3 36: FAIL (1552.95 nm: 84.7 % arrives; 1553.05 nm: 84.7 % arrives) -> pass
+revision-3 40: FAIL (1551.05 nm: 84.0 % arrives; 1548 nm: 84.6 % arrives; 1554 nm: 83.5 % arrives) -> pass
+revision-3 42: FAIL (1534.05 nm: 83.7 % arrives; 1531 nm: 84.9 % arrives; 1537 nm: 83.7 % arrives) -> pass
+revision-3 44: FAIL (1554.05 nm: 81.7 % arrives; 1551 nm: 83.0 % arrives; 1557 nm: 81.7 % arrives) -> pass
+revision-3 50: FAIL (1563.05 nm: 84.9 % arrives; 1571 nm: 84.9 % arrives) -> pass

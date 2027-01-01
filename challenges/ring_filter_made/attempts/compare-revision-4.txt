@@ -1,0 +1,15 @@
+before attempts/policy-3.py ee9ccde17862b9e63f04b5fd44041f05b1244da2743d6446d8cb3c13393815cf
+after  policy.py 652370a86ac45b0fe55ad21c851f96ec95fd070f3de6b3a9462f684b399b832d
+51 earlier tasks and 150 new ones, seed revision-4
+passed 178 -> 182, lost 2
+KEEP the revision
+
+Tasks with another result:
+many-1.json 91: FAIL (1562.05 nm: 84.8 % arrives; 1567 nm: 84.8 % arrives) -> pass
+many-1.json 116: FAIL (1559.05 nm: 84.6 % arrives; 1564 nm: 84.6 % arrives) -> pass
+many-1.json 147: FAIL (1547.05 nm: 85.0 % arrives; 1552 nm: 85.0 % arrives) -> pass
+many-1.json 174: FAIL (1538.95 nm: 83.2 % arrives) -> pass
+many-1.json 189: FAIL (1564.05 nm: 84.6 % arrives; 1569 nm: 84.6 % arrives) -> pass
+revision-4 78: pass -> FAIL (1554.95 nm: 84.7 % arrives; 1555.05 nm: 84.7 % arrives)
+revision-4 113: FAIL (1559.05 nm: 82.6 % arrives) -> pass
+revision-4 129: pass -> FAIL (1552.95 nm: 84.8 % arrives; 1553.05 nm: 84.8 % arrives)

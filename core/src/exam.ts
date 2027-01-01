@@ -215,8 +215,9 @@ export interface Replay {
   after: boolean;
 }
 /**
- * Whether a revision replaces the version in use: it must not pass fewer of the earlier tasks, and
- * it must pass more in all, or as many with shorter code.
+ * Whether a revision replaces the version in use: it must not pass fewer of the earlier tasks, nor
+ * fewer of the new ones, which it was not written for; and it must pass more in all, or as many
+ * with shorter code.
  */
 export function judgeRevision(replays: Replay[], size: { before: number; after: number }) {
   const earlier = replays.filter((r) => r.earlier);
@@ -227,12 +228,16 @@ export function judgeRevision(replays: Replay[], size: { before: number; after: 
   const reasons: string[] = [];
   if (count(earlier, 'after') < count(earlier, 'before'))
     reasons.push('it passes fewer of the earlier tasks');
-  if (passed.after < passed.before) reasons.push('it passes fewer tasks in all');
+  const fresh = replays.filter((r) => !r.earlier);
+  if (count(fresh, 'after') < count(fresh, 'before'))
+    reasons.push('it passes fewer of the new tasks');
   if (passed.after === passed.before && !(size.after < size.before))
     reasons.push('it passes no more tasks and is not shorter');
+  const fresh_passed = { before: count(fresh, 'before'), after: count(fresh, 'after') };
   const lost = replays.filter((r) => r.before && !r.after).length;
   return {
     passed,
+    fresh_passed,
     tasks: replays.length,
     earlier: earlier.length,
     lost,

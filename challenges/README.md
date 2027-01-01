@@ -11,7 +11,7 @@ A **policy** here is a short program that turns a request into a chip design at 
 5. **Failures stay.** Every exam and every earlier version of the policy is kept in `attempts/`, with the commit, the seed and the result of each task.
 6. **Two numbers are reported:** how many tasks the first version passed, and how many times the policy was changed.
    With fabrication errors a third is added: how many chips work as made, before anyone sets their heaters.
-7. **A revision must earn its place.** `compare` lets the old and the new version design the same tasks for the same chips: those of earlier exams, with every one that failed, and at least ten new ones. The new version is refused when it passes fewer of the earlier tasks, or when it passes no more in all and is not shorter. So a program may also improve by losing code.
+7. **A revision must earn its place.** `compare` lets the old and the new version design the same tasks for the same chips: those of earlier exams, with every one that failed, and at least ten new ones. The new version is refused when it passes fewer of the earlier tasks, fewer of the new ones, or no more in all without being shorter. So a program may also improve by losing code.
 8. **Lessons are shared.** What one device taught is written in [LESSONS.md](LESSONS.md) and read before the next program is written.
 9. **Say what is real.** All of this is simulation. The counterpart of a real robot is a fabricated, measured chip, and there is none yet.
 
