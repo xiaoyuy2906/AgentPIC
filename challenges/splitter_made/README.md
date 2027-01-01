@@ -6,8 +6,9 @@ A stated share of the light, 10 to 90 %, must leave at `out1` and the rest at `o
 |---|---|---|---|
 | [practice-1](attempts/practice-1.json) | [first version](attempts/policy-1.py): one coupler, the recipe AGENTS.md gave | 4 / 10 | **4 / 10** |
 | [practice-2](attempts/practice-2.json), 60 new chips | [second version](policy.py) | 8 / 60 | 60 / 60 |
+| [**final-dce7331**](attempts/final-dce7331.json), tasks fixed by the commit | second version, frozen | **0 / 10** | **10 / 10** |
 
-**First version: 4 of 10, in practice. Revisions: 1.**
+**First version: 4 of 10, in practice. Revisions: 1.** On [the same 70 tasks](attempts/compare-revision-2.txt) the second version passed 70 and the first 15.
 
 ## What the feedback changed
 

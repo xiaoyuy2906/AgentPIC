@@ -45,7 +45,7 @@ The layout is beside it as `design.gds`, which opens in [KLayout](https://www.kl
 | Electro-optic modulators | ✅ | ✅ |
 | Interferometers and multi-stage filters | ✅ | ✅ demonstration process |
 | Ring resonators | ✅ | ✅ demonstration process |
-| Power splitters with a chosen ratio, 7 to 98 % | ✅ | ✅ demonstration process |
+| Power splitters with a chosen ratio, 7 to 98 %; 10 to 90 % held over a band with heaters | ✅ | ✅ demonstration process |
 | Waveguide routes | ✅ | ✅ |
 | New circuits made of couplers, waveguides, phase shifters and modulator lines | ✅ | ✅ |
 | Waveguide crossings, 1×2 splitters | ✅ one finished example of each; new shapes by slow 3D search | ✅ not tied to a foundry process |
@@ -81,7 +81,7 @@ After six rounds without a proven gain, the seventh was kept. With 20 simulation
 
 The agent also writes [short programs that turn a request into a design](challenges/README.md) at once, without a neural network. It sits an exam of ten random tasks, reads what failed and rewrites the program; the final exam uses tasks nobody can choose. The first one separates any two wavelengths: its first version passed 0 of 10, and after one revision the frozen program passed 10 of 10.
 
-Then the same program met virtual chips with random fabrication errors, and only 5 of 10 could be made to work. The agent saw why, put a heater on each arm, and the next frozen version passed 10 of 10. The [modulator program](challenges/modulator_made/README.md) turns a voltage, a bandwidth and a loss into a layout: 6 of 10 chips worked as made at first, 9 of 10 after one revision. The [ring filter program](challenges/ring_filter_made/README.md) drops one wavelength and lets its neighbours pass: 9 of 10, and 189 of 200 further chips. The [four-wavelength program](challenges/four_wavelengths_made/README.md) sends each of four wavelengths to its own output: 10 of 10. All but the modulator need their heaters set after fabrication. No real chip has been made yet. Sit an exam yourself: `pnpm -s exam challenges/two_wavelengths_made my-seed`
+Then the same program met virtual chips with random fabrication errors, and only 5 of 10 could be made to work. The agent saw why, put a heater on each arm, and the next frozen version passed 10 of 10. The [modulator program](challenges/modulator_made/README.md) turns a voltage, a bandwidth and a loss into a layout: 6 of 10 chips worked as made at first, 9 of 10 after one revision. The [ring filter program](challenges/ring_filter_made/README.md) drops one wavelength and lets its neighbours pass: 9 of 10, and 189 of 200 further chips. The [four-wavelength program](challenges/four_wavelengths_made/README.md) sends each of four wavelengths to its own output: 10 of 10. The [splitter program](challenges/splitter_made/README.md) keeps a stated share of the light over up to 50 nm: 10 of 10. All but the modulator need their heaters set after fabrication. No real chip has been made yet. Sit an exam yourself: `pnpm -s exam challenges/two_wavelengths_made my-seed`
 
 ## Connect another agent
 
