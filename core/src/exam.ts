@@ -29,7 +29,10 @@ export const ChallengeSchema = z
     // With it, a task is one channel this wide for the first output, and the neighbours on both
     // sides, one spacing away, for the second.
     passband_nm: z.number().positive().optional(),
-    minimum_power: z.number().gt(0.5).max(1),
+    minimum_power: z.number().gt(0.5).max(1).optional(),
+    // Instead of a minimum: a task is a share of the light for the first output, within the
+    // tolerance at a middle wavelength and one spacing to either side of it.
+    split: z.strictObject({ share: range, tolerance: z.number().positive().max(0.05) }).optional(),
     maximum_heater_mw: z.number().nonnegative(),
     tasks: z.number().int().min(10),
     pass_rate: z.number().min(0.9).max(1),
@@ -44,11 +47,17 @@ export const ChallengeSchema = z
   .refine(
     (c) => !c.passband_nm || (c.output_ports.length === 2 && c.passband_nm < c.spacing_nm[0]),
     'a passband needs two outputs and must be narrower than the spacing',
+  )
+  .refine((c) => !c.minimum_power !== !c.split, 'state either a minimum power or a split')
+  .refine(
+    (c) => !c.split || (c.split.share[1] < 1 && c.output_ports.length === 2 && !c.passband_nm),
+    'a split is a share below 1 between two outputs, without a passband',
   );
 export type Challenge = z.infer<typeof ChallengeSchema>;
 export interface ExamTask {
   input_port: string;
-  channels: { wavelength_nm: number; output_port: string }[];
+  /** `power` is the share a split asks for; without it the channel needs the minimum power. */
+  channels: { wavelength_nm: number; output_port: string; power?: number }[];
 }
 export interface Measured {
   /** Problems of the run itself: refused, failed or a check that did not pass. */
@@ -94,6 +103,19 @@ export function examTasks(input: unknown, seed: string): ExamTask[] {
   const [first, last] = challenge.wavelength_nm;
   return Array.from({ length: challenge.tasks }, () => {
     const spacing = draw(...challenge.spacing_nm);
+    if (challenge.split) {
+      const [low, high] = challenge.split.share;
+      const power = draw(Math.round(100 * low), Math.round(100 * high)) / 100;
+      const middle = draw(first, last);
+      return {
+        input_port: challenge.input_port,
+        channels: [-spacing, 0, spacing].map((offset) => ({
+          wavelength_nm: middle + offset,
+          output_port: challenge.output_ports[0],
+          power,
+        })),
+      };
+    }
     if (challenge.passband_nm) {
       const [own, others] = challenge.output_ports;
       const middle = draw(first, last);
@@ -142,6 +164,16 @@ export function examChips(input: unknown, seed: string): ChipErrors[] {
     };
   });
 }
+/** What is wrong with the light of one channel, or null. */
+function problemOf(challenge: Challenge, channel: ExamTask['channels'][number], power: number) {
+  const { split, minimum_power } = challenge;
+  const arrives = `${channel.wavelength_nm} nm: ${(100 * power).toFixed(1)} % arrives`;
+  if (!(power >= 0 && power <= 1 + 1e-6)) return arrives;
+  if (!split) return power >= minimum_power! ? null : arrives;
+  if (channel.power === undefined) throw new Error('a split needs the share it asks for');
+  const wanted = `${arrives}, ${(100 * channel.power).toFixed(0)} % wanted`;
+  return Math.abs(power - channel.power) <= split.tolerance + 1e-9 ? null : wanted;
+}
 /** `heaters` are the power and temperature that the calibrated phases need, worked out by the core. */
 export function judgeChip(
   input: unknown,
@@ -157,18 +189,15 @@ export function judgeChip(
   if ([chip.as_made, chip.calibrated].some((p) => p.length !== task.channels.length))
     throw new Error('one power per channel is required');
   const reasons = [...problems];
-  const enough = (power: number) => power >= challenge.minimum_power && power <= 1 + 1e-6;
-  chip.calibrated.forEach((power, i) => {
-    if (!enough(power))
-      reasons.push(`${task.channels[i].wavelength_nm} nm: ${(100 * power).toFixed(1)} % arrives`);
-  });
+  const wrong = (power: number, i: number) => problemOf(challenge, task.channels[i], power);
+  reasons.push(...chip.calibrated.map(wrong).filter((reason) => reason !== null));
   const heater_mw = heaters.reduce((sum, h) => sum + h.power_mw, 0);
   if (!(heater_mw <= challenge.maximum_heater_mw * (1 + 1e-9)))
     reasons.push(`heaters take ${heater_mw.toFixed(1)} mW`);
   const hottest = Math.max(0, ...heaters.map((h) => h.rise_k));
   if (!(hottest <= limits.maximum_heater_rise_k * (1 + 1e-9)))
     reasons.push(`a heater is ${hottest.toFixed(0)} K hotter than the chip`);
-  const zero_shot = !problems.length && chip.as_made.every(enough);
+  const zero_shot = !problems.length && !chip.as_made.some((power, i) => wrong(power, i));
   const { calibrated: powers, as_made } = chip;
   return { passed: !reasons.length, powers, heater_mw, reasons, zero_shot, as_made };
 }
@@ -183,8 +212,8 @@ export function judgeTask(input: unknown, task: ExamTask, measured: Measured): O
         Math.abs(r.wavelength_nm - channel.wavelength_nm) < 1e-6,
     );
     if (!row) reasons.push(`${channel.wavelength_nm} nm was not simulated`);
-    else if (!(row.power >= challenge.minimum_power && row.power <= 1 + 1e-6))
-      reasons.push(`${channel.wavelength_nm} nm: ${(100 * row.power).toFixed(1)} % arrives`);
+    const wrong = row && problemOf(challenge, channel, row.power);
+    if (wrong) reasons.push(wrong);
     return row ? row.power : null;
   });
   if (!(measured.heater_mw <= challenge.maximum_heater_mw))

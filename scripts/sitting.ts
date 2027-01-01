@@ -133,13 +133,17 @@ export function sittingsFor(stated: any, policy: string, seed: string): Sitting[
   else {
     const chips = examChips(challenge, seed);
     return examTasks(challenge, seed).map((task, i) => ({
-      request: { wavelength_nm: task.channels.map((c) => c.wavelength_nm) },
+      request: {
+        wavelength_nm: task.channels.map((c) => c.wavelength_nm),
+        ...(challenge.split && { power: task.channels[0].power }),
+      },
       run: () => sit(task, chips[i]),
       show: (o) => {
         const made = o.as_made?.map((p: number) => p.toFixed(3)).join(' / ');
         const powers = o.powers.map((p: number | null) => p?.toFixed(4)).join(' / ');
         const channels = task.channels.map((c) => c.wavelength_nm).join(' / ');
-        return `${channels} nm  ${made ? `as made ${made}, set ` : ''}${powers}  ${o.heater_mw?.toFixed(1)} mW`;
+        const share = challenge.split ? `  ${task.channels[0].power} wanted` : '';
+        return `${channels} nm${share}  ${made ? `as made ${made}, set ` : ''}${powers}  ${o.heater_mw?.toFixed(1)} mW`;
       },
     }));
   }

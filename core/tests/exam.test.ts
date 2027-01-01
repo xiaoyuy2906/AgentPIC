@@ -148,3 +148,29 @@ test('a revision stays only if it loses nothing earlier and gains something', ()
   assert.throws(() => judgeRevision(rows(false, true, true, 20), size), /earlier tasks/);
   assert.throws(() => judgeRevision(rows(true, true, true, 20), size), /new ones/);
 });
+const splitter = JSON.parse(
+  await readFile(path.join(projectRoot, 'challenges/splitter_made/challenge.json'), 'utf8'),
+);
+test('a splitter task asks for one share at three wavelengths, and too much light fails as well', () => {
+  for (let seed = 0; seed < 50; seed++)
+    for (const { channels } of examTasks(splitter, `${seed}`)) {
+      const [low, middle, high] = channels.map((c) => c.wavelength_nm);
+      assert.ok(middle - low === high - middle && middle - low >= 10 && middle - low <= 25);
+      assert.equal(new Set(channels.map((c) => c.power)).size, 1);
+      assert.ok(channels[0].power! >= 0.1 && channels[0].power! <= 0.9);
+      assert.ok(channels.every((c) => c.output_port === 'out1'));
+    }
+  const [task] = examTasks(splitter, 'a');
+  const wanted = task.channels[0].power!;
+  const passes = (off: number) => {
+    const powers = [wanted, wanted + off, wanted];
+    const chip = { as_made: powers, calibrated: powers, phases: {} };
+    const { passed, zero_shot } = judgeChip(splitter, task, chip, []);
+    assert.equal(passed, zero_shot);
+    return passed;
+  };
+  assert.deepEqual([0, 0.029, -0.029, 0.031, -0.031].map(passes), [true, true, true, false, false]);
+  assert.throws(() => examTasks({ ...splitter, minimum_power: 0.9 }, 'a'), /either/);
+  assert.throws(() => examTasks({ ...splitter, split: undefined }, 'a'), /either/);
+  assert.throws(() => examTasks({ ...splitter, passband_nm: 1 }, 'a'), /without a passband/);
+});

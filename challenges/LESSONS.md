@@ -5,6 +5,7 @@ Read this before writing or revising a policy. Each line cost a failed exam; the
 | Lesson | Learned from | Caught by |
 |---|---|---|
 | A heater only adds phase. Put one on each arm, or errors of one sign cannot be repaired. | Two wavelengths made, practice-1: 5 of 10 | `compare` |
+| What must hold over a band or on a made chip should depend on a phase that heaters can set, not on one coupler. But without adjustment the simpler part survives more often. | Splitter, practice-1: 4 of 10 | `compare` |
 | State a coupler's ratio for the wavelength where it matters, not for 1550 nm. The ring repeated this mistake of the first multiplexer. | Ring filter, practice-1: 6 of 10 | `compare` |
 | Cover the worst chip exactly: an efficiency 12 % low needs 1 / 0.88 of the length, not 1.12. | Modulator, first final: 6 of 10 | `compare` |
 | The closer the channels, the narrower the peaks: tie the wavelength step to the spacing, and keep the number of points odd. | Four wavelengths, practice-1 and -2: 6 of 10, 0 of 60 | `tests/test_virtual_chip.py` designs the closest and the widest spacing; the core refuses an even number |

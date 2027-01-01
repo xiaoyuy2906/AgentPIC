@@ -22,7 +22,7 @@ Always say that the results are simulated, not measured. If something was not co
 | Separate or combine two or four wavelengths (WDM) | the programs under two wavelengths below; `designs/wdm_2ch.json` is a finished example for 1540 and 1560 nm |
 | Several filter stages | `designs/mzi_cascade.json`, `designs/mzi_cascade_target.json` |
 | Ring resonator or add-drop filter | `designs/ring.json`; resonance at a wavelength `designs/ring_target.json`, which works only while its tuning section is held at the printed phase. Say so. See rings below. |
-| Split light in a chosen ratio | `designs/power_split.json`: `coupling_ratio` is the share that leaves at `out1`, the rest leaves at `out0`. The ratio drifts with wavelength; for an even split over 1500–1600 nm use the 1×2 splitter below |
+| Split light in a chosen ratio | `designs/power_split.json`: `coupling_ratio` is the share that leaves at `out1`, the rest leaves at `out0`. The ratio drifts with wavelength. If it must hold over a band, or the chip may be adjusted, use the program under splitters below; for an even split over 1500–1600 nm, the 1×2 splitter |
 | Waveguide route | `designs/waveguide_chain.json` |
 | Something new made of these parts | combine couplers, waveguides, phase shifters and electro-optic lines in one `circuit` |
 | Waveguide crossing or 1×2 splitter shape | copy `goals/soi_crossing.json` or `goals/soi_1x2_broadband.json`; see below |
@@ -67,6 +67,14 @@ Set its `name`, run it as usual and read the power at both wavelengths in the re
     echo '{"input_port": "in0", "channels": [{"wavelength_nm": 1535, "output_port": "out0"}, {"wavelength_nm": 1545, "output_port": "out1"}, {"wavelength_nm": 1555, "output_port": "out2"}, {"wavelength_nm": 1565, "output_port": "out3"}]}' | uv run --locked python challenges/four_wavelengths_made/policy.py > my-designs/four.json
 
 The same warnings hold, more strongly: as made, hardly any virtual chip worked; after setting its six heaters, all did.
+
+## Splitters
+
+**A share of 10 to 90 % that holds over a band**, 20 to 50 nm wide around 1530–1570 nm. List the same share at the middle and both ends:
+
+    echo '{"input_port": "in0", "channels": [{"wavelength_nm": 1530, "output_port": "out1", "power": 0.3}, {"wavelength_nm": 1550, "output_port": "out1", "power": 0.3}, {"wavelength_nm": 1570, "output_port": "out1", "power": 0.3}]}' | uv run --locked python challenges/splitter_made/policy.py > my-designs/splitter.json
+
+Set its `name` and run it. Pass on that a made chip needs its two heaters set: as made, only 8 of 60 virtual chips kept the share within 3 %; after setting, all did. If nobody can adjust the chip, one coupler (`designs/power_split.json`) works more often, though still in fewer than half the cases.
 
 ## Heaters
 

@@ -1,0 +1,62 @@
+before attempts/policy-1.py 9016c0d93dca3c9c29252693b4827f7eb29ea8646a66301cc21cdd0b26e453dc
+after  policy.py 037ce5b767df9fa73365903a720de0d4536b508db4ddf27c875a32bfc510c435
+20 earlier tasks and 50 new ones, seed revision-2
+passed 15 -> 70, lost 0; of the new tasks 10 -> 50
+KEEP the revision
+
+Tasks with another result:
+practice-1.json 1: FAIL (1529 nm: 32.2 % arrives, 39 % wanted; 1544 nm: 34.9 % arrives, 39 % wanted) -> pass
+practice-1.json 2: FAIL (1569 nm: 80.8 % arrives, 75 % wanted) -> pass
+practice-1.json 3: FAIL (1533 nm: 84.8 % arrives, 90 % wanted; 1583 nm: 95.4 % arrives, 90 % wanted) -> pass
+practice-1.json 4: FAIL (1570 nm: 53.9 % arrives, 48 % wanted; 1593 nm: 59.4 % arrives, 48 % wanted) -> pass
+practice-1.json 9: FAIL (1572 nm: 32.0 % arrives, 29 % wanted) -> pass
+practice-1.json 10: FAIL (1507 nm: 14.1 % arrives, 18 % wanted) -> pass
+practice-2.json 1: FAIL (1524 nm: 80.3 % arrives, 86 % wanted) -> pass
+practice-2.json 3: FAIL (1508 nm: 21.4 % arrives, 28 % wanted; 1531 nm: 24.4 % arrives, 28 % wanted) -> pass
+practice-2.json 4: FAIL (1588 nm: 45.2 % arrives, 39 % wanted) -> pass
+practice-2.json 5: FAIL (1570 nm: 43.1 % arrives, 40 % wanted; 1595 nm: 48.5 % arrives, 40 % wanted) -> pass
+practice-2.json 6: FAIL (1533 nm: 78.8 % arrives, 82 % wanted; 1577 nm: 89.5 % arrives, 82 % wanted) -> pass
+practice-2.json 7: FAIL (1572 nm: 31.1 % arrives, 28 % wanted) -> pass
+practice-2.json 8: FAIL (1528 nm: 68.7 % arrives, 76 % wanted; 1578 nm: 82.1 % arrives, 76 % wanted) -> pass
+practice-2.json 9: FAIL (1567 nm: 76.9 % arrives, 70 % wanted; 1583 nm: 80.9 % arrives, 70 % wanted) -> pass
+practice-2.json 10: FAIL (1563 nm: 50.2 % arrives, 47 % wanted; 1579 nm: 54.0 % arrives, 47 % wanted) -> pass
+revision-2 1: FAIL (1515 nm: 28.2 % arrives, 34 % wanted) -> pass
+revision-2 2: FAIL (1582 nm: 27.2 % arrives, 23 % wanted) -> pass
+revision-2 4: FAIL (1580 nm: 56.2 % arrives, 50 % wanted) -> pass
+revision-2 5: FAIL (1574 nm: 52.1 % arrives, 45 % wanted) -> pass
+revision-2 6: FAIL (1527 nm: 61.7 % arrives, 65 % wanted; 1561 nm: 70.4 % arrives, 65 % wanted) -> pass
+revision-2 7: FAIL (1525 nm: 36.9 % arrives, 43 % wanted; 1538 nm: 39.5 % arrives, 43 % wanted) -> pass
+revision-2 8: FAIL (1512 nm: 58.1 % arrives, 74 % wanted; 1536 nm: 64.9 % arrives, 74 % wanted) -> pass
+revision-2 9: FAIL (1513 nm: 77.0 % arrives, 85 % wanted; 1559 nm: 88.4 % arrives, 85 % wanted) -> pass
+revision-2 11: FAIL (1517 nm: 17.6 % arrives, 21 % wanted) -> pass
+revision-2 12: FAIL (1519 nm: 54.7 % arrives, 66 % wanted; 1543 nm: 60.9 % arrives, 66 % wanted) -> pass
+revision-2 13: FAIL (1535 nm: 52.5 % arrives, 59 % wanted) -> pass
+revision-2 14: FAIL (1523 nm: 72.4 % arrives, 78 % wanted; 1569 nm: 84.2 % arrives, 78 % wanted) -> pass
+revision-2 16: FAIL (1573 nm: 66.3 % arrives, 60 % wanted) -> pass
+revision-2 17: FAIL (1566 nm: 47.9 % arrives, 44 % wanted) -> pass
+revision-2 18: FAIL (1526 nm: 34.1 % arrives, 40 % wanted) -> pass
+revision-2 19: FAIL (1512 nm: 29.4 % arrives, 37 % wanted; 1531 nm: 32.6 % arrives, 37 % wanted) -> pass
+revision-2 22: FAIL (1567 nm: 39.4 % arrives, 35 % wanted; 1583 nm: 42.6 % arrives, 35 % wanted) -> pass
+revision-2 24: FAIL (1518 nm: 47.9 % arrives, 56 % wanted; 1564 nm: 59.1 % arrives, 56 % wanted) -> pass
+revision-2 25: FAIL (1575 nm: 60.0 % arrives, 53 % wanted) -> pass
+revision-2 26: FAIL (1561 nm: 33.3 % arrives, 30 % wanted) -> pass
+revision-2 28: FAIL (1562 nm: 63.1 % arrives, 60 % wanted; 1581 nm: 68.1 % arrives, 60 % wanted) -> pass
+revision-2 29: FAIL (1557 nm: 62.8 % arrives, 59 % wanted; 1567 nm: 65.4 % arrives, 59 % wanted; 1577 nm: 67.9 % arrives, 59 % wanted) -> pass
+revision-2 30: FAIL (1579 nm: 62.0 % arrives, 56 % wanted) -> pass
+revision-2 31: FAIL (1569 nm: 21.0 % arrives, 18 % wanted; 1594 nm: 24.0 % arrives, 18 % wanted) -> pass
+revision-2 32: FAIL (1518 nm: 36.6 % arrives, 42 % wanted; 1562 nm: 45.5 % arrives, 42 % wanted) -> pass
+revision-2 34: FAIL (1509 nm: 38.7 % arrives, 47 % wanted; 1532 nm: 43.5 % arrives, 47 % wanted) -> pass
+revision-2 36: FAIL (1532 nm: 72.0 % arrives, 79 % wanted; 1544 nm: 75.2 % arrives, 79 % wanted) -> pass
+revision-2 38: FAIL (1519 nm: 80.2 % arrives, 88 % wanted; 1537 nm: 84.8 % arrives, 88 % wanted) -> pass
+revision-2 39: FAIL (1526 nm: 50.1 % arrives, 57 % wanted; 1537 nm: 52.7 % arrives, 57 % wanted) -> pass
+revision-2 40: FAIL (1558 nm: 56.0 % arrives, 52 % wanted; 1571 nm: 59.3 % arrives, 52 % wanted) -> pass
+revision-2 41: FAIL (1507 nm: 23.6 % arrives, 30 % wanted; 1530 nm: 26.9 % arrives, 30 % wanted) -> pass
+revision-2 42: FAIL (1525 nm: 32.7 % arrives, 36 % wanted) -> pass
+revision-2 43: FAIL (1581 nm: 52.7 % arrives, 45 % wanted) -> pass
+revision-2 44: FAIL (1521 nm: 53.1 % arrives, 58 % wanted) -> pass
+revision-2 45: FAIL (1592 nm: 41.2 % arrives, 34 % wanted) -> pass
+revision-2 46: FAIL (1537 nm: 78.9 % arrives, 83 % wanted; 1569 nm: 87.0 % arrives, 83 % wanted) -> pass
+revision-2 47: FAIL (1561 nm: 68.3 % arrives, 65 % wanted; 1584 nm: 74.3 % arrives, 65 % wanted) -> pass
+revision-2 48: FAIL (1576 nm: 34.5 % arrives, 30 % wanted) -> pass
+revision-2 49: FAIL (1564 nm: 89.2 % arrives, 85 % wanted; 1585 nm: 93.4 % arrives, 85 % wanted) -> pass
+revision-2 50: FAIL (1513 nm: 28.2 % arrives, 34 % wanted) -> pass

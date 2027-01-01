@@ -95,6 +95,21 @@ def test_four_wavelengths_without_errors_leave_at_their_own_outputs(spacing, tmp
     assert min(measure(four, NONE, "in0", channels, limits)["as_made"]) > 0.97
 
 
+@pytest.mark.parametrize("share", [0.1, 0.9])
+def test_a_splitter_keeps_its_share_and_heaters_bring_it_back(share, tmp_path):
+    channels = [
+        {"wavelength_nm": 1550 + o, "output_port": "out1", "power": share} for o in (-25, 0, 25)
+    ]
+    _, splitter = program("splitter_made", channels, tmp_path)
+    drawn = measure(splitter, NONE, "in0", channels, LIMITS)["as_made"]
+    assert drawn == pytest.approx([share] * 3, abs=0.02)
+    # Arms that differ by 20 nm in width on average: wrong as made, right once heated.
+    chip = NONE | {"local_width_nm": 15, "seed": 3}
+    made = measure(splitter, chip, "in0", channels, LIMITS)
+    assert max(abs(p - share) for p in made["as_made"]) > 0.03
+    assert made["calibrated"] == pytest.approx([share] * 3, abs=0.03)
+
+
 def test_a_ring_without_errors_drops_its_channel_and_passes_the_neighbours(tmp_path):
     channels = [
         {"wavelength_nm": 1550 + offset, "output_port": port}

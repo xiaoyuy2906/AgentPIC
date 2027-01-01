@@ -115,10 +115,19 @@ def measure(
         hottest /= 1000 * heating.heater_rise_k_per_w_per_m * per_rad
         bounds.append((0, min(2 * math.pi, limits["maximum_heater_mw"] / per_rad, hottest)))
 
+    # A channel may ask for a share of the light; otherwise as much as possible must arrive.
+    shares = [c.get("power") for c in channels]
+    wanted = None if None in shares else np.array(shares)[:, None]
+
     def shortfall(phases: np.ndarray) -> np.ndarray:
         spent = phases.sum(axis=0) * per_rad / limits["maximum_heater_mw"]
+        found = powers(phases)
+        if wanted is None:
+            off = 1 - found.min(axis=0)
+        else:
+            off = np.abs(found - wanted).max(axis=0)
         # Of settings that are nearly as good, the one with less heat.
-        return 1 - powers(phases).min(axis=0) + 0.002 * spent + 10 * np.maximum(0, spent - 1)
+        return off + 0.002 * spent + 10 * np.maximum(0, spent - 1)
 
     best = differential_evolution(
         shortfall, bounds, vectorized=True, updating="deferred", popsize=20, tol=1e-6, rng=0
