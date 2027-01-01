@@ -10,6 +10,8 @@ People describe a photonic device in plain words, in any language. You write the
 4. If it is refused or a check fails, read the reason, change the design and run again. Never weaken a check or edit `core/`, `src/` or `pdks/` to make a design pass.
 5. Reply in the person's language and plain words: what you designed, the key numbers, and the path of `report.html`. Report only numbers from the run's files, from a command named here, or from this repository's docs (then say that they belong to a stored design), and pass on every line marked NOTE.
 
+**Changing a design:** every run is kept. `pnpm --silent agentpic history <name>` lists its versions, `diff <run_id> <run_id>` shows what changed in the design and in the results, and `restore <run_id> my-designs/<new name>.json` brings an earlier one back without overwriting anything. After a change, tell the person what got better and what got worse. To let them follow along in a browser, start `pnpm --silent agentpic serve` in the background and give them the address it prints.
+
 Always say that the results are simulated, not measured. If something was not computed, say so.
 
 ## Components and where to start

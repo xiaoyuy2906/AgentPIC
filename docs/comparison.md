@@ -35,6 +35,21 @@ Both columns are simulations. The materials, wavelengths and targets differ, so 
 
 Lithium tantalate gives bandwidth and low loss; silicon gives a much shorter device and a lower voltage-length product. The tantalate figures leave out dielectric loss and probes and assume the electrode metal, see [eom-designs.md](eom-designs.md).
 
+## A tool from another field: AgentCAD
+
+[AgentCAD](https://github.com/lizaixi01/AgentCAD) lets an agent draw and edit mechanical 2D drawings (DXF). It does not overlap with AgentPIC, but it solves the same problem of giving an agent a reliable tool. Read in December 2026 from its code and documents, not run.
+
+| | AgentPIC | AgentCAD |
+|---|---|---|
+| Checks the physics of what was drawn | **Optical simulation of every design** | Not found |
+| Agent improves its own design programs, judged on unseen tasks | **Yes, see [challenges](../challenges/README.md)** | Not found |
+| Earlier versions: list, compare, bring back | Yes, per run | **Yes, per single edit, with undo** |
+| Follow the agent in a browser | A page of designs and reports | **The drawing itself, live** |
+| Installing | Command line | **Installer with a graphical setup** |
+| Measured against the same agent without the tool | Not yet | **Yes, with losses published** |
+
+The version history and the live page in AgentPIC were added after this comparison. The largest gap left is the last row: nobody has yet measured whether an agent designs better with AgentPIC than without it.
+
 ## What this says about AgentPIC
 
 - **Ahead:** a strict schema and compiler in front of every simulation, no paid service, sourced process values, and acceptance criteria fixed in code.

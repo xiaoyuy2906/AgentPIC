@@ -29,7 +29,7 @@ import {
   type VoltageCurve,
 } from './contracts.js';
 import { PythonBackend, projectRoot, type ScientificBackend } from './backends.js';
-import { reportHTML, summarize, summaryText } from './report.js';
+import { reportHTML, summarize, summaryText, type RunSummary } from './report.js';
 import { readJSON, verifyArtifacts, controlSettings, voltageDriven } from './verification.js';
 export async function writeJSON(file: string, data: unknown) {
   await writeFile(`${file}.tmp`, JSON.stringify(data, null, 2) + '\n');
@@ -255,22 +255,24 @@ export class Runtime {
     await writeJSON(path.join(directory, 'run.json'), result);
     return result;
   }
-  /** The design and its simulation in words, or null when the run stopped before simulating. */
-  async summary(run: RunResult): Promise<string | null> {
+  /** The design and its simulation, or null when the run stopped before simulating. */
+  async facts(run: RunResult): Promise<RunSummary | null> {
     if (!run.artifacts.some((a) => a.name === 'report.html')) return null;
     const file = (name: string) => readJSON(path.join(run.artifact_directory, name));
     const verified = run.artifacts.some((a) => a.name === 'verification.json');
-    return summaryText(
-      summarize(
-        validateIR(await file('engineering_ir.json')),
-        SimulationResultSchema.parse(await file('simulation.json')),
-        verified ? VerificationReportSchema.parse(await file('verification.json')) : undefined,
-        run.artifacts.some((a) => a.name === 'voltage_curves.json')
-          ? z.array(VoltageCurveSchema).parse(await file('voltage_curves.json'))
-          : [],
-      ),
-      run,
+    return summarize(
+      validateIR(await file('engineering_ir.json')),
+      SimulationResultSchema.parse(await file('simulation.json')),
+      verified ? VerificationReportSchema.parse(await file('verification.json')) : undefined,
+      run.artifacts.some((a) => a.name === 'voltage_curves.json')
+        ? z.array(VoltageCurveSchema).parse(await file('voltage_curves.json'))
+        : [],
     );
+  }
+  /** The same in words. */
+  async summary(run: RunResult): Promise<string | null> {
+    const facts = await this.facts(run);
+    return facts && summaryText(facts, run);
   }
   async directory(id: string) {
     if (!/^[0-9a-f]{16}-[0-9a-f]{12}$/.test(id)) throw new Error('Unknown run');

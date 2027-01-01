@@ -5,6 +5,9 @@
 ```sh
 pnpm --silent agentpic design designs/mzi.json        # compile → layout → simulate → verify → report.html; --json for scripts
 pnpm --silent agentpic verify <run_id>                # re-check persisted artifacts
+pnpm --silent agentpic history [name]                 # earlier versions, newest first
+pnpm --silent agentpic diff <run_id> <run_id>         # what changed in the design and in the results
+pnpm --silent agentpic restore <run_id> new.json      # bring an earlier design back; never overwrites
 pnpm --silent agentpic compile designs/ring.json      # typed, semantically validated IR only
 pnpm --silent agentpic flatten examples/cascaded_mzi.hierarchy.json
 pnpm --silent agentpic shape-layout GOAL RESULT        # GDS and report of a finished shape search
@@ -36,7 +39,7 @@ The full contract is in [docs/interfaces.md](interfaces.md). To add a device, wr
 
 ## Interfaces
 
-`pnpm --silent agentpic serve --port 8000` starts the HTTP API; `mcp` starts the MCP stdio server. Both use the same Zod contracts and runtime.
+`pnpm --silent agentpic serve --port 8000` starts the HTTP API and, at `http://127.0.0.1:8000/`, a page that lists the newest designs and their reports and refreshes itself; `mcp` starts the MCP stdio server. Both use the same Zod contracts and runtime.
 
 | HTTP | MCP | Purpose |
 |---|---|---|
@@ -46,6 +49,8 @@ The full contract is in [docs/interfaces.md](interfaces.md). To add a device, wr
 | `POST /v1/validate` | `validate_circuit` | Validate an Engineering IR |
 | `POST /v1/simulations` | `simulate_circuit` | IR → SAX result and verification (no layout) |
 | `POST /v1/designs` | `design_pic` | Full persisted workflow |
+| `GET /` (a web page) | `list_runs` | Earlier versions, newest first |
+| | `compare_runs` | What differs between two runs |
 | `GET /v1/runs/{id}` | `get_run` | Persisted run |
 | `POST /v1/runs/{id}/verify` | `verify_run` | Re-verify artifacts and hashes |
 | `GET /v1/runs/{id}/artifacts/{name}` | `agentpic://runs/{id}/{name}` | JSON, CSV, SVG or binary GDS |

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { Contracts } from './contracts.js';
 import { compile, validateIR, SemanticError } from './compiler.js';
 import { flattenCircuit, HierarchyError } from './hierarchy.js';
+import { history, historyPage } from './history.js';
 import { capabilityReport } from './capabilities.js';
 import { PhysicsRuntime } from './physics/runtime.js';
 import { capabilityRegistry } from './physics/registry.js';
@@ -136,6 +137,11 @@ export function createAPI(runtime = new Runtime()) {
     };
     const url = new URL(req.url ?? '/', 'http://localhost');
     try {
+      if (req.method === 'GET' && url.pathname === '/') {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(historyPage(await history(runtime)));
+        return;
+      }
       if (req.method === 'GET' && url.pathname === '/v1/capabilities')
         return json(200, capabilityReport());
       if (req.method === 'GET' && url.pathname === '/v1/physics/capabilities')
@@ -194,7 +200,9 @@ export function createAPI(runtime = new Runtime()) {
             res.writeHead(200, {
               'Content-Type': name.endsWith('.json')
                 ? 'application/json'
-                : 'application/octet-stream',
+                : name.endsWith('.html')
+                  ? 'text/html; charset=utf-8'
+                  : 'application/octet-stream',
             });
             res.end(await readFile(file));
             return;

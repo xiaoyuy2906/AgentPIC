@@ -22,6 +22,7 @@ import {
 } from './physics/contracts.js';
 import { Runtime } from './runtime.js';
 import { simulateCircuit } from './verification.js';
+import { compareRuns, history, RunComparisonSchema, VersionSchema } from './history.js';
 import { capabilityReport } from './capabilities.js';
 const structured = (value: object) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(value) }],
@@ -102,6 +103,24 @@ export function createMCP(runtime = new Runtime()) {
       outputSchema: RunResultSchema.shape,
     },
     async ({ run_id }) => structured(await runtime.getRun(run_id)),
+  );
+  server.registerTool(
+    'list_runs',
+    {
+      description: 'List earlier versions, newest first, of one design by name or of all designs.',
+      inputSchema: { name: z.string().optional() },
+      outputSchema: { runs: z.array(VersionSchema) },
+    },
+    async ({ name }) => structured({ runs: await history(runtime, name) }),
+  );
+  server.registerTool(
+    'compare_runs',
+    {
+      description: 'Show which settings and which simulated results differ between two runs.',
+      inputSchema: { before: z.string(), after: z.string() },
+      outputSchema: RunComparisonSchema.shape,
+    },
+    async ({ before, after }) => structured(await compareRuns(runtime, before, after)),
   );
   server.registerTool(
     'verify_run',

@@ -14,6 +14,7 @@ import { createAPI } from './api.js';
 import { explain } from './explain.js';
 import { serveMCP } from './mcp.js';
 import { simulateCircuit } from './verification.js';
+import { compareRuns, comparisonText, history, historyText, restore } from './history.js';
 import { z } from 'zod';
 import { DesignSpecSchema } from './contracts.js';
 const args = process.argv.slice(2),
@@ -47,6 +48,18 @@ try {
       else print(result);
       if (result.status === 'failed') process.exitCode = 1;
     }
+  } else if (command === 'history') {
+    const name = args[1]?.startsWith('--') ? undefined : args[1];
+    const versions = await history(runtime, name);
+    if (args.includes('--json')) print(versions);
+    else console.log(historyText(versions));
+  } else if (command === 'diff' && args[2]) {
+    const result = await compareRuns(runtime, args[1], args[2]);
+    if (args.includes('--json')) print(result);
+    else console.log(comparisonText(result));
+  } else if (command === 'restore' && args[2]) {
+    await restore(runtime, args[1], args[2]);
+    console.log(`Wrote the design of ${args[1]} to ${args[2]}`);
   } else if (command === 'line-goal') {
     print(compileLineGoal(JSON.parse(await readFile(args[1], 'utf8'))));
   } else if (command === 'shape-goal') {
@@ -95,12 +108,12 @@ try {
     const server = createAPI(runtime);
     server.listen(port, host, () =>
       console.error(
-        `AgentPIC HTTP listening on http://${host}:${(server.address() as { port: number }).port}`,
+        `AgentPIC HTTP listening on http://${host}:${(server.address() as { port: number }).port} (open it in a browser to follow the designs)`,
       ),
     );
   } else {
     console.error(
-      'Usage: agentpic physics GOAL; compile|flatten|validate|simulate|design FILE; line-goal|line-candidates|shape-goal|shape-candidates GOAL; shape-result GOAL; shape-layout GOAL RESULT; fibre-tip-goal|fibre-tip-result GOAL; strategy-verdict ROUND; verify RUN_ID; serve; mcp; capabilities [--missing]; schema [--runs-dir DIR]; design prints a summary, or JSON with --json',
+      'Usage: agentpic physics GOAL; compile|flatten|validate|simulate|design FILE; line-goal|line-candidates|shape-goal|shape-candidates GOAL; shape-result GOAL; shape-layout GOAL RESULT; fibre-tip-goal|fibre-tip-result GOAL; strategy-verdict ROUND; verify RUN_ID; history [NAME]; diff RUN_ID RUN_ID; restore RUN_ID NEW_FILE; serve; mcp; capabilities [--missing]; schema [--runs-dir DIR]; design prints a summary, or JSON with --json',
     );
     process.exitCode = command === '--help' ? 0 : 2;
   }
