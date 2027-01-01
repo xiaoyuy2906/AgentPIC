@@ -81,7 +81,7 @@ AI 阅读以往的搜索记录，然后改写搜索程序。裁判用 TypeScript
 
 AI 还会写[把需求直接变成设计的小程序](challenges/README.md)，不用神经网络。程序先考十道随机题，AI 看哪里不合格再改写；正式考试的题目谁也挑不了。第一个程序能分开任意两个波长：第一版 10 题全错，改了一次后，冻结的程序 10 题全对。
 
-同一个程序再遇到带随机制造误差的虚拟芯片，10 块里只有 5 块能调好。AI 看出原因，给两条臂各加一个加热器，新的冻结版本 10 块全部合格。[调制器程序](challenges/modulator_made/README.md)则把电压、带宽和损耗要求直接变成版图：第一版 10 块虚拟芯片合格 6 块，改了一次后合格 9 块。[环形滤波器程序](challenges/ring_filter_made/README.md)取出一个波长、放过两边的邻居：正式考试 10 块合格 9 块，另测 200 块合格 180 块。目前还没有真实芯片。你也可以自己考一次：`pnpm -s exam challenges/two_wavelengths_made my-seed`
+同一个程序再遇到带随机制造误差的虚拟芯片，10 块里只有 5 块能调好。AI 看出原因，给两条臂各加一个加热器，新的冻结版本 10 块全部合格。[调制器程序](challenges/modulator_made/README.md)则把电压、带宽和损耗要求直接变成版图：第一版 10 块虚拟芯片合格 6 块，改了一次后合格 9 块。[环形滤波器程序](challenges/ring_filter_made/README.md)取出一个波长、放过两边的邻居：正式考试 10 块合格 9 块，另测 200 块合格 189 块。[四波长程序](challenges/four_wavelengths_made/README.md)把四个波长各送到自己的出口：正式考试 10 块全部合格。除调制器外，芯片做好后都要先调好加热器才能用。目前还没有真实芯片。你也可以自己考一次：`pnpm -s exam challenges/two_wavelengths_made my-seed`
 
 ## 接入其他 AI
 

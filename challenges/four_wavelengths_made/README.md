@@ -7,6 +7,7 @@ Four evenly spaced wavelengths, 5 to 15 nm apart within 1510 to 1590 nm, enter o
 | [practice-1](attempts/practice-1.json) | [first version](attempts/policy-1.py) | 1 / 10 | **6 / 10** |
 | [practice-2](attempts/practice-2.json), 60 chips | [second version](attempts/policy-2.py) | 0 / 60 | **0 / 60**, every design refused |
 | [practice-3](attempts/practice-3.json), 60 new chips | [third version](policy.py) | 2 / 60 | 60 / 60 |
+| [final](attempts/final-0129c4f.json), chips drawn from commit `0129c4f` | the same, frozen | 1 / 10 | **10 / 10** |
 
 **First version: 6 of 10, in practice. Revisions: 2.** Practice-1 is a repeat of the same tasks with the first version: the policy had been edited while the first sitting was still running, so that record was void. Both gave the same results. The exam now refuses to report when the policy changes under it.
 

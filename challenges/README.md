@@ -23,6 +23,7 @@ A **policy** here is a short program that turns a request into a chip design at 
 | [Two wavelengths](two_wavelengths_made/README.md), chips with fabrication errors | 5 / 10 | 1 | 10 / 10 |
 | [Modulator](modulator_made/README.md), chips with fabrication errors | 6 / 10 | 1 | 9 / 10 |
 | [Ring filter](ring_filter_made/README.md), chips with fabrication errors | 6 / 10, in practice | 2 | 9 / 10 |
+| [Four wavelengths](four_wavelengths_made/README.md), chips with fabrication errors | 6 / 10, in practice | 2 | 10 / 10 |
 
 Ten tasks say little, so each frozen program with fabrication errors then sat 200 more: two wavelengths 200, modulator 200, ring filter 189. The modulator's 200 held few of the hardest requests; its page says where it still fails.
 
